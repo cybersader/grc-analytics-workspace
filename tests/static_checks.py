@@ -2,6 +2,7 @@
 """Dependency-free source checks. These do not assert container runtime safety."""
 import ast
 import csv
+import json
 from pathlib import Path
 import re
 import runpy
@@ -26,15 +27,41 @@ def main():
         rows = list(csv.DictReader(source))
     assert len(rows) == 12 and all(r['record_id'].startswith('DEMO-') for r in rows)
     assert len({r['company'] for r in rows}) == 3
-    module = runpy.run_path(str(ROOT / 'docs/diagrams/export_svg.py'))
+    module = runpy.run_path(str(ROOT / 'docs/assets/export_svg.py'))
     for path, expected in module['render']():
         assert path.read_text() == expected, f'Regenerate {path.name}'
+    page_builder = runpy.run_path(str(ROOT / 'docs/build_pages.py'))
+    path, expected = page_builder['render']()
+    assert path.read_text() == expected, f'Regenerate {path.name}'
+    graph_builder = runpy.run_path(str(ROOT / 'docs/build_architecture.py'))
+    graph_path, expected_graph = graph_builder['render']()
+    assert graph_path.read_text() == expected_graph, 'Regenerate architecture.json'
+    data = json.loads(graph_path.read_text())
+    elements = graph_builder['diagram_elements']()
+    for kind in ('node', 'edge'):
+        svg_ids = {element.get('data-' + kind) for element, *_ in elements if element.get('data-' + kind)}
+        json_ids = {item['id'] for item in data[kind + 's']}
+        assert svg_ids == json_ids, f'SVG/JSON {kind} IDs differ'
+    for page in (ROOT / 'docs').rglob('*.md'):
+        source = page.read_text()
+        assert source.startswith('---\n'), f'Missing frontmatter: {page.name}'
+        frontmatter = source.split('\n---\n', 1)[0]
+        assert '\ntitle:' in frontmatter and '\ndescription:' in frontmatter, page.name
+    detail = (ROOT / 'docs/architecture.html').read_text()
+    assert '<script' not in detail, 'Published diagram must stay static'
+    assert 'Python script, step 1' in detail and 'Python script, step 2' in detail
+    assert 'scripts/publish_demo.py' in detail and 'psql -U postgres -d reporting' in detail
+    for path in (ROOT / 'docs').rglob('*.html'):
+        for link in re.findall(r'(?:href|src)="([^"]+)"', path.read_text()):
+            if '://' not in link and not link.startswith('#'):
+                target = link.split('#')[0].split('?')[0]
+                assert (path.parent / target).exists(), f'Broken HTML link in {path.name}: {link}'
     for path in files:
         if path.suffix == '.md':
             for link in re.findall(r'\]\(([^)]+)\)', path.read_text()):
                 if '://' not in link and not link.startswith('#'):
                     assert (path.parent / link.split('#')[0]).exists(), f'Broken link in {path.name}: {link}'
-    print('PASS: Python syntax, shell syntax, synthetic CSV, SVG XML/exports and local documentation links.')
+    print('PASS: source syntax, synthetic CSV, SVG exports, graph IDs/metadata, frontmatter and documentation links.')
 
 
 if __name__ == '__main__':

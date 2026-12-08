@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRC analyst workspace architecture</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: var(--background, #f7f8fa);
+    --fg: var(--foreground, #131722);
+    --cd: var(--card, #ffffff);
+    --bd: var(--border, #d5d9e2);
+    --zn: #eff0f3;
+    --pn: #f8f9fb;
+    --mu: var(--muted-foreground, #626b7d);
+    --ok: var(--success, #12805c);
+    --in: var(--info, #2563c9);
+    --wa: var(--warning, #b86a00);
+    --de: var(--destructive, #c2343b);
+    --sans: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+    --mono: var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: var(--background, #0d1017);
+      --fg: var(--foreground, #e8ebf2);
+      --cd: var(--card, #161b26);
+      --bd: var(--border, #2b3345);
+      --zn: #151920;
+      --pn: #1b202a;
+      --mu: var(--muted-foreground, #98a2b6);
+      --ok: var(--success, #3ecf9a);
+      --in: var(--info, #6ea8ff);
+      --wa: var(--warning, #f0b03f);
+      --de: var(--destructive, #ff7a7f);
+    }
+  }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); }
+  main { max-width: 1200px; margin: 0 auto; padding: 12px; }
+  svg { display: block; width: 100%; height: auto; }
+
+  text { font-family: var(--sans); fill: var(--fg); }
+  .h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  .h1s { font-size: 13px; fill: var(--mu); }
+  .zl { font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; fill: var(--mu); }
+  .tb { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .t { font-size: 14.5px; font-weight: 650; }
+  .c { font-size: 12.5px; font-weight: 600; }
+  .cs { font-size: 11.5px; font-weight: 550; }
+  .s { font-size: 12px; fill: var(--mu); }
+  .kq { font-size: 11.5px; font-style: italic; fill: var(--mu); }
+  .kq.nb { stroke: none; font-size: 11px; }
+  .m { font-family: var(--mono); font-size: 13px; font-weight: 650; }
+  .l { font-size: 11.5px; font-weight: 600; }
+  .l.in { fill: var(--in); } .l.ok { fill: var(--ok); } .l.mu { fill: var(--mu); }
+  .wa-t { fill: var(--wa); } .de-t { fill: var(--de); } .in-t { fill: var(--in); } .ok-t { fill: var(--ok); }
+  .ctr { fill: var(--cd); stroke: var(--fg); stroke-opacity: 0.58; stroke-width: 1.6; }
+  .ext { fill: none; stroke: var(--mu); stroke-opacity: 0.5; stroke-width: 1.1; }
+  .tyb { fill: var(--fg); fill-opacity: 0.09; }
+  .inner { fill: var(--fg); fill-opacity: 0.055; stroke: none; }
+  .panel { fill: var(--pn); stroke: var(--bd); stroke-width: 1; }
+  .ci rect, .ci path { fill: none; stroke: var(--fg); stroke-opacity: 0.7; stroke-width: 1.3; }
+  .ci rect { fill: var(--fg); fill-opacity: 0.08; }
+  .lg { fill: var(--fg); fill-opacity: 0.82; }
+  .dim { opacity: 0.62; }
+  .ty { font-size: 9.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--mu); }
+  .tyc { font-size: 9.5px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--fg); fill-opacity: 0.8; }
+  .mid { text-anchor: middle; } .end { text-anchor: end; }
+
+  .zone { fill: var(--zn); stroke: var(--bd); stroke-width: 1; }
+  .tin { fill: var(--in); fill-opacity: 0.10; }
+  .tok { fill: var(--ok); fill-opacity: 0.11; }
+  .tmu { fill: var(--fg); fill-opacity: 0.05; }
+  .only { fill: none; stroke: var(--ok); stroke-width: 2.2; }
+  .gate { fill: var(--wa); fill-opacity: 0.13; stroke: var(--wa); stroke-width: 1.4; }
+  .net { fill: var(--in); fill-opacity: 0.08; stroke: var(--in); stroke-opacity: 0.7; stroke-width: 1.3; }
+  .pill-wa { fill: var(--wa); } .pill-mu { fill: var(--mu); } .pill-in { fill: var(--in); } .pill-ok { fill: var(--ok); }
+  .pill-t { fill: var(--bg); font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; }
+  .badge { fill: var(--ok); stroke: var(--bg); stroke-width: 2; } .badge-t { fill: var(--bg); font-size: 11px; font-weight: 800; }
+
+  .a { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .a.fg { stroke: var(--fg); stroke-opacity: 0.75; }
+  .a.in { stroke: var(--in); }
+  .a.ok { stroke: var(--ok); }
+  .a.opt { stroke: var(--mu); stroke-dasharray: 5 4; stroke-width: 1.5; }
+  .a.bus { stroke: var(--mu); stroke-opacity: 0.5; stroke-width: 1.1; }
+  .a.loop { stroke-width: 3; }
+  .halo { fill: none; stroke: var(--bg); stroke-width: 8; }
+  .dot { fill: var(--fg); fill-opacity: 0.75; }
+  .mk-fg { fill: var(--fg); fill-opacity: 0.75; } .mk-in { fill: var(--in); } .mk-ok { fill: var(--ok); } .mk-mu { fill: var(--mu); }
+  .shadow { filter: url(#sh); }
+  .compose { margin: 8px 20px 28px; }
+  .compose h2 { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+  .compose p { font-size: 12.5px; color: var(--mu); margin: 0 0 10px; }
+  .compose pre { font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; line-height: 1.55; margin: 0; padding: 14px 18px; background: var(--cd); border: 1px solid var(--bd); border-radius: 12px; overflow-x: auto; }
+  .compose .cm { color: var(--mu); }
+  .compose .tr { color: var(--ok); }
+  .compose .pl { color: var(--wa); }
+  @media (max-width: 900px) { .compose pre { font-size: 11px; padding: 12px; } }
+  nav { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin: 4px 14px 10px; font-size:14px; }
+  a { color: var(--in); }
+  .status-note { font-size:13px; color:var(--mu); margin: 0 14px 14px; }
+  .compose p { line-height:1.65; font-size:14px; }
+  .compose h3 { font-size:15px; margin-bottom:4px; }
+  @media print { nav { display:none; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Documentation"><a href="index.html">Documentation</a><a href="security-status.html">Security notes</a></nav>
+<p class="status-note">Experimental, synthetic data only. Configured does not mean verified. Planned integration paths are not yet tested.</p>
+<svg viewBox="0 0 1180 1836" role="img" aria-label="GRC analyst workspace architecture: way in, work tools, data, pipelines, planned source protocols and credentials, sources">
+  <defs>
+    <marker id="m-fg" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-fg" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
+    <marker id="m-in" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-in" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
+    <marker id="m-ok" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-ok" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
+    <marker id="m-mu" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse"><path class="mk-mu" d="M0,0.5 L9,4.5 L0,8.5 Z"/></marker>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity="0.09"/></filter>
+    <!-- Authentication material, local SVG geometry only. -->
+    <symbol id="key" viewBox="0 0 20 16"><g fill="var(--mu)" stroke="var(--mu)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3.5"/><path d="M8.5,6 H18 M14,6 V10 M17,6 V9"/></g></symbol>
+    <symbol id="key-made" viewBox="0 0 20 16"><g fill="none" stroke="var(--mu)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3.5"/><path d="M8.5,6 H18 M14,6 V10 M17,6 V9"/></g></symbol>
+    <!-- Container icon, reused on every running container -->
+    <symbol id="ci" viewBox="0 0 18 12" overflow="visible"><g class="ci"><rect width="18" height="12" rx="2"/><path d="M5,3 V9 M9,3 V9 M13,3 V9"/></g></symbol>
+    <!-- Product marks, one colour. Simple Icons (CC0): Metabase, PostgreSQL, Caddy, DuckDB, Python.
+         Job and storage symbols are neutral geometry.
+         lg-store is a neutral storage glyph, used where no free mark exists (SeaweedFS). -->
+    <symbol id="lg-metabase" viewBox="0 0 24 24"><path d="M5.385 6.136c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-1.438 2.63c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zm5.465-2.63c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.499-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm-1.088 5.592c.794 0 1.438-.654 1.438-1.461s-.644-1.461-1.438-1.461-1.438.654-1.438 1.461.643 1.461 1.438 1.461zm5.464-5.592c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111S11.4 7.247 12 7.247s1.088-.498 1.088-1.111zm.35-4.675c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461S11.206 0 12 0s1.438.654 1.438 1.461zm-.35 0C13.088.848 12.6.35 12 .35s-1.088.498-1.088 1.111S11.4 2.572 12 2.572s1.088-.498 1.088-1.111zm.35 8.806c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.499 1.088-1.111zm4.376-4.131c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm2.939 1.461c.794 0 1.438-.654 1.438-1.461s-.644-1.461-1.438-1.461-1.438.654-1.438 1.461.644 1.461 1.438 1.461zm-4.027 1.209c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.643-1.461-1.438-1.461zm4.027 0c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zM3.947 12.857a1.45 1.45 0 0 0-1.438 1.461c0 .807.644 1.461 1.438 1.461s1.438-.654 1.438-1.461a1.45 1.45 0 0 0-1.438-1.461zm5.465 1.5c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.655 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zM12 12.896c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zm5.464 1.461c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.655 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm2.939-1.461c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zM3.947 16.948c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zm5.465 1.5c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm4.376 0c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm.35 4.091c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111S11.4 23.65 12 23.65s1.088-.498 1.088-1.111zm4.376-4.091c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm2.939-1.461c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461z"/></symbol>
+    <symbol id="lg-postgresql" viewBox="0 0 24 24"><path d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"/></symbol>
+    <symbol id="lg-caddy" viewBox="0 0 24 24"><path d="M11.094.47c-.842 0-1.696.092-2.552.288a11.37 11.37 0 0 0-4.87 2.423 10.632 10.632 0 0 0-2.36 2.826A10.132 10.132 0 0 0 .305 8.582c-.398 1.62-.4 3.336-.043 5.048.085.405.183.809.31 1.212a11.85 11.85 0 0 0 1.662 3.729 3.273 3.273 0 0 0-.086.427 3.323 3.323 0 0 0 2.848 3.71 3.279 3.279 0 0 0 1.947-.346c1.045.51 2.17.864 3.339 1.04a11.66 11.66 0 0 0 4.285-.155 11.566 11.566 0 0 0 4.936-2.485 10.643 10.643 0 0 0 2.352-2.894 11.164 11.164 0 0 0 1.356-4.424 11.214 11.214 0 0 0-.498-4.335c.175-.077.338-.175.486-.293a.444.444 89.992 0 0 .001 0c.402-.322.693-.794.777-1.342a2.146 2.146 0 0 0-1.79-2.434 2.115 2.115 0 0 0-1.205.171c-.038-.043-.078-.086-.113-.13a11.693 11.693 0 0 0-3.476-2.93 13.348 13.348 0 0 0-1.76-.81 13.55 13.55 0 0 0-2.06-.613A12.121 12.121 0 0 0 11.093.47Zm.714.328c.345-.004.688.01 1.028.042a9.892 9.892 0 0 1 2.743.639c.984.39 1.89.958 2.707 1.632.803.662 1.502 1.45 2.091 2.328.026.039.048.08.07.12a2.12 2.12 0 0 0-.435 2.646c-.158.114-.97.692-1.634 1.183-.414.308-.733.557-.733.557l.581.68s.296-.276.665-.638c.572-.562 1.229-1.233 1.395-1.403a2.122 2.122 0 0 0 1.907.677 11.229 11.229 0 0 1-.013 4.046 11.41 11.41 0 0 1-1.475 3.897 12.343 12.343 0 0 1-2.079 2.587c-1.19 1.125-2.633 2.022-4.306 2.531a10.826 10.826 0 0 1-3.973.484 11.04 11.04 0 0 1-3.057-.652 3.304 3.304 0 0 0 1.417-2.294 3.275 3.275 0 0 0-.294-1.842c.18-.162.403-.363.656-.6 1.015-.955 2.353-2.303 2.353-2.303l-.47-.599s-1.63.972-2.801 1.728c-.307.198-.573.378-.777.517a3.273 3.273 0 0 0-1.516-.611c-1.507-.198-2.927.672-3.487 2.017a10.323 10.323 0 0 1-.695-1.078A10.92 10.92 0 0 1 .728 14.8a10.35 10.35 0 0 1-.2-1.212c-.164-1.653.103-3.258.629-4.754a12.95 12.95 0 0 1 1.087-2.288c.57-.968 1.248-1.872 2.069-2.656A11.013 11.013 0 0 1 11.808.797Zm-.147 3.257a3.838 3.838 0 0 0-3.82 3.82v2.36h-.94c-.751 0-1.377.625-1.377 1.377v3.8h1.46v-3.718h9.354v6.264H10.02v1.46h6.4c.751 0 1.377-.625 1.377-1.377v-6.43c0-.751-.626-1.377-1.377-1.377h-.94v-2.36a3.838 3.838 0 0 0-3.82-3.819zm0 1.46a2.371 2.371 0 0 1 2.36 2.36v2.36H9.3v-2.36a2.372 2.372 0 0 1 2.36-2.36zm10.141.392a1.253 1.253 0 0 1 1.296 1.434c-.049.319-.217.59-.453.78-.266.213-.61.318-.968.264a1.253 1.253 0 0 1-1.045-1.42 1.255 1.255 0 0 1 1.17-1.058zM5.384 17.425a2.02 2.02 0 0 1 1.917 1.298c.116.3.159.628.114.967a2.015 2.015 0 0 1-2.249 1.728 2.016 2.016 0 0 1-1.727-2.25 2.017 2.017 0 0 1 1.945-1.743z"/></symbol>
+    <symbol id="lg-duckdb" viewBox="0 0 24 24"><path d="M12 0C5.363 0 0 5.363 0 12s5.363 12 12 12 12-5.363 12-12S18.637 0 12 0zM9.502 7.03a4.974 4.974 0 0 1 4.97 4.97 4.974 4.974 0 0 1-4.97 4.97A4.974 4.974 0 0 1 4.532 12a4.974 4.974 0 0 1 4.97-4.97zm6.563 3.183h2.351c.98 0 1.787.782 1.787 1.762s-.807 1.789-1.787 1.789h-2.351v-3.551z"/></symbol>
+    <symbol id="lg-python" viewBox="0 0 24 24"><path d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
+    <symbol id="lg-store" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 7.5h16a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2zm0 0M4 16h16a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2zM5 5.2v1.6h1.6V5.2zm0 12.5v1.6h1.6v-1.6z" fill-rule="evenodd"/></symbol>
+  </defs>
+
+  <!-- Title -->
+  <text class="h1" x="14" y="42">GRC analyst workspace</text>
+  <text class="h1s end" x="1166" y="40">Architecture, interfaces, integrations</text>
+
+  <!-- Zones -->
+  <rect id="group-way-in" data-node="group-way-in" data-label="Way in" data-type="group" data-group="way-in" data-status="to-do" class="zone" x="12" y="62" width="216" height="664" rx="18"/>
+  <rect id="group-work" data-node="group-work" data-label="Work" data-type="group" data-group="work" data-status="to-do" class="zone" x="256" y="62" width="548" height="664" rx="18"/>
+  <rect id="group-data" data-node="group-data" data-label="Data" data-type="group" data-group="data" data-status="to-do" class="zone" x="888" y="62" width="280" height="664" rx="18"/>
+  <rect id="group-pipelines" data-node="group-pipelines" data-label="Pipelines" data-type="group" data-group="pipelines" data-status="planned" class="zone" x="12" y="740" width="1156" height="440" rx="18"/>
+  <rect id="group-sources" data-node="group-sources" data-label="Sources" data-type="group" data-group="sources" data-status="planned" class="zone" x="12" y="1374" width="1156" height="188" rx="18"/>
+  <rect id="group-on-side" data-node="group-on-side" data-label="On the side" data-type="group" data-group="on-side" data-status="to-do" class="zone" x="12" y="1576" width="1156" height="72" rx="18"/>
+  <text class="zl" x="26" y="87">WAY IN</text>
+  <text class="zl" x="272" y="87">WORK</text>
+  <text class="zl" x="902" y="87">DATA</text>
+  <text class="zl" x="30" y="766">PIPELINES</text>
+  <text class="zl" x="30" y="1400">SOURCES</text>
+  <text class="zl" x="30" y="1616">ON THE SIDE</text>
+
+  <!-- How to read the shapes:
+       white card + container icon = a configured container (not runtime proof)
+       no fill + grey type chip    = not a container (person, files, script, setting)
+       amber fill + GATE chip      = to do before go-live
+       faded + PLANNED chip        = planned integration, not yet tested
+       The only dashed line style is "optional or by hand". -->
+
+  <!-- ============ WAY IN ============ -->
+  <rect id="analyst-browsers" data-node="analyst-browsers" data-label="Analysts&#x27; browsers" data-type="person, laptop" data-group="way-in" data-status="to-do" class="ext" x="24" y="100" width="192" height="62" rx="14"/>
+  <rect class="tyb" x="36" y="110" width="106" height="17" rx="8.5"/><text class="ty" x="43" y="122">person, laptop</text>
+  <text class="t" x="38" y="145">Analysts' browsers</text>
+
+  <path id="browser-access" data-edge="browser-access" data-from="analyst-browsers" data-to="access-path" data-label="Chosen access path" data-protocol="HTTP(S)" data-key-notes="Loopback default; alternative secure network paths need configuration." class="a fg" d="M120,162 V196" marker-end="url(#m-fg)"/>
+  <text class="l mu" x="130" y="184">HTTP(S)</text>
+  <rect id="access-path" data-node="access-path" data-label="Access path (you choose)" data-type="network choice" data-group="way-in" data-status="to-do" class="ext" x="24" y="198" width="192" height="180" rx="14"/>
+  <rect class="tyb" x="36" y="208" width="112" height="17" rx="8.5"/><text class="ty" x="43" y="220">network choice</text>
+  <text class="t" style="font-size:13px" x="38" y="242">Access path (you choose)</text>
+  <rect id="loopback-default" data-node="loopback-default" data-label="Loopback only (default)" data-type="network option" data-group="way-in" data-status="to-do" class="tyb" x="38" y="254" width="164" height="36" rx="8"/>
+  <text class="cs mid" x="120" y="269">Loopback only (default)</text>
+  <text class="s mid" style="font-size:10px" x="120" y="282">published on this host only</text>
+  <rect id="vpn-option" data-node="vpn-option" data-label="Tailscale or other VPN (option)" data-type="network option" data-group="way-in" data-status="to-do" class="tyb" x="38" y="302" width="80" height="36" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="78" y="317">Tailscale / VPN</text><text class="s mid" style="font-size:10px" x="78" y="330">(option)</text>
+  <rect id="lan-option" data-node="lan-option" data-label="LAN (option)" data-type="network option" data-group="way-in" data-status="to-do" class="tyb" x="126" y="302" width="76" height="36" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="164" y="317">LAN</text><text class="s mid" style="font-size:10px" x="164" y="330">(option)</text>
+  <text class="s" style="font-size:10px" x="38" y="359">Network options: secure ingress</text>
+  <text class="s" style="font-size:10px" x="38" y="372">not configured or tested here</text>
+
+  <path id="access-ingress" data-edge="access-ingress" data-from="access-path" data-to="ingress-options" data-label="Optional ingress" data-protocol="HTTPS" data-key-notes="Adopter-managed TLS and access controls." class="a opt" d="M120,378 V410" marker-end="url(#m-mu)"/>
+  <rect id="ingress-options" data-node="ingress-options" data-label="Proxy / web firewall" data-type="ingress options" data-group="way-in" data-status="to-do" class="gate" x="24" y="412" width="192" height="158" rx="14"/>
+  <text class="ty" x="38" y="433">ingress options</text>
+  <text class="t" style="font-size:13px" x="38" y="450">Proxy / web firewall</text>
+  <text class="ty" x="38" y="468">home lab</text><text class="ty" x="126" y="468">team</text>
+  <rect id="nginx-proxy-manager-option" data-node="nginx-proxy-manager-option" data-label="Nginx Proxy Manager (option)" data-type="reverse proxy option" data-group="way-in" data-status="to-do" class="tyb" x="38" y="478" width="80" height="32" rx="8"/>
+  <text class="cs mid" style="font-size:9px" x="78" y="490">Nginx Proxy</text><text class="cs mid" style="font-size:9px" x="78" y="503">Manager (option)</text>
+  <rect id="traefik-option" data-node="traefik-option" data-label="Traefik (option)" data-type="reverse proxy option" data-group="way-in" data-status="to-do" class="tyb" x="126" y="478" width="76" height="32" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="164" y="490">Traefik</text><text class="s mid" style="font-size:10px" x="164" y="503">(option)</text>
+  <rect id="caddy-proxy-option" data-node="caddy-proxy-option" data-label="Caddy (option)" data-type="reverse proxy option" data-group="way-in" data-status="to-do" class="tyb" x="38" y="516" width="80" height="28" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="78" y="528">Caddy</text><text class="s mid" style="font-size:10px" x="78" y="540">(option)</text>
+  <rect id="existing-waf-option" data-node="existing-waf-option" data-label="Existing web firewall (option)" data-type="web firewall option" data-group="way-in" data-status="to-do" class="tyb" x="126" y="516" width="76" height="28" rx="8"/>
+  <text class="cs mid" style="font-size:9px" x="164" y="528">Existing WAF</text><text class="s mid" style="font-size:10px" x="164" y="540">(option)</text>
+  <text class="s" style="font-size:9px" x="38" y="558">Options untested; proxy ≠ WAF</text>
+  <rect class="pill-wa" x="162" y="404" width="43" height="17" rx="8.5"/><text class="pill-t mid" x="183.5" y="416">TO DO</text>
+
+  <path id="ingress-identity" data-edge="ingress-identity" data-from="ingress-options" data-to="identity-options" data-label="Optional identity integration" data-protocol="OIDC / gate authentication" data-key-notes="Identity provider client credentials are an adoption decision." class="a opt" d="M120,570 V592" marker-end="url(#m-mu)"/>
+  <rect id="identity-options" data-node="identity-options" data-label="Gate / directory sign-in" data-type="identity choices" data-group="way-in" data-status="to-do" class="gate" x="24" y="594" width="192" height="120" rx="14"/>
+  <text class="ty" x="38" y="613">identity choices</text>
+  <text class="t" style="font-size:13px" x="38" y="630">Gate / directory sign-in</text>
+  <rect id="gate-passwords-default" data-node="gate-passwords-default" data-label="Per-person gate passwords (default)" data-type="password authentication" data-group="way-in" data-status="to-do" class="tyb" x="38" y="638" width="164" height="28" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="120" y="650">Per-person gate passwords</text>
+  <text class="s mid" style="font-size:9px" x="120" y="661">default: one operator provisioned</text>
+  <rect id="oidc-option" data-node="oidc-option" data-label="OIDC identity provider (option)" data-type="identity provider option" data-group="way-in" data-status="to-do" class="tyb" x="38" y="673" width="164" height="32" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="120" y="686">OIDC IdP (option, untested)</text>
+  <text class="s mid" style="font-size:9px" x="120" y="699">Authentik / Keycloak / your IdP</text>
+  <rect class="pill-wa" x="162" y="586" width="43" height="17" rx="8.5"/><text class="pill-t mid" x="183.5" y="598">TO DO</text>
+
+  <!-- The chosen path reaches the apps; optional ingress and identity need adoption work. -->
+  <path id="access-metabase" data-edge="access-metabase" data-from="access-path" data-to="metabase" data-label="Browser access" data-protocol="HTTP(S)" data-key-notes="Metabase application login." class="a fg" d="M216,300 H234 Q242,300 242,292 V180 Q242,172 250,172 H268" marker-end="url(#m-fg)"/>
+  <path id="access-gate" data-edge="access-gate" data-from="access-path" data-to="signin-gate" data-label="Browser access" data-protocol="HTTP(S)" data-key-notes="Named gate password; starter provisions one operator." class="a fg" d="M242,300 V606 Q242,614 250,614 H282" marker-end="url(#m-fg)"/>
+  <path id="identity-gate" data-edge="identity-gate" data-from="identity-options" data-to="signin-gate" data-label="Optional authenticated identity" data-protocol="OIDC / proxy headers" data-key-notes="Not configured or tested for directory sign-in." class="a opt" d="M216,650 H234 Q242,650 242,642 V614"/>
+  <circle class="dot" cx="242" cy="300" r="3.4"/>
+
+  <!-- ============ WORK ============ -->
+  <!-- Metabase container -->
+  <g class="shadow"><rect id="metabase" data-node="metabase" data-label="Metabase OSS" data-type="container, app" data-group="work" data-status="to-do" class="ctr" x="270" y="100" width="520" height="144" rx="14"/></g><use href="#ci" x="760" y="111" width="18" height="12"/>
+  <text class="tyc" x="286" y="121">container, app</text>
+  <use class="lg" href="#lg-metabase" x="286" y="128" width="18" height="18"/>
+  <text class="tb" x="310" y="143">Metabase OSS</text>
+  <text class="s" x="286" y="160">Example reports and dashboards</text>
+  <use href="#key" x="286" y="165" width="20" height="16"/>
+  <text class="kq" x="312" y="177">read-only reporting login kept in database connection settings</text>
+  <rect id="datasets" data-node="datasets" data-label="Datasets" data-type="app feature" data-group="work" data-status="to-do" class="inner" x="286" y="184" width="96" height="36" rx="10"/><text class="c mid" x="334" y="206.5">Datasets</text>
+  <rect id="pivots" data-node="pivots" data-label="Pivot tables" data-type="app feature" data-group="work" data-status="to-do" class="inner" x="390" y="184" width="110" height="36" rx="10"/><text class="c mid" x="445" y="206.5">Pivot tables</text>
+  <rect id="dashboards" data-node="dashboards" data-label="Dashboards" data-type="app feature" data-group="work" data-status="to-do" class="inner" x="508" y="184" width="110" height="36" rx="10"/><text class="c mid" x="563" y="206.5">Dashboards</text>
+  <rect id="findings" data-node="findings" data-label="Written findings" data-type="app feature" data-group="work" data-status="to-do" class="inner" x="626" y="184" width="134" height="36" rx="10"/><text class="c mid" x="693" y="206.5">Written findings</text>
+
+  <!-- marimohub: an app made of several containers, drawn as a labelled panel -->
+  <rect id="marimohub" data-node="marimohub" data-label="marimohub" data-type="app group" data-group="work" data-status="to-do" class="panel" x="270" y="258" width="520" height="456" rx="14"/>
+  <text class="ty" x="286" y="279">app: two containers plus code runners</text>
+  <use class="lg" href="#lg-python" x="285" y="285" width="20" height="20"/>
+  <text class="tb" x="310" y="301">marimohub</text>
+  <text class="s" x="286" y="321">shared Python notebooks, for coders</text>
+
+  <!-- Supported compute choices; only the default is configured by this starter. -->
+  <rect id="sandbox-launcher" data-node="sandbox-launcher" data-label="Sandbox launcher" data-type="compute provider" data-group="work" data-status="to-do" class="gate" x="284" y="334" width="160" height="208" rx="14"/>
+  <text class="ty" x="296" y="353">compute provider</text>
+  <text class="t" x="296" y="371">Sandbox launcher</text>
+  <rect id="podman-default" data-node="podman-default" data-label="Rootless Podman (default)" data-type="compute backend" data-group="work" data-status="to-do" class="tyb" x="296" y="380" width="136" height="30" rx="8"/>
+  <text class="cs mid" style="font-size:11px" x="364" y="393">rootless Podman</text>
+  <text class="s mid" style="font-size:9px" x="364" y="405">default, configured here</text>
+  <rect id="docker-engine-option" data-node="docker-engine-option" data-label="Docker Engine (option)" data-type="compute backend" data-group="work" data-status="planned" class="tyb" x="296" y="416" width="136" height="20" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="364" y="430">Docker Engine (option)</text>
+  <rect id="kubernetes-option" data-node="kubernetes-option" data-label="Kubernetes (option, larger teams)" data-type="compute backend" data-group="work" data-status="planned" class="tyb" x="296" y="442" width="136" height="30" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="364" y="455">Kubernetes (option)</text>
+  <text class="s mid" style="font-size:9px" x="364" y="467">for larger teams</text>
+  <text class="s" style="font-size:9px" x="296" y="486">Default: dropped capabilities</text>
+  <text class="s wa-t" style="font-size:10px" x="296" y="500">All choices: process cap</text>
+  <text class="kq nb" style="font-size:10px" x="296" y="513">i.e. pids-limit +</text>
+  <text class="kq nb" style="font-size:10px" x="296" y="525">no-new-privileges</text>
+  <text class="s wa-t" style="font-size:9px" x="296" y="537">TO DO: verify each kernel</text>
+  <rect class="pill-wa" x="390" y="326" width="43" height="17" rx="8.5"/><text class="pill-t mid" x="411.5" y="338">TO DO</text>
+
+  <!-- kernels network -->
+  <rect id="kernel-network" data-node="kernel-network" data-label="Internal database-access network" data-type="internal network" data-group="work" data-status="to-do" class="net" x="464" y="334" width="312" height="150" rx="14"/>
+  <text class="ty in-t" x="478" y="353">internal network</text>
+  <text class="c in-t" x="478" y="370">internal: database access</text>
+  <g transform="translate(688 366)">
+    <circle r="6" fill="none" stroke="var(--de)" stroke-width="1.6"/>
+    <path d="M-4.2,4.2 L4.2,-4.2" stroke="var(--de)" stroke-width="1.6"/>
+  </g>
+  <text class="cs de-t" x="699" y="370">by design</text>
+  <rect id="kernel-1" data-node="kernel-1" data-label="Code runner 1" data-type="container" data-group="work" data-status="to-do" class="ctr" x="476" y="380" width="92" height="92" rx="10"/><use href="#ci" x="540" y="389" width="18" height="12"/>
+  <rect id="kernel-2" data-node="kernel-2" data-label="Code runner 2" data-type="container" data-group="work" data-status="to-do" class="ctr" x="574" y="380" width="92" height="92" rx="10"/><use href="#ci" x="638" y="389" width="18" height="12"/>
+  <rect id="kernel-3" data-node="kernel-3" data-label="Code runner 3" data-type="container" data-group="work" data-status="to-do" class="ctr" x="672" y="380" width="92" height="92" rx="10"/><use href="#ci" x="736" y="389" width="18" height="12"/>
+  <text class="tyc" x="485" y="416">container</text><text class="c" x="485" y="433">code runner</text><text class="s" x="485" y="448">kernel, one</text><text class="s" x="485" y="462">per session</text>
+  <text class="tyc" x="583" y="416">container</text><text class="c" x="583" y="433">code runner</text><text class="s" x="583" y="448">kernel, one</text><text class="s" x="583" y="462">per session</text>
+  <text class="tyc" x="681" y="416">container</text><text class="c" x="681" y="433">code runner</text><text class="s" x="681" y="448">kernel, one</text><text class="s" x="681" y="462">per session</text>
+
+  <!-- Caddy container -->
+  <g class="shadow"><rect id="signin-gate" data-node="signin-gate" data-label="Sign-in gate" data-type="container" data-group="work" data-status="to-do" class="ctr" x="284" y="568" width="140" height="92" rx="14"/></g><use href="#ci" x="394" y="579" width="18" height="12"/>
+  <text class="tyc" x="298" y="589">container</text>
+  <text class="t" x="298" y="609">Sign-in gate</text>
+  <use class="lg" href="#lg-caddy" x="298" y="617" width="13" height="13"/>
+  <text class="s" x="316" y="628">Caddy, the only</text>
+  <text class="s" x="298" y="643">way in</text>
+
+  <!-- Hub container; everything drawn inside it lives inside it -->
+  <g class="shadow"><rect id="hub" data-node="hub" data-label="Hub" data-type="container, app server" data-group="work" data-status="to-do" class="ctr" x="476" y="524" width="300" height="176" rx="14"/></g><use href="#ci" x="746" y="535" width="18" height="12"/>
+  <text class="tyc" x="490" y="545">container, app server</text>
+  <text class="t" x="490" y="570">Hub</text>
+  <rect id="projects" data-node="projects" data-label="Projects" data-type="app feature" data-group="work" data-status="to-do" class="inner" x="530" y="555" width="66" height="22" rx="8"/><text class="cs mid" x="563" y="570">Projects</text>
+  <rect id="version-history" data-node="version-history" data-label="Version history" data-type="app feature" data-group="work" data-status="to-do" class="inner" x="602" y="555" width="106" height="22" rx="8"/><text class="cs mid" x="655" y="570">Version history</text>
+  <rect id="hub-jobs" data-node="hub-jobs" data-label="Jobs" data-type="app feature" data-group="work" data-status="to-do" class="inner" x="714" y="555" width="48" height="22" rx="8"/><text class="cs mid" x="738" y="570">Jobs</text>
+  <text class="s" x="490" y="598">Roles</text>
+  <rect id="viewer-role" data-node="viewer-role" data-label="Viewer" data-type="role" data-group="work" data-status="to-do" class="inner" x="530" y="583" width="50" height="22" rx="11"/><text class="cs mid" x="555" y="598">viewer</text>
+  <rect id="editor-role" data-node="editor-role" data-label="Editor" data-type="role" data-group="work" data-status="to-do" class="inner" x="584" y="583" width="48" height="22" rx="11"/><text class="cs mid" x="608" y="598">editor</text>
+  <rect id="manager-role" data-node="manager-role" data-label="Manager" data-type="role" data-group="work" data-status="to-do" class="inner" x="636" y="583" width="60" height="22" rx="11"/><text class="cs mid" x="666" y="598">manager</text>
+  <rect id="app-user-role" data-node="app-user-role" data-label="App user" data-type="role" data-group="work" data-status="to-do" class="inner" x="700" y="583" width="62" height="22" rx="11"/><text class="cs mid" x="731" y="598">app user</text>
+  <rect id="stored-db-logins" data-node="stored-db-logins" data-label="Stored database logins" data-type="hub setting" data-group="work" data-status="to-do" class="inner" x="490" y="613" width="272" height="75" rx="10"/>
+  <g transform="translate(509 650)" fill="none" stroke="var(--in)" stroke-width="1.7" stroke-linecap="round">
+    <rect x="-6" y="-2" width="12" height="10" rx="2.5" fill="var(--in)" fill-opacity="0.25"/>
+    <path d="M-3.6,-2 V-5 a3.6,3.6 0 0 1 7.2,0 V-2"/>
+  </g>
+  <text class="ty" x="528" y="630">setting inside the hub</text>
+  <text class="c" x="528" y="646">Stored database logins</text>
+  <text class="s" x="528" y="662">manual DB integration, encrypted</text>
+  <text class="s" x="528" y="677">reporting (read), sandbox (write)</text>
+
+  <!-- marimohub internal arrows -->
+  <path id="gate-hub" data-edge="gate-hub" data-from="signin-gate" data-to="hub" data-label="Proxies requests" data-protocol="HTTP" data-key-notes="Gate replaces forwarded identity headers." class="a fg" d="M424,614 H474" marker-end="url(#m-fg)"/>
+  <text class="l p mu mid" x="450" y="605">proxies, HTTP</text>
+  <path id="hub-launcher" data-edge="hub-launcher" data-from="hub" data-to="sandbox-launcher" data-label="Launches sessions" data-protocol="compute provider API" data-key-notes="Default: only the hub receives the dedicated engine socket. Alternative provider credentials need separate configuration." class="a fg" d="M506,524 V520 Q506,514 500,514 H462 Q456,514 456,520 V552 H364 V544" marker-end="url(#m-fg)"/>
+  <text class="l p mu mid" x="382" y="565">launches, compute API</text>
+  <path id="launcher-kernels" data-edge="launcher-kernels" data-from="sandbox-launcher" data-to="kernel-network" data-label="Creates code runners" data-protocol="compute provider API" data-key-notes="Every provider requires live process-limit and privilege-protection checks." class="a fg" d="M444,416 H462" marker-end="url(#m-fg)"/>
+  <path id="hub-kernel-credentials" data-edge="hub-kernel-credentials" data-from="stored-db-logins" data-to="kernel-network" data-label="Injects database logins" data-protocol="environment variables" data-key-notes="Read and sandbox-write credentials kept encrypted in the hub." class="a fg" d="M640,524 V486" marker-end="url(#m-fg)"/>
+  <text class="l p mu" x="649" y="510">injects DB logins (env vars)</text>
+
+  <!-- ============ DATA ============ -->
+  <g class="shadow"><rect id="postgres" data-node="postgres" data-label="PostgreSQL" data-type="container, database server" data-group="data" data-status="to-do" class="ctr" x="900" y="100" width="236" height="430" rx="14"/></g><use href="#ci" x="1106" y="111" width="18" height="12"/>
+  <text class="tyc" x="914" y="121">container, database server</text>
+  <use class="lg" href="#lg-postgresql" x="914" y="128" width="18" height="18"/>
+  <text class="tb" x="938" y="143">PostgreSQL</text>
+  <text class="s" x="914" y="163">the single meeting point</text>
+
+  <rect id="application-databases" data-node="application-databases" data-label="Application databases" data-type="database" data-group="data" data-status="to-do" class="tmu" x="912" y="174" width="212" height="58" rx="10"/>
+  <text class="ty" x="924" y="192">database</text>
+  <text class="t" x="924" y="209">Application databases</text>
+  <text class="s" x="924" y="224">Metabase + Windmill state</text>
+
+  <text class="c ok-t mid" x="1018" y="255">notebooks save tables here,</text>
+  <text class="c ok-t mid" x="1018" y="271">Metabase can display derived tables</text>
+  <rect class="only" x="905" y="283" width="226" height="116" rx="14"/>
+  <rect id="shared-results" data-node="shared-results" data-label="Shared results area" data-type="schema" data-group="data" data-status="to-do" class="tok" x="912" y="290" width="212" height="102" rx="10"/>
+  <text class="ty" x="924" y="308">schema (tables)</text>
+  <text class="t" x="924" y="326">Shared results area</text>
+  <text class="s" x="924" y="342">analyst_sandbox</text>
+  <text class="s" x="924" y="357">only the sandbox login writes</text>
+  <rect class="pill-ok" x="924" y="366" width="70" height="17" rx="8.5"/><text class="pill-t mid" x="959" y="378">WRITABLE</text>
+
+  <rect id="reporting-tables" data-node="reporting-tables" data-label="Reporting tables" data-type="schema" data-group="data" data-status="to-do" class="tin" x="912" y="416" width="212" height="102" rx="10"/>
+  <text class="ty" x="924" y="434">schema (tables)</text>
+  <text class="t" x="924" y="452">Reporting tables</text>
+  <text class="s" x="924" y="468">casebook</text>
+  <text class="s" x="924" y="483">demo publisher; future copy job</text>
+  <rect class="pill-in" x="924" y="492" width="76" height="17" rx="8.5"/><text class="pill-t mid" x="962" y="504">READ-ONLY</text>
+
+  <use href="#key-made" x="914" y="539" width="20" height="16"/>
+  <text class="kq" x="940" y="551">DB logins made in PostgreSQL</text>
+  <rect id="notebook-files" data-node="notebook-files" data-label="Saved notebook projects" data-type="file volume" data-group="data" data-status="to-do" class="ext" x="900" y="572" width="236" height="122" rx="14"/>
+  <rect class="tyb" x="912" y="582" width="190" height="17" rx="8.5"/><text class="ty" x="919" y="594">file volume, mounted in hub</text>
+  <text class="t" x="914" y="617">Saved notebook projects</text>
+  <text class="s" x="914" y="635">marimohub's projects, versions</text>
+  <text class="s" x="914" y="650">starter: named file volume</text>
+  <text class="s" x="914" y="665">remote backend is optional,</text>
+  <text class="s" x="914" y="680">not configured or verified</text>
+
+  <!-- Work <-> Data arrows (arrows follow the data) -->
+  <path id="metabase-state" data-edge="metabase-state" data-from="metabase" data-to="application-databases" data-label="Reads and writes application state" data-protocol="PostgreSQL" data-key-notes="Application database login." class="a ok" d="M792,190 H910" marker-start="url(#m-ok)" marker-end="url(#m-ok)"/>
+  <text class="l ok mid" x="845" y="162">app state</text>
+  <text class="l mu mid" x="845" y="178">PostgreSQL</text>
+
+  <!-- 1: notebooks write into the shared results area -->
+  <path id="notebook-save-results" data-edge="notebook-save-results" data-from="kernel-network" data-to="shared-results" data-label="SQL write" data-protocol="PostgreSQL" data-key-notes="Sandbox writer login; no reporting-schema write grant." class="a ok loop" d="M776,372 H902" marker-end="url(#m-ok)"/>
+  <text class="l ok end" style="font-size:10.5px" x="884" y="344">SQL write</text>
+  <text class="l mu end" style="font-size:10.5px" x="884" y="360">PostgreSQL</text>
+
+  <!-- 2: Metabase reads the shared results area -->
+  <path id="metabase-read-results" data-edge="metabase-read-results" data-from="shared-results" data-to="metabase" data-label="SQL read" data-protocol="PostgreSQL" data-key-notes="Read-only reporting login kept in Metabase connection settings." class="a in loop" d="M905,316 H842 Q834,316 834,308 V220 Q834,212 826,212 H793" marker-end="url(#m-in)"/>
+  <text class="l in end" style="font-size:10.5px" x="884" y="288">SQL read</text>
+  <text class="l mu end" style="font-size:10.5px" x="884" y="304">PostgreSQL</text>
+
+  <!-- Metabase reads the reporting tables -->
+  <path id="metabase-read-reports" data-edge="metabase-read-reports" data-from="reporting-tables" data-to="metabase" data-label="SQL read" data-protocol="PostgreSQL" data-key-notes="Read-only reporting login." class="a in" d="M912,430 H824 Q816,430 816,422 V238 Q816,230 808,230 H793" marker-end="url(#m-in)"/>
+  <text class="l in end" style="font-size:10.5px" x="884" y="402">SQL read</text>
+  <text class="l mu end" style="font-size:10.5px" x="884" y="418">PostgreSQL</text>
+
+  <!-- Code runners read the reporting tables -->
+  <path id="notebooks-read-reports" data-edge="notebooks-read-reports" data-from="reporting-tables" data-to="kernel-network" data-label="SQL read" data-protocol="PostgreSQL" data-key-notes="Restricted reporting or sandbox login." class="a in" d="M912,470 H778" marker-end="url(#m-in)"/>
+  <text class="l in end" style="font-size:10.5px" x="884" y="442">SQL read</text>
+  <text class="l mu end" style="font-size:10.5px" x="884" y="458">PostgreSQL</text>
+
+  <circle class="badge" cx="776" cy="372" r="10"/><text class="badge-t mid" x="776" y="376">1</text>
+  <circle class="badge" cx="834" cy="264" r="10"/><text class="badge-t mid" x="834" y="268">2</text>
+
+  <path id="hub-save-projects" data-edge="hub-save-projects" data-from="hub" data-to="notebook-files" data-label="Saves files" data-protocol="mounted folder" data-key-notes="Named file volume; no object-store integration configured." class="a fg" d="M776,630 H898" marker-end="url(#m-fg)"/>
+  <text class="l mu mid" x="846" y="607">saves files,</text>
+  <text class="l mu mid" x="846" y="621">mounted folder</text>
+
+  <!-- ============ PIPELINES: steps live inside their worker ============ -->
+  <text class="s wa-t" x="30" y="800">PLANNED FLOW</text>
+  <text class="s" x="30" y="820">services configured;</text>
+  <text class="s" x="30" y="838">pipeline not built</text>
+  <text class="s" x="30" y="856">or tested yet</text>
+  <rect id="windmill-server" data-node="windmill-server" data-label="Job scheduler: Windmill server" data-type="container" data-group="pipelines" data-status="planned" class="ctr" x="190" y="780" width="230" height="70" rx="14"/><use href="#ci" x="390" y="791" width="18" height="12"/>
+  <text class="tyc" x="204" y="802">container</text>
+  <text class="t" x="204" y="823">Job scheduler</text>
+  <use href="#ci" x="204" y="831" width="13" height="10"/><text class="s" x="222" y="841">Windmill server</text>
+  <rect class="pill-mu" x="282" y="790" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="313.5" y="802">PLANNED</text>
+  <text class="s" x="448" y="801">DuckDB is a library inside each job,</text>
+  <text class="s" x="448" y="819">not a separate database server.</text>
+  <text class="s" x="448" y="843">Job services exist in Compose;</text>
+  <text class="s" x="448" y="861">the steps below are not implemented.</text>
+  <path id="scheduler-worker" data-edge="scheduler-worker" data-from="windmill-server" data-to="windmill-worker" data-label="Dispatches jobs" data-protocol="PostgreSQL job queue" data-key-notes="Windmill application database login." class="a fg" d="M305,850 V898" marker-end="url(#m-fg)"/>
+  <text class="l mu" x="316" y="880">job queue, PostgreSQL</text>
+  <rect id="windmill-worker" data-node="windmill-worker" data-label="Job runner: Windmill worker" data-type="container" data-group="pipelines" data-status="planned" class="ctr" x="190" y="900" width="490" height="238" rx="14"/><use href="#ci" x="650" y="911" width="18" height="12"/>
+  <text class="tyc" x="204" y="922">container</text>
+  <text class="t" x="204" y="944">Job runner: Windmill worker</text>
+  <rect class="pill-mu" x="526" y="910" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="557.5" y="922">PLANNED</text>
+  <rect id="ingest-step" data-node="ingest-step" data-label="Ingest: DuckDB writes the lake" data-type="Python script, step 1" data-group="pipelines" data-status="planned" class="ext" x="204" y="954" width="460" height="64" rx="10"/>
+  <rect class="tyb" x="214" y="958" width="138" height="17" rx="8.5"/><text class="ty" x="218" y="970">Python script, step 1</text>
+  <text class="c" x="218" y="987">Ingest: DuckDB writes the lake</text>
+  <text class="s" x="218" y="1006">Validate records, write Parquet + lake index; stop on failure.</text>
+  <path id="ingest-then-copy" data-edge="ingest-then-copy" data-from="ingest-step" data-to="copy-step" data-label="Only after successful ingest" data-protocol="in-process flow" data-key-notes="One flow, no independent copy schedule." class="a fg" d="M434,1018 V1028" marker-end="url(#m-fg)"/>
+  <rect id="copy-step" data-node="copy-step" data-label="Copy job: DuckDB opens the latest lake snapshot" data-type="Python script, step 2" data-group="pipelines" data-status="planned" class="ext" x="204" y="1030" width="460" height="96" rx="10"/>
+  <rect class="tyb" x="214" y="1034" width="306" height="17" rx="8.5"/><text class="ty" x="218" y="1046">Python script, step 2, only after ingest succeeds</text>
+  <text class="c" x="218" y="1063">Copy job: DuckDB opens the latest lake snapshot</text>
+  <text class="s" x="218" y="1082">Publish via psql COPY, PostgreSQL schema-owner login.</text>
+  <use href="#key" x="218" y="1087" width="20" height="16"/>
+  <text class="kq" x="244" y="1099">Lake index login + S3 key + publisher login kept in Windmill.</text>
+  <text class="kq" x="218" y="1117">Source tokens kept as resources; webhook token made by Windmill.</text>
+  <rect id="seaweedfs" data-node="seaweedfs" data-label="File store: SeaweedFS" data-type="container" data-group="pipelines" data-status="planned" class="ctr" x="760" y="780" width="376" height="110" rx="14"/><use href="#ci" x="1106" y="791" width="18" height="12"/>
+  <text class="tyc" x="774" y="802">container</text>
+  <text class="t" x="774" y="823">File store: SeaweedFS</text>
+  <use class="lg" href="#lg-store" x="774" y="830" width="13" height="13"/>
+  <text class="s" x="792" y="841">S3 service configured; lake integration not tested</text>
+  <use href="#key-made" x="774" y="851" width="20" height="16"/>
+  <text class="kq" x="800" y="863">S3 access key configured at this endpoint</text>
+  <text class="s" x="774" y="881">Starter key generated locally, passed through stack/.env</text>
+  <rect class="pill-mu" x="996" y="790" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="1027.5" y="802">PLANNED</text>
+  <path id="lake-object-files" data-edge="lake-object-files" data-from="data-lake" data-to="seaweedfs" data-label="Parquet file access" data-protocol="S3 API" data-key-notes="S3 key configured at file-store endpoint; kept in Windmill resources in the plan." class="a fg" d="M948,930 V892" marker-end="url(#m-fg)"/>
+  <text class="l mu" x="961" y="916">files, S3 API</text>
+  <rect id="data-lake" data-node="data-lake" data-label="Data lake" data-type="lake index and files" data-group="pipelines" data-status="planned" class="ext" x="760" y="930" width="376" height="196" rx="14"/>
+  <rect class="tyb" x="774" y="940" width="142" height="17" rx="8.5"/><text class="ty" x="781" y="952">files, every load kept</text>
+  <text class="tb" x="774" y="979">Data lake</text>
+  <use class="lg" href="#lg-duckdb" x="774" y="986" width="13" height="13"/><text class="s" x="792" y="997">DuckLake = lake index + Parquet files</text>
+  <text class="s" x="774" y="1018">Plan: lake index in PostgreSQL, files in SeaweedFS.</text>
+  <text class="s" x="774" y="1039">Standalone demo: local catalog + local Parquet.</text>
+  <text class="s" x="774" y="1060">Quickstart publisher: in-memory fixtures, no lake.</text>
+  <use href="#key-made" x="774" y="1072" width="20" height="16"/><text class="kq" x="800" y="1084">Lake index login made in PostgreSQL</text>
+  <text class="s" x="774" y="1110">Pipeline only; analyst tools use reporting tables.</text>
+  <path id="ingest-lake" data-edge="ingest-lake" data-from="ingest-step" data-to="data-lake" data-label="Writes validated records" data-protocol="S3 API + PostgreSQL" data-key-notes="Lake index login and S3 key kept in Windmill resources in the plan." class="a ok" d="M680,980 H758" marker-end="url(#m-ok)"/>
+  <text class="l ok mid" x="720" y="967">S3 + SQL</text>
+  <path id="lake-copy" data-edge="lake-copy" data-from="data-lake" data-to="copy-step" data-label="Reads latest successful snapshot" data-protocol="S3 API + PostgreSQL" data-key-notes="Lake index login and S3 key kept in Windmill resources in the plan." class="a in" d="M760,1048 H682" marker-end="url(#m-in)"/>
+  <text class="l in mid" x="720" y="1035">S3 + SQL</text>
+  <path id="copy-reporting" data-edge="copy-reporting" data-from="copy-step" data-to="reporting-tables" data-label="Publishes reporting tables" data-protocol="psql COPY / PostgreSQL" data-key-notes="Planned restricted schema-owner login; current demo bootstrap is separate." class="a ok" d="M680,1100 H716 V1154 H1146 V478 Q1146,470 1138,470 H1126" marker-end="url(#m-ok)"/>
+  <text class="l ok mid" x="1161" y="642" transform="rotate(-90 1161 642)">planned: psql COPY into PostgreSQL</text>
+  <text class="l mu" x="750" y="1173">Same flow: successful ingest, then copy. No separate copy schedule.</text>
+
+  <!-- Source responses follow dedicated gutters; keys stay inside endpoint callouts. -->
+  <path d="M12,1194 H1168 M12,1350 H1168" fill="none" stroke="var(--bd)"/>
+  <g class="dim">
+    <path id="source-pull" data-edge="source-pull" data-from="ticketing-source" data-to="ingest-step" data-label="Scheduled REST pull" data-protocol="HTTPS" data-key-notes="API token made in source; kept in Windmill resource." class="a fg" d="M410,1474 V1330 H178 V1000 H190" marker-end="url(#m-fg)"/>
+    <path id="source-push" data-edge="source-push" data-from="ticketing-source" data-to="ingest-step" data-label="Optional source push" data-protocol="HTTPS webhook / S3 upload" data-key-notes="Webhook token made in Windmill, kept in source settings; S3 upload uses a file-store key." class="a opt" d="M470,1474 V1342 H700 V1024 H682" marker-end="url(#m-mu)"/>
+    <path id="source-write-back" data-edge="source-write-back" data-from="windmill-worker" data-to="ticketing-source" data-label="Optional write-back" data-protocol="HTTPS" data-key-notes="Write-only token made in source; kept in Windmill resource." class="a opt" d="M190,1068 H162 V1186 H898 V1360 H530 V1474" marker-end="url(#m-mu)"/>
+  </g>
+  <text class="l" x="220" y="1218">Source connections</text>
+  <rect class="pill-mu" x="490" y="1205" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="521.5" y="1217">PLANNED</text>
+  <text class="l mu" x="566" y="1218">No source connected.</text>
+  <text class="c" x="220" y="1250">REST API pull</text>
+  <text class="s" x="220" y="1268">HTTPS + source API token</text>
+  <text class="s" x="220" y="1286">Windmill script on a schedule</text>
+  <text class="c" x="564" y="1250">Push, optional</text>
+  <text class="s" x="564" y="1268">HTTPS + Windmill webhook token</text>
+  <text class="s" x="564" y="1286">or S3 upload + file-store access key</text>
+  <text class="c" x="912" y="1250">Write-back, optional</text>
+  <text class="s" x="912" y="1268">HTTPS + write-only source token</text>
+  <text class="s" x="912" y="1286">Same Windmill script</text>
+
+  <use href="#key-made" x="200" y="1432" width="20" height="16"/>
+  <text class="kq" x="226" y="1444">API token made</text>
+  <text class="kq" x="226" y="1460">in Ticketing</text>
+  <use href="#key" x="570" y="1398" width="20" height="16"/>
+  <text class="kq" x="596" y="1410">webhook token kept</text>
+  <text class="kq" x="596" y="1426">in Ticketing’s webhook settings</text>
+  <use href="#key-made" x="570" y="1432" width="20" height="16"/>
+  <text class="kq" x="596" y="1444">write-only token made</text>
+  <text class="kq" x="596" y="1460">in Ticketing</text>
+
+  <g transform="translate(0 438)">
+  <!-- ============ SOURCES (bottom band) ============ -->
+  <text class="s wa-t" x="30" y="1042">planned; examples,</text>
+  <text class="s wa-t" x="30" y="1056">not decided</text>
+  <text class="s" x="30" y="1078">Synthetic fixtures</text>
+  <text class="s" x="30" y="1092">vendor, access, policy</text>
+  <rect id="grc-source" data-node="grc-source" data-label="GRC, risk tool" data-type="external system" data-group="sources" data-status="planned" class="ext" x="190" y="1036" width="178" height="72" rx="12"/>
+  <rect class="tyb" x="202" y="1046" width="112" height="17" rx="8.5"/><text class="ty" x="209" y="1058">external system</text>
+  <text class="c" x="204" y="1079">GRC, risk tool</text>
+  <text class="s" x="204" y="1095">vendor assurance</text>
+  <rect id="ticketing-source" data-node="ticketing-source" data-label="Ticketing" data-type="external system" data-group="sources" data-status="planned" class="ext" x="380" y="1036" width="178" height="72" rx="12"/>
+  <rect class="tyb" x="392" y="1046" width="112" height="17" rx="8.5"/><text class="ty" x="399" y="1058">external system</text>
+  <text class="c" x="394" y="1079">Ticketing</text>
+  <text class="s" x="394" y="1095">review workflows</text>
+  <rect id="identity-source" data-node="identity-source" data-label="Identity provider" data-type="external system" data-group="sources" data-status="planned" class="ext" x="570" y="1036" width="178" height="72" rx="12"/>
+  <rect class="tyb" x="582" y="1046" width="112" height="17" rx="8.5"/><text class="ty" x="589" y="1058">external system</text>
+  <text class="c" x="584" y="1079">Identity provider</text>
+  <text class="s" x="584" y="1095">access reviews</text>
+  <rect id="security-source" data-node="security-source" data-label="Cloud, security tools" data-type="external system" data-group="sources" data-status="planned" class="ext" x="760" y="1036" width="178" height="72" rx="12"/>
+  <rect class="tyb" x="772" y="1046" width="112" height="17" rx="8.5"/><text class="ty" x="779" y="1058">external system</text>
+  <text class="c" x="774" y="1079">Cloud, security tools</text>
+  <text class="s" x="774" y="1095">alerts, inventory</text>
+  <rect id="spreadsheet-source" data-node="spreadsheet-source" data-label="Spreadsheets" data-type="external system" data-group="sources" data-status="planned" class="ext" x="950" y="1036" width="178" height="72" rx="12"/>
+  <rect class="tyb" x="962" y="1046" width="112" height="17" rx="8.5"/><text class="ty" x="969" y="1058">external system</text>
+  <text class="c" x="964" y="1079">Spreadsheets</text>
+  <text class="s" x="964" y="1095">policy attestations</text>
+
+  <!-- ============ ON THE SIDE ============ -->
+  <rect id="standalone-demo" data-node="standalone-demo" data-label="DuckLake fixture generator + offline pivot report" data-type="local files" data-group="on-side" data-status="to-do" class="ext" x="190" y="1146" width="938" height="56" rx="12"/>
+  <text class="ty" x="204" y="1165">local files, optional standalone demo</text>
+  <text class="c" x="204" y="1181">DuckLake fixture generator + offline pivot report</text>
+  <text class="s" x="650" y="1181">fixtures/synthetic/lake/demo.py</text>
+  <text class="s" x="204" y="1196">Vendor assurance, access reviews, policy attestations. No source connections or running workspace required.</text>
+
+  <!-- ============ LEGEND (three columns: boxes, marks, arrows) ============ -->
+  <rect class="zone" x="12" y="1224" width="1156" height="162" rx="18"/>
+  <text class="zl" x="30" y="1250">LEGEND</text>
+  <text class="s" x="30" y="1270">arrows follow the data</text>
+  <g transform="translate(190 1248)">
+    <rect class="ctr" x="0" y="-11" width="46" height="22" rx="6"/><use href="#ci" x="14" y="-6" width="18" height="12"/><text class="s" x="58" y="4">container (configured service)</text>
+    <g class="dim"><rect class="ctr" x="0" y="19" width="46" height="22" rx="6"/><use href="#ci" x="14" y="24" width="18" height="12"/></g><text class="s" x="58" y="34">planned integration container</text>
+    <rect class="ctr" x="0" y="49" width="46" height="22" rx="6"/><rect class="inner" x="5" y="54" width="36" height="12" rx="4"/><text class="s" x="58" y="64">lives inside the container around it</text>
+    <rect class="ext" x="0" y="79" width="46" height="22" rx="6"/><rect class="tyb" x="6" y="85" width="24" height="10" rx="5"/><text class="s" x="58" y="94">not a container: files, script, setting, person</text>
+  </g>
+  <g transform="translate(550 1248)">
+    <rect class="panel" x="0" y="-11" width="46" height="22" rx="6"/><text class="s" x="58" y="4">app made of several containers</text>
+    <rect class="gate" x="0" y="19" width="46" height="22" rx="6"/><text class="s" x="58" y="34">to do before go-live (not validated yet)</text>
+    <rect class="net" x="0" y="49" width="46" height="22" rx="6"/><text class="s" x="58" y="64">network: internal by configuration</text>
+    <circle class="badge" cx="11" cy="90" r="10"/><text class="badge-t mid" x="11" y="94">1</text>
+    <circle class="badge" cx="35" cy="90" r="10"/><text class="badge-t mid" x="35" y="94">2</text>
+    <text class="s" x="58" y="94">how notebook results reach Metabase</text>
+  </g>
+  <g transform="translate(920 1248)">
+    <path class="a in" d="M0,0 H44" marker-end="url(#m-in)"/><text class="s" x="58" y="4">read</text>
+    <path class="a ok" d="M0,30 H44" marker-end="url(#m-ok)"/><text class="s" x="58" y="34">write</text>
+    <path class="a fg" d="M0,60 H44" marker-end="url(#m-fg)"/><text class="s" x="58" y="64">access, control</text>
+    <path class="a opt" d="M0,90 H44" marker-end="url(#m-mu)"/><text class="s" x="58" y="94">optional or by hand</text>
+  </g>
+  <use href="#key-made" x="190" y="1351" width="20" height="16"/>
+  <text class="kq" x="216" y="1363">key made here →</text>
+  <use href="#key" x="320" y="1351" width="20" height="16"/>
+  <text class="kq" x="346" y="1363">key kept here (credential setup, not data flow)</text>
+  </g>
+</svg>
+<section class="compose" aria-label="Public starter and implementation status">
+  <h2>What runs today, and what is still a plan</h2>
+  <p><strong>Configuration is not runtime evidence.</strong> This public starter has static checks, not a verified clean-host installation. The diagram shows the configured services and the intended integrations. Windmill ingestion, the SeaweedFS lake and real source connections are not implemented or tested end to end.</p>
+  <h3>Access path: choose for your environment</h3>
+  <p>Analysts use browsers on their own devices. The starter publishes application ports on the deployment host's loopback only; that is a binding default, not a restriction on the architecture. A private LAN, Tailscale or another VPN, or a reverse proxy can provide a network path when an adopter configures and validates it. Home-lab ingress options include Nginx Proxy Manager and Caddy; team options include Traefik or an existing web firewall. These are examples, not exclusive categories. A reverse proxy is not automatically a web application firewall. None of these alternative ingress integrations is configured or tested here.</p>
+  <p>The default gate uses passwords for named people; this starter provisions only one operator. Add individual accounts and test their lifecycle before sharing it. Directory sign-in through OIDC is an untested option, for example Authentik, Keycloak or your existing identity provider. Metabase retains its own application login. The bundled Caddy gate configuration is distinct from adopting Caddy as a remote HTTPS reverse proxy.</p>
+  <h3>Sample data (included)</h3>
+  <p><code>scripts/quickstart --demo</code> checks for <code>casebook.publish_status</code>. If absent, it runs <code>scripts/publish_demo.py</code> locally through uv. DuckDB executes <code>fixtures/synthetic/lake/seed.sql</code> in memory. The script emits a PostgreSQL transaction with COPY data, keys, row-count checks and a publication manifest. Quickstart feeds that SQL to <code>psql -U postgres -d reporting</code> using <code>compose exec -T postgres</code> through its dedicated engine. This is a one-time synthetic bootstrap with the local database administrator, not a scheduled Windmill job, a lake snapshot copy or a recommended production publisher role.</p>
+  <h3>Data pipeline (planned)</h3>
+  <p>The planned pipeline pulls from GRC tools, keeps history in a data lake and refreshes reporting tables. The Windmill worker contains both steps: ingest and validate first, then copy the successful lake snapshot into stable reporting tables using a restricted publisher login. The planned lake combines a PostgreSQL lake index and SeaweedFS Parquet objects over S3. Source API tokens, webhook tokens and optional write-back credentials need separate scope and lifecycle controls. None of these connections is established by this diagram.</p>
+  <h3>Sandbox launcher choices</h3>
+  <p>The <a href="https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/compute.md">pinned marimohub compute reference</a> supports Docker, Podman and Kubernetes. Rootless Podman is this repository's configured default, reached through its Docker-compatible API. Docker Engine is an option; Kubernetes is an option for larger teams with an operator-managed cluster. Neither alternative is configured or tested by this starter, and neither is an additional quickstart mode. Provider credentials and networking need separate configuration.</p>
+  <p><strong>Every choice retains the process-cap and no-new-privileges TO DO.</strong> Configure the provider's equivalent controls and verify the actual running kernels. Upstream backend support is not runtime security evidence.</p>
+  <h3>Lockdown still needs live acceptance</h3>
+  <p>Kernel networking is configured as internal; this is not proof of kernel-to-kernel isolation. Dropped capabilities are an engine default. Dynamic kernels still need verified process limits and privilege protection, i.e. a real cgroup PID maximum and <code>NoNewPrivs</code>. Compose limits on the hub do not establish those properties for its child kernels. The bundled Caddy gate provides password authentication, not directory sign-in. Remote HTTPS, a web firewall and identity integration are separate adoption work.</p>
+  <p><a href="security-status.html">Security notes</a> | <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/README.md">Setup and operations</a> | <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml">Full Compose file</a></p>
+</section>
+</main>
+</body>
+</html>

@@ -9,13 +9,17 @@ Metabase provides visual questions, pivots, dashboards and written findings. mar
 ## Architecture
 
 <!-- architecture:start -->
+<a href="https://cybersader.github.io/grc-analytics-workspace/architecture.html">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/workspace-architecture-dark.svg">
-  <img alt="Synthetic GRC workspace: local browser, Metabase and Python notebooks, PostgreSQL reporting and derived results, demo publisher, and optional future ingestion through Windmill and lake storage." src="docs/diagrams/workspace-architecture-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workspace-architecture-dark.svg">
+  <img alt="Open the detailed architecture. Analysts' browsers reach reports and Python investigations through a chosen access path. Shared reporting tables receive included sample data; a planned pipeline would pull GRC records, keep history and refresh reports." src="docs/assets/workspace-architecture-light.svg">
 </picture>
+</a>
 <!-- architecture:end -->
 
-The pattern is **sources → validation and publication → reporting tables → analysis and findings**. The included demo loads deterministic fixtures directly into reporting. It does not implement the future Windmill-to-DuckLake ingestion path. See [architecture](docs/architecture.md).
+**Sample data is included:** fake GRC records load into reporting tables once at setup. **The data pipeline is planned:** Windmill would pull from your GRC tools, keep history in a data lake and refresh the reporting tables. That integration is not implemented or tested yet.
+
+Explore the [fully expanded architecture](https://cybersader.github.io/grc-analytics-workspace/architecture.html), including access-path options for home labs and teams. The Pages site is static: no workspace or services need to run. [Architecture notes](docs/architecture.md) remain available in the repository.
 
 ## What's included
 
@@ -41,7 +45,7 @@ The launcher generates unique local credentials, starts a dedicated engine, buil
 
 First-login credentials are in the locally generated `stack/.env`, readable only by the current user. Use `DEMO_ADMIN_PASSWORD` with:
 
-| Application | Local address | Initial login |
+| Application | Default address on the deployment host | Initial login |
 |---|---|---|
 | Metabase | http://127.0.0.1:18277 | `operator@example.test` |
 | marimohub | http://127.0.0.1:18280 | `operator` |
@@ -77,6 +81,6 @@ Plan for approximately **4 CPU cores, 16 GiB RAM and 40 GiB free disk** for smal
 
 ## License and contributions
 
-Original code and documentation: [Apache-2.0](LICENSE), copyright the grc-analytics-workspace contributors. Third-party software and artwork keep their own terms: see [NOTICE](NOTICE), particularly Metabase AGPL and Windmill's separately licensed published image. This repository references upstream images; it does not distribute their binaries or provide an exhaustive image license inventory.
+Original code, documentation and diagrams: [MIT License](LICENSE), copyright the grc-analytics-workspace contributors. Third-party software and artwork keep their own terms: see [NOTICE](NOTICE), particularly Metabase AGPL and Windmill's separately licensed published image. This repository references upstream images; it does not distribute their binaries or provide an exhaustive image license inventory.
 
 Contributions should use synthetic data and include reproducible steps. Never submit credentials, real records, private endpoints or identifying screenshots. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).

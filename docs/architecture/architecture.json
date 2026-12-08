@@ -1,0 +1,1153 @@
+{
+  "schema_version": 1,
+  "source": "../architecture.html",
+  "status_scope": "Deployment acceptance: to-do includes configured but not runtime-verified components; planned integrations are not implemented. Static diagram checks do not establish a tested deployment.",
+  "nodes": [
+    {
+      "id": "group-way-in",
+      "label": "Way in",
+      "group": "way-in",
+      "type": "group",
+      "details": "WAY IN\nperson, laptop\nAnalysts' browsers\nHTTP(S)\nnetwork choice\nAccess path (you choose)\nLoopback only (default)\npublished on this host only\nTailscale / VPN\n(option)\nLAN\nNetwork options: secure ingress\nnot configured or tested here\ningress options\nProxy / web firewall\nhome lab\nteam\nNginx Proxy\nManager (option)\nTraefik\nCaddy\nExisting WAF\nOptions untested; proxy ≠ WAF\nTO DO\nidentity choices\nGate / directory sign-in\nPer-person gate passwords\ndefault: one operator provisioned\nOIDC IdP (option, untested)\nAuthentik / Keycloak / your IdP",
+      "status": "to-do",
+      "bounds": {
+        "x": 12.0,
+        "y": 62.0,
+        "width": 216.0,
+        "height": 664.0
+      }
+    },
+    {
+      "id": "group-work",
+      "label": "Work",
+      "group": "work",
+      "type": "group",
+      "details": "WORK\ncontainer, app\nMetabase OSS\nExample reports and dashboards\nread-only reporting login kept in database connection settings\nDatasets\nPivot tables\nDashboards\nWritten findings\napp: two containers plus code runners\nmarimohub\nshared Python notebooks, for coders\ncompute provider\nSandbox launcher\nrootless Podman\ndefault, configured here\nDocker Engine (option)\nKubernetes (option)\nfor larger teams\nDefault: dropped capabilities\nAll choices: process cap\ni.e. pids-limit +\nno-new-privileges\nTO DO: verify each kernel\nTO DO\ninternal network\ninternal: database access\nby design\ncontainer\ncode runner\nkernel, one\nper session\nSign-in gate\nCaddy, the only\nway in\ncontainer, app server\nHub\nProjects\nVersion history\nJobs\nRoles\nviewer\neditor\nmanager\napp user\nsetting inside the hub\nStored database logins\nmanual DB integration, encrypted\nreporting (read), sandbox (write)\nproxies, HTTP\nlaunches, compute API\ninjects DB logins (env vars)\n1",
+      "status": "to-do",
+      "bounds": {
+        "x": 256.0,
+        "y": 62.0,
+        "width": 548.0,
+        "height": 664.0
+      }
+    },
+    {
+      "id": "group-data",
+      "label": "Data",
+      "group": "data",
+      "type": "group",
+      "details": "DATA\ncontainer, database server\nPostgreSQL\nthe single meeting point\ndatabase\nApplication databases\nMetabase + Windmill state\nnotebooks save tables here,\nMetabase can display derived tables\nschema (tables)\nShared results area\nanalyst_sandbox\nonly the sandbox login writes\nWRITABLE\nReporting tables\ncasebook\ndemo publisher; future copy job\nREAD-ONLY\nDB logins made in PostgreSQL\nfile volume, mounted in hub\nSaved notebook projects\nmarimohub's projects, versions\nstarter: named file volume\nremote backend is optional,\nnot configured or verified\nplanned: psql COPY into PostgreSQL",
+      "status": "to-do",
+      "bounds": {
+        "x": 888.0,
+        "y": 62.0,
+        "width": 280.0,
+        "height": 664.0
+      }
+    },
+    {
+      "id": "group-pipelines",
+      "label": "Pipelines",
+      "group": "pipelines",
+      "type": "group",
+      "details": "PIPELINES\nPLANNED FLOW\nservices configured;\npipeline not built\nor tested yet\ncontainer\nJob scheduler\nWindmill server\nPLANNED\nDuckDB is a library inside each job,\nnot a separate database server.\nJob services exist in Compose;\nthe steps below are not implemented.\njob queue, PostgreSQL\nJob runner: Windmill worker\nPython script, step 1\nIngest: DuckDB writes the lake\nValidate records, write Parquet + lake index; stop on failure.\nPython script, step 2, only after ingest succeeds\nCopy job: DuckDB opens the latest lake snapshot\nPublish via psql COPY, PostgreSQL schema-owner login.\nLake index login + S3 key + publisher login kept in Windmill.\nSource tokens kept as resources; webhook token made by Windmill.\nFile store: SeaweedFS\nS3 service configured; lake integration not tested\nS3 access key configured at this endpoint\nStarter key generated locally, passed through stack/.env\nfiles, S3 API\nfiles, every load kept\nData lake\nDuckLake = lake index + Parquet files\nPlan: lake index in PostgreSQL, files in SeaweedFS.\nStandalone demo: local catalog + local Parquet.\nQuickstart publisher: in-memory fixtures, no lake.\nLake index login made in PostgreSQL\nPipeline only; analyst tools use reporting tables.\nS3 + SQL\nSame flow: successful ingest, then copy. No separate copy schedule.",
+      "status": "planned",
+      "bounds": {
+        "x": 12.0,
+        "y": 740.0,
+        "width": 1156.0,
+        "height": 440.0
+      }
+    },
+    {
+      "id": "group-sources",
+      "label": "Sources",
+      "group": "sources",
+      "type": "group",
+      "details": "SOURCES\nAPI token made\nin Ticketing\nwebhook token kept\nin Ticketing’s webhook settings\nwrite-only token made\nplanned; examples,\nnot decided\nSynthetic fixtures\nvendor, access, policy\nexternal system\nGRC, risk tool\nvendor assurance\nTicketing\nreview workflows\nIdentity provider\naccess reviews\nCloud, security tools\nalerts, inventory\nSpreadsheets\npolicy attestations",
+      "status": "planned",
+      "bounds": {
+        "x": 12.0,
+        "y": 1374.0,
+        "width": 1156.0,
+        "height": 188.0
+      }
+    },
+    {
+      "id": "group-on-side",
+      "label": "On the side",
+      "group": "on-side",
+      "type": "group",
+      "details": "ON THE SIDE\nlocal files, optional standalone demo\nDuckLake fixture generator + offline pivot report\nfixtures/synthetic/lake/demo.py\nVendor assurance, access reviews, policy attestations. No source connections or running workspace required.",
+      "status": "to-do",
+      "bounds": {
+        "x": 12.0,
+        "y": 1576.0,
+        "width": 1156.0,
+        "height": 72.0
+      }
+    },
+    {
+      "id": "analyst-browsers",
+      "label": "Analysts' browsers",
+      "group": "way-in",
+      "type": "person, laptop",
+      "details": "person, laptop\nAnalysts' browsers",
+      "status": "to-do",
+      "bounds": {
+        "x": 24.0,
+        "y": 100.0,
+        "width": 192.0,
+        "height": 62.0
+      },
+      "parent": "group-way-in"
+    },
+    {
+      "id": "access-path",
+      "label": "Access path (you choose)",
+      "group": "way-in",
+      "type": "network choice",
+      "details": "network choice\nAccess path (you choose)\nLoopback only (default)\npublished on this host only\nTailscale / VPN\n(option)\nLAN\nNetwork options: secure ingress\nnot configured or tested here",
+      "status": "to-do",
+      "bounds": {
+        "x": 24.0,
+        "y": 198.0,
+        "width": 192.0,
+        "height": 180.0
+      },
+      "parent": "group-way-in"
+    },
+    {
+      "id": "loopback-default",
+      "label": "Loopback only (default)",
+      "group": "way-in",
+      "type": "network option",
+      "details": "Loopback only (default)\npublished on this host only",
+      "status": "to-do",
+      "bounds": {
+        "x": 38.0,
+        "y": 254.0,
+        "width": 164.0,
+        "height": 36.0
+      },
+      "parent": "access-path"
+    },
+    {
+      "id": "vpn-option",
+      "label": "Tailscale or other VPN (option)",
+      "group": "way-in",
+      "type": "network option",
+      "details": "Tailscale / VPN\n(option)",
+      "status": "to-do",
+      "bounds": {
+        "x": 38.0,
+        "y": 302.0,
+        "width": 80.0,
+        "height": 36.0
+      },
+      "parent": "access-path"
+    },
+    {
+      "id": "lan-option",
+      "label": "LAN (option)",
+      "group": "way-in",
+      "type": "network option",
+      "details": "LAN\n(option)",
+      "status": "to-do",
+      "bounds": {
+        "x": 126.0,
+        "y": 302.0,
+        "width": 76.0,
+        "height": 36.0
+      },
+      "parent": "access-path"
+    },
+    {
+      "id": "ingress-options",
+      "label": "Proxy / web firewall",
+      "group": "way-in",
+      "type": "ingress options",
+      "details": "ingress options\nProxy / web firewall\nhome lab\nteam\nNginx Proxy\nManager (option)\nTraefik\n(option)\nCaddy\nExisting WAF\nOptions untested; proxy ≠ WAF\nTO DO",
+      "status": "to-do",
+      "bounds": {
+        "x": 24.0,
+        "y": 412.0,
+        "width": 192.0,
+        "height": 158.0
+      },
+      "parent": "group-way-in"
+    },
+    {
+      "id": "nginx-proxy-manager-option",
+      "label": "Nginx Proxy Manager (option)",
+      "group": "way-in",
+      "type": "reverse proxy option",
+      "details": "Nginx Proxy\nManager (option)",
+      "status": "to-do",
+      "bounds": {
+        "x": 38.0,
+        "y": 478.0,
+        "width": 80.0,
+        "height": 32.0
+      },
+      "parent": "ingress-options"
+    },
+    {
+      "id": "traefik-option",
+      "label": "Traefik (option)",
+      "group": "way-in",
+      "type": "reverse proxy option",
+      "details": "Traefik\n(option)",
+      "status": "to-do",
+      "bounds": {
+        "x": 126.0,
+        "y": 478.0,
+        "width": 76.0,
+        "height": 32.0
+      },
+      "parent": "ingress-options"
+    },
+    {
+      "id": "caddy-proxy-option",
+      "label": "Caddy (option)",
+      "group": "way-in",
+      "type": "reverse proxy option",
+      "details": "Caddy\n(option)",
+      "status": "to-do",
+      "bounds": {
+        "x": 38.0,
+        "y": 516.0,
+        "width": 80.0,
+        "height": 28.0
+      },
+      "parent": "ingress-options"
+    },
+    {
+      "id": "existing-waf-option",
+      "label": "Existing web firewall (option)",
+      "group": "way-in",
+      "type": "web firewall option",
+      "details": "Existing WAF\n(option)",
+      "status": "to-do",
+      "bounds": {
+        "x": 126.0,
+        "y": 516.0,
+        "width": 76.0,
+        "height": 28.0
+      },
+      "parent": "ingress-options"
+    },
+    {
+      "id": "identity-options",
+      "label": "Gate / directory sign-in",
+      "group": "way-in",
+      "type": "identity choices",
+      "details": "identity choices\nGate / directory sign-in\nPer-person gate passwords\ndefault: one operator provisioned\nOIDC IdP (option, untested)\nAuthentik / Keycloak / your IdP\nTO DO",
+      "status": "to-do",
+      "bounds": {
+        "x": 24.0,
+        "y": 594.0,
+        "width": 192.0,
+        "height": 120.0
+      },
+      "parent": "group-way-in"
+    },
+    {
+      "id": "gate-passwords-default",
+      "label": "Per-person gate passwords (default)",
+      "group": "way-in",
+      "type": "password authentication",
+      "details": "Per-person gate passwords\ndefault: one operator provisioned",
+      "status": "to-do",
+      "bounds": {
+        "x": 38.0,
+        "y": 638.0,
+        "width": 164.0,
+        "height": 28.0
+      },
+      "parent": "identity-options"
+    },
+    {
+      "id": "oidc-option",
+      "label": "OIDC identity provider (option)",
+      "group": "way-in",
+      "type": "identity provider option",
+      "details": "OIDC IdP (option, untested)\nAuthentik / Keycloak / your IdP",
+      "status": "to-do",
+      "bounds": {
+        "x": 38.0,
+        "y": 673.0,
+        "width": 164.0,
+        "height": 32.0
+      },
+      "parent": "identity-options"
+    },
+    {
+      "id": "metabase",
+      "label": "Metabase OSS",
+      "group": "work",
+      "type": "container, app",
+      "details": "container, app\nMetabase OSS\nExample reports and dashboards\nread-only reporting login kept in database connection settings\nDatasets\nPivot tables\nDashboards\nWritten findings",
+      "status": "to-do",
+      "bounds": {
+        "x": 270.0,
+        "y": 100.0,
+        "width": 520.0,
+        "height": 144.0
+      },
+      "parent": "group-work"
+    },
+    {
+      "id": "datasets",
+      "label": "Datasets",
+      "group": "work",
+      "type": "app feature",
+      "details": "Datasets",
+      "status": "to-do",
+      "bounds": {
+        "x": 286.0,
+        "y": 184.0,
+        "width": 96.0,
+        "height": 36.0
+      },
+      "parent": "metabase"
+    },
+    {
+      "id": "pivots",
+      "label": "Pivot tables",
+      "group": "work",
+      "type": "app feature",
+      "details": "Pivot tables",
+      "status": "to-do",
+      "bounds": {
+        "x": 390.0,
+        "y": 184.0,
+        "width": 110.0,
+        "height": 36.0
+      },
+      "parent": "metabase"
+    },
+    {
+      "id": "dashboards",
+      "label": "Dashboards",
+      "group": "work",
+      "type": "app feature",
+      "details": "Dashboards",
+      "status": "to-do",
+      "bounds": {
+        "x": 508.0,
+        "y": 184.0,
+        "width": 110.0,
+        "height": 36.0
+      },
+      "parent": "metabase"
+    },
+    {
+      "id": "findings",
+      "label": "Written findings",
+      "group": "work",
+      "type": "app feature",
+      "details": "Written findings",
+      "status": "to-do",
+      "bounds": {
+        "x": 626.0,
+        "y": 184.0,
+        "width": 134.0,
+        "height": 36.0
+      },
+      "parent": "metabase"
+    },
+    {
+      "id": "marimohub",
+      "label": "marimohub",
+      "group": "work",
+      "type": "app group",
+      "details": "app: two containers plus code runners\nmarimohub\nshared Python notebooks, for coders\ncompute provider\nSandbox launcher\nrootless Podman\ndefault, configured here\nDocker Engine (option)\nKubernetes (option)\nfor larger teams\nDefault: dropped capabilities\nAll choices: process cap\ni.e. pids-limit +\nno-new-privileges\nTO DO: verify each kernel\nTO DO\ninternal network\ninternal: database access\nby design\ncontainer\ncode runner\nkernel, one\nper session\nSign-in gate\nCaddy, the only\nway in\ncontainer, app server\nHub\nProjects\nVersion history\nJobs\nRoles\nviewer\neditor\nmanager\napp user\nsetting inside the hub\nStored database logins\nmanual DB integration, encrypted\nreporting (read), sandbox (write)\nproxies, HTTP\nlaunches, compute API\ninjects DB logins (env vars)\n1",
+      "status": "to-do",
+      "bounds": {
+        "x": 270.0,
+        "y": 258.0,
+        "width": 520.0,
+        "height": 456.0
+      },
+      "parent": "group-work"
+    },
+    {
+      "id": "sandbox-launcher",
+      "label": "Sandbox launcher",
+      "group": "work",
+      "type": "compute provider",
+      "details": "compute provider\nSandbox launcher\nrootless Podman\ndefault, configured here\nDocker Engine (option)\nKubernetes (option)\nfor larger teams\nDefault: dropped capabilities\nAll choices: process cap\ni.e. pids-limit +\nno-new-privileges\nTO DO: verify each kernel\nTO DO",
+      "status": "to-do",
+      "bounds": {
+        "x": 284.0,
+        "y": 334.0,
+        "width": 160.0,
+        "height": 208.0
+      },
+      "parent": "marimohub"
+    },
+    {
+      "id": "podman-default",
+      "label": "Rootless Podman (default)",
+      "group": "work",
+      "type": "compute backend",
+      "details": "rootless Podman\ndefault, configured here",
+      "status": "to-do",
+      "bounds": {
+        "x": 296.0,
+        "y": 380.0,
+        "width": 136.0,
+        "height": 30.0
+      },
+      "parent": "sandbox-launcher"
+    },
+    {
+      "id": "docker-engine-option",
+      "label": "Docker Engine (option)",
+      "group": "work",
+      "type": "compute backend",
+      "details": "Docker Engine (option)",
+      "status": "planned",
+      "bounds": {
+        "x": 296.0,
+        "y": 416.0,
+        "width": 136.0,
+        "height": 20.0
+      },
+      "parent": "sandbox-launcher"
+    },
+    {
+      "id": "kubernetes-option",
+      "label": "Kubernetes (option, larger teams)",
+      "group": "work",
+      "type": "compute backend",
+      "details": "Kubernetes (option)\nfor larger teams",
+      "status": "planned",
+      "bounds": {
+        "x": 296.0,
+        "y": 442.0,
+        "width": 136.0,
+        "height": 30.0
+      },
+      "parent": "sandbox-launcher"
+    },
+    {
+      "id": "kernel-network",
+      "label": "Internal database-access network",
+      "group": "work",
+      "type": "internal network",
+      "details": "internal network\ninternal: database access\nby design\ncontainer\ncode runner\nkernel, one\nper session\n1",
+      "status": "to-do",
+      "bounds": {
+        "x": 464.0,
+        "y": 334.0,
+        "width": 312.0,
+        "height": 150.0
+      },
+      "parent": "marimohub"
+    },
+    {
+      "id": "kernel-1",
+      "label": "Code runner 1",
+      "group": "work",
+      "type": "container",
+      "details": "container\ncode runner\nkernel, one\nper session",
+      "status": "to-do",
+      "bounds": {
+        "x": 476.0,
+        "y": 380.0,
+        "width": 92.0,
+        "height": 92.0
+      },
+      "parent": "kernel-network"
+    },
+    {
+      "id": "kernel-2",
+      "label": "Code runner 2",
+      "group": "work",
+      "type": "container",
+      "details": "container\ncode runner\nkernel, one\nper session",
+      "status": "to-do",
+      "bounds": {
+        "x": 574.0,
+        "y": 380.0,
+        "width": 92.0,
+        "height": 92.0
+      },
+      "parent": "kernel-network"
+    },
+    {
+      "id": "kernel-3",
+      "label": "Code runner 3",
+      "group": "work",
+      "type": "container",
+      "details": "container\ncode runner\nkernel, one\nper session",
+      "status": "to-do",
+      "bounds": {
+        "x": 672.0,
+        "y": 380.0,
+        "width": 92.0,
+        "height": 92.0
+      },
+      "parent": "kernel-network"
+    },
+    {
+      "id": "signin-gate",
+      "label": "Sign-in gate",
+      "group": "work",
+      "type": "container",
+      "details": "container\nSign-in gate\nCaddy, the only\nway in",
+      "status": "to-do",
+      "bounds": {
+        "x": 284.0,
+        "y": 568.0,
+        "width": 140.0,
+        "height": 92.0
+      },
+      "parent": "marimohub"
+    },
+    {
+      "id": "hub",
+      "label": "Hub",
+      "group": "work",
+      "type": "container, app server",
+      "details": "container, app server\nHub\nProjects\nVersion history\nJobs\nRoles\nviewer\neditor\nmanager\napp user\nsetting inside the hub\nStored database logins\nmanual DB integration, encrypted\nreporting (read), sandbox (write)",
+      "status": "to-do",
+      "bounds": {
+        "x": 476.0,
+        "y": 524.0,
+        "width": 300.0,
+        "height": 176.0
+      },
+      "parent": "marimohub"
+    },
+    {
+      "id": "projects",
+      "label": "Projects",
+      "group": "work",
+      "type": "app feature",
+      "details": "Projects",
+      "status": "to-do",
+      "bounds": {
+        "x": 530.0,
+        "y": 555.0,
+        "width": 66.0,
+        "height": 22.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "version-history",
+      "label": "Version history",
+      "group": "work",
+      "type": "app feature",
+      "details": "Version history",
+      "status": "to-do",
+      "bounds": {
+        "x": 602.0,
+        "y": 555.0,
+        "width": 106.0,
+        "height": 22.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "hub-jobs",
+      "label": "Jobs",
+      "group": "work",
+      "type": "app feature",
+      "details": "Jobs",
+      "status": "to-do",
+      "bounds": {
+        "x": 714.0,
+        "y": 555.0,
+        "width": 48.0,
+        "height": 22.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "viewer-role",
+      "label": "Viewer",
+      "group": "work",
+      "type": "role",
+      "details": "viewer",
+      "status": "to-do",
+      "bounds": {
+        "x": 530.0,
+        "y": 583.0,
+        "width": 50.0,
+        "height": 22.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "editor-role",
+      "label": "Editor",
+      "group": "work",
+      "type": "role",
+      "details": "editor",
+      "status": "to-do",
+      "bounds": {
+        "x": 584.0,
+        "y": 583.0,
+        "width": 48.0,
+        "height": 22.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "manager-role",
+      "label": "Manager",
+      "group": "work",
+      "type": "role",
+      "details": "manager",
+      "status": "to-do",
+      "bounds": {
+        "x": 636.0,
+        "y": 583.0,
+        "width": 60.0,
+        "height": 22.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "app-user-role",
+      "label": "App user",
+      "group": "work",
+      "type": "role",
+      "details": "app user",
+      "status": "to-do",
+      "bounds": {
+        "x": 700.0,
+        "y": 583.0,
+        "width": 62.0,
+        "height": 22.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "stored-db-logins",
+      "label": "Stored database logins",
+      "group": "work",
+      "type": "hub setting",
+      "details": "setting inside the hub\nStored database logins\nmanual DB integration, encrypted\nreporting (read), sandbox (write)",
+      "status": "to-do",
+      "bounds": {
+        "x": 490.0,
+        "y": 613.0,
+        "width": 272.0,
+        "height": 75.0
+      },
+      "parent": "hub"
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL",
+      "group": "data",
+      "type": "container, database server",
+      "details": "container, database server\nPostgreSQL\nthe single meeting point\ndatabase\nApplication databases\nMetabase + Windmill state\nnotebooks save tables here,\nMetabase can display derived tables\nschema (tables)\nShared results area\nanalyst_sandbox\nonly the sandbox login writes\nWRITABLE\nReporting tables\ncasebook\ndemo publisher; future copy job\nREAD-ONLY\nDB logins made in PostgreSQL",
+      "status": "to-do",
+      "bounds": {
+        "x": 900.0,
+        "y": 100.0,
+        "width": 236.0,
+        "height": 430.0
+      },
+      "parent": "group-data"
+    },
+    {
+      "id": "application-databases",
+      "label": "Application databases",
+      "group": "data",
+      "type": "database",
+      "details": "database\nApplication databases\nMetabase + Windmill state",
+      "status": "to-do",
+      "bounds": {
+        "x": 912.0,
+        "y": 174.0,
+        "width": 212.0,
+        "height": 58.0
+      },
+      "parent": "postgres"
+    },
+    {
+      "id": "shared-results",
+      "label": "Shared results area",
+      "group": "data",
+      "type": "schema",
+      "details": "schema (tables)\nShared results area\nanalyst_sandbox\nonly the sandbox login writes\nWRITABLE",
+      "status": "to-do",
+      "bounds": {
+        "x": 912.0,
+        "y": 290.0,
+        "width": 212.0,
+        "height": 102.0
+      },
+      "parent": "postgres"
+    },
+    {
+      "id": "reporting-tables",
+      "label": "Reporting tables",
+      "group": "data",
+      "type": "schema",
+      "details": "schema (tables)\nReporting tables\ncasebook\ndemo publisher; future copy job\nREAD-ONLY",
+      "status": "to-do",
+      "bounds": {
+        "x": 912.0,
+        "y": 416.0,
+        "width": 212.0,
+        "height": 102.0
+      },
+      "parent": "postgres"
+    },
+    {
+      "id": "notebook-files",
+      "label": "Saved notebook projects",
+      "group": "data",
+      "type": "file volume",
+      "details": "file volume, mounted in hub\nSaved notebook projects\nmarimohub's projects, versions\nstarter: named file volume\nremote backend is optional,\nnot configured or verified",
+      "status": "to-do",
+      "bounds": {
+        "x": 900.0,
+        "y": 572.0,
+        "width": 236.0,
+        "height": 122.0
+      },
+      "parent": "group-data"
+    },
+    {
+      "id": "windmill-server",
+      "label": "Job scheduler: Windmill server",
+      "group": "pipelines",
+      "type": "container",
+      "details": "container\nJob scheduler\nWindmill server\nPLANNED",
+      "status": "planned",
+      "bounds": {
+        "x": 190.0,
+        "y": 780.0,
+        "width": 230.0,
+        "height": 70.0
+      },
+      "parent": "group-pipelines"
+    },
+    {
+      "id": "windmill-worker",
+      "label": "Job runner: Windmill worker",
+      "group": "pipelines",
+      "type": "container",
+      "details": "container\nJob runner: Windmill worker\nPLANNED\nPython script, step 1\nIngest: DuckDB writes the lake\nValidate records, write Parquet + lake index; stop on failure.\nPython script, step 2, only after ingest succeeds\nCopy job: DuckDB opens the latest lake snapshot\nPublish via psql COPY, PostgreSQL schema-owner login.\nLake index login + S3 key + publisher login kept in Windmill.\nSource tokens kept as resources; webhook token made by Windmill.",
+      "status": "planned",
+      "bounds": {
+        "x": 190.0,
+        "y": 900.0,
+        "width": 490.0,
+        "height": 238.0
+      },
+      "parent": "group-pipelines"
+    },
+    {
+      "id": "ingest-step",
+      "label": "Ingest: DuckDB writes the lake",
+      "group": "pipelines",
+      "type": "Python script, step 1",
+      "details": "Python script, step 1\nIngest: DuckDB writes the lake\nValidate records, write Parquet + lake index; stop on failure.",
+      "status": "planned",
+      "bounds": {
+        "x": 204.0,
+        "y": 954.0,
+        "width": 460.0,
+        "height": 64.0
+      },
+      "parent": "windmill-worker"
+    },
+    {
+      "id": "copy-step",
+      "label": "Copy job: DuckDB opens the latest lake snapshot",
+      "group": "pipelines",
+      "type": "Python script, step 2",
+      "details": "Python script, step 2, only after ingest succeeds\nCopy job: DuckDB opens the latest lake snapshot\nPublish via psql COPY, PostgreSQL schema-owner login.\nLake index login + S3 key + publisher login kept in Windmill.\nSource tokens kept as resources; webhook token made by Windmill.",
+      "status": "planned",
+      "bounds": {
+        "x": 204.0,
+        "y": 1030.0,
+        "width": 460.0,
+        "height": 96.0
+      },
+      "parent": "windmill-worker"
+    },
+    {
+      "id": "seaweedfs",
+      "label": "File store: SeaweedFS",
+      "group": "pipelines",
+      "type": "container",
+      "details": "container\nFile store: SeaweedFS\nS3 service configured; lake integration not tested\nS3 access key configured at this endpoint\nStarter key generated locally, passed through stack/.env\nPLANNED",
+      "status": "planned",
+      "bounds": {
+        "x": 760.0,
+        "y": 780.0,
+        "width": 376.0,
+        "height": 110.0
+      },
+      "parent": "group-pipelines"
+    },
+    {
+      "id": "data-lake",
+      "label": "Data lake",
+      "group": "pipelines",
+      "type": "lake index and files",
+      "details": "files, every load kept\nData lake\nDuckLake = lake index + Parquet files\nPlan: lake index in PostgreSQL, files in SeaweedFS.\nStandalone demo: local catalog + local Parquet.\nQuickstart publisher: in-memory fixtures, no lake.\nLake index login made in PostgreSQL\nPipeline only; analyst tools use reporting tables.",
+      "status": "planned",
+      "bounds": {
+        "x": 760.0,
+        "y": 930.0,
+        "width": 376.0,
+        "height": 196.0
+      },
+      "parent": "group-pipelines"
+    },
+    {
+      "id": "grc-source",
+      "label": "GRC, risk tool",
+      "group": "sources",
+      "type": "external system",
+      "details": "external system\nGRC, risk tool\nvendor assurance",
+      "status": "planned",
+      "bounds": {
+        "x": 190.0,
+        "y": 1474.0,
+        "width": 178.0,
+        "height": 72.0
+      },
+      "parent": "group-sources"
+    },
+    {
+      "id": "ticketing-source",
+      "label": "Ticketing",
+      "group": "sources",
+      "type": "external system",
+      "details": "external system\nTicketing\nreview workflows\nAPI token made\nin Ticketing\nwebhook token kept\nin Ticketing’s webhook settings\nwrite-only token made",
+      "status": "planned",
+      "bounds": {
+        "x": 380.0,
+        "y": 1474.0,
+        "width": 178.0,
+        "height": 72.0
+      },
+      "parent": "group-sources"
+    },
+    {
+      "id": "identity-source",
+      "label": "Identity provider",
+      "group": "sources",
+      "type": "external system",
+      "details": "external system\nIdentity provider\naccess reviews",
+      "status": "planned",
+      "bounds": {
+        "x": 570.0,
+        "y": 1474.0,
+        "width": 178.0,
+        "height": 72.0
+      },
+      "parent": "group-sources"
+    },
+    {
+      "id": "security-source",
+      "label": "Cloud, security tools",
+      "group": "sources",
+      "type": "external system",
+      "details": "external system\nCloud, security tools\nalerts, inventory",
+      "status": "planned",
+      "bounds": {
+        "x": 760.0,
+        "y": 1474.0,
+        "width": 178.0,
+        "height": 72.0
+      },
+      "parent": "group-sources"
+    },
+    {
+      "id": "spreadsheet-source",
+      "label": "Spreadsheets",
+      "group": "sources",
+      "type": "external system",
+      "details": "external system\nSpreadsheets\npolicy attestations",
+      "status": "planned",
+      "bounds": {
+        "x": 950.0,
+        "y": 1474.0,
+        "width": 178.0,
+        "height": 72.0
+      },
+      "parent": "group-sources"
+    },
+    {
+      "id": "standalone-demo",
+      "label": "DuckLake fixture generator + offline pivot report",
+      "group": "on-side",
+      "type": "local files",
+      "details": "local files, optional standalone demo\nDuckLake fixture generator + offline pivot report\nfixtures/synthetic/lake/demo.py\nVendor assurance, access reviews, policy attestations. No source connections or running workspace required.",
+      "status": "to-do",
+      "bounds": {
+        "x": 190.0,
+        "y": 1584.0,
+        "width": 938.0,
+        "height": 56.0
+      },
+      "parent": "group-on-side"
+    }
+  ],
+  "edges": [
+    {
+      "id": "browser-access",
+      "from": "analyst-browsers",
+      "to": "access-path",
+      "label": "Chosen access path",
+      "protocol": "HTTP(S)",
+      "key_notes": "Loopback default; alternative secure network paths need configuration.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "access-ingress",
+      "from": "access-path",
+      "to": "ingress-options",
+      "label": "Optional ingress",
+      "protocol": "HTTPS",
+      "key_notes": "Adopter-managed TLS and access controls.",
+      "optional": true,
+      "bidirectional": false
+    },
+    {
+      "id": "ingress-identity",
+      "from": "ingress-options",
+      "to": "identity-options",
+      "label": "Optional identity integration",
+      "protocol": "OIDC / gate authentication",
+      "key_notes": "Identity provider client credentials are an adoption decision.",
+      "optional": true,
+      "bidirectional": false
+    },
+    {
+      "id": "access-metabase",
+      "from": "access-path",
+      "to": "metabase",
+      "label": "Browser access",
+      "protocol": "HTTP(S)",
+      "key_notes": "Metabase application login.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "access-gate",
+      "from": "access-path",
+      "to": "signin-gate",
+      "label": "Browser access",
+      "protocol": "HTTP(S)",
+      "key_notes": "Named gate password; starter provisions one operator.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "identity-gate",
+      "from": "identity-options",
+      "to": "signin-gate",
+      "label": "Optional authenticated identity",
+      "protocol": "OIDC / proxy headers",
+      "key_notes": "Not configured or tested for directory sign-in.",
+      "optional": true,
+      "bidirectional": false
+    },
+    {
+      "id": "gate-hub",
+      "from": "signin-gate",
+      "to": "hub",
+      "label": "Proxies requests",
+      "protocol": "HTTP",
+      "key_notes": "Gate replaces forwarded identity headers.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "hub-launcher",
+      "from": "hub",
+      "to": "sandbox-launcher",
+      "label": "Launches sessions",
+      "protocol": "compute provider API",
+      "key_notes": "Default: only the hub receives the dedicated engine socket. Alternative provider credentials need separate configuration.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "launcher-kernels",
+      "from": "sandbox-launcher",
+      "to": "kernel-network",
+      "label": "Creates code runners",
+      "protocol": "compute provider API",
+      "key_notes": "Every provider requires live process-limit and privilege-protection checks.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "hub-kernel-credentials",
+      "from": "stored-db-logins",
+      "to": "kernel-network",
+      "label": "Injects database logins",
+      "protocol": "environment variables",
+      "key_notes": "Read and sandbox-write credentials kept encrypted in the hub.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "metabase-state",
+      "from": "metabase",
+      "to": "application-databases",
+      "label": "Reads and writes application state",
+      "protocol": "PostgreSQL",
+      "key_notes": "Application database login.",
+      "optional": false,
+      "bidirectional": true
+    },
+    {
+      "id": "notebook-save-results",
+      "from": "kernel-network",
+      "to": "shared-results",
+      "label": "SQL write",
+      "protocol": "PostgreSQL",
+      "key_notes": "Sandbox writer login; no reporting-schema write grant.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "metabase-read-results",
+      "from": "shared-results",
+      "to": "metabase",
+      "label": "SQL read",
+      "protocol": "PostgreSQL",
+      "key_notes": "Read-only reporting login kept in Metabase connection settings.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "metabase-read-reports",
+      "from": "reporting-tables",
+      "to": "metabase",
+      "label": "SQL read",
+      "protocol": "PostgreSQL",
+      "key_notes": "Read-only reporting login.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "notebooks-read-reports",
+      "from": "reporting-tables",
+      "to": "kernel-network",
+      "label": "SQL read",
+      "protocol": "PostgreSQL",
+      "key_notes": "Restricted reporting or sandbox login.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "hub-save-projects",
+      "from": "hub",
+      "to": "notebook-files",
+      "label": "Saves files",
+      "protocol": "mounted folder",
+      "key_notes": "Named file volume; no object-store integration configured.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "scheduler-worker",
+      "from": "windmill-server",
+      "to": "windmill-worker",
+      "label": "Dispatches jobs",
+      "protocol": "PostgreSQL job queue",
+      "key_notes": "Windmill application database login.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "ingest-then-copy",
+      "from": "ingest-step",
+      "to": "copy-step",
+      "label": "Only after successful ingest",
+      "protocol": "in-process flow",
+      "key_notes": "One flow, no independent copy schedule.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "lake-object-files",
+      "from": "data-lake",
+      "to": "seaweedfs",
+      "label": "Parquet file access",
+      "protocol": "S3 API",
+      "key_notes": "S3 key configured at file-store endpoint; kept in Windmill resources in the plan.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "ingest-lake",
+      "from": "ingest-step",
+      "to": "data-lake",
+      "label": "Writes validated records",
+      "protocol": "S3 API + PostgreSQL",
+      "key_notes": "Lake index login and S3 key kept in Windmill resources in the plan.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "lake-copy",
+      "from": "data-lake",
+      "to": "copy-step",
+      "label": "Reads latest successful snapshot",
+      "protocol": "S3 API + PostgreSQL",
+      "key_notes": "Lake index login and S3 key kept in Windmill resources in the plan.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "copy-reporting",
+      "from": "copy-step",
+      "to": "reporting-tables",
+      "label": "Publishes reporting tables",
+      "protocol": "psql COPY / PostgreSQL",
+      "key_notes": "Planned restricted schema-owner login; current demo bootstrap is separate.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "source-pull",
+      "from": "ticketing-source",
+      "to": "ingest-step",
+      "label": "Scheduled REST pull",
+      "protocol": "HTTPS",
+      "key_notes": "API token made in source; kept in Windmill resource.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "source-push",
+      "from": "ticketing-source",
+      "to": "ingest-step",
+      "label": "Optional source push",
+      "protocol": "HTTPS webhook / S3 upload",
+      "key_notes": "Webhook token made in Windmill, kept in source settings; S3 upload uses a file-store key.",
+      "optional": true,
+      "bidirectional": false
+    },
+    {
+      "id": "source-write-back",
+      "from": "windmill-worker",
+      "to": "ticketing-source",
+      "label": "Optional write-back",
+      "protocol": "HTTPS",
+      "key_notes": "Write-only token made in source; kept in Windmill resource.",
+      "optional": true,
+      "bidirectional": false
+    }
+  ]
+}

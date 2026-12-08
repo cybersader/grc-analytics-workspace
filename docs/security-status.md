@@ -1,3 +1,9 @@
+---
+title: Security status and adoption checklist
+description: Configured safeguards and acceptance evidence required before shared or sensitive use.
+draft: true
+---
+
 # Security status and adoption checklist
 
 **Use only synthetic data on a trusted local machine.** This is a learning blueprint, not a hardened shared service. Configuration intent and runtime evidence are different: the public snapshot has static checks, not a full clean-host security acceptance report.
@@ -19,7 +25,7 @@ These settings require live inspection on the adopting machine. In particular, a
 - **Dynamic notebook process cap and privilege protection:** marimohub's engine API can override engine defaults. A configured hub `pids_limit` does not limit its child kernels. Verify each kernel's cgroup process maximum and `NoNewPrivs` status; do not treat the engine defaults as proof.
 - **Notebook separation:** editors execute arbitrary code and can read credentials injected into their kernels. The internal network is not evidence of kernel-to-kernel isolation. Shared sandbox tables are not private per-user storage.
 - **Complete sign-in and revocation:** choose a suitable sign-in/identity provider, named accounts and role model. Test logout, access removal, existing sessions, WebSockets and force-stopping sessions. Suspension alone may not terminate running computation.
-- **Remote edge protection:** before any remote access, put an appropriate HTTPS reverse proxy or web firewall and sign-in layer in front. Validate uploads, long queries, notebook connections and reconnects through it. Never publish the engine socket. Local HTTP Basic authentication is not suitable for an unencrypted remote link.
+- **Remote edge protection:** before any remote access, put an appropriate HTTPS reverse proxy or web firewall and sign-in layer in front. Validate uploads, long queries, notebook connections and reconnects through it. Never publish the engine socket. HTTP Basic authentication must not be carried over an unencrypted remote link.
 - **Restore and upgrades:** back up PostgreSQL, notebook projects, object storage and encryption keys separately. Test a restore onto a blank machine. Review pinned image updates and image licenses before use.
 - **Operational limits:** establish quotas, trusted job authors, audit retention and an incident-response process appropriate to the adopting environment. This starter implements no assurance program.
 

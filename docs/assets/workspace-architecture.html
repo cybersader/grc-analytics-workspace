@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRC workspace overview</title><style>
+:root { --bg: #f7f8fa; --fg: #18202c; --muted: #536171; --card: #ffffff; --border: #c3cbd5; --panel: #edf0f4; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111720; --fg: #edf1f6; --muted: #adb9c9; --card: #1b2532; --border: #526174; --panel: #151e29; }
+}
+body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font-family:system-ui,sans-serif; }
+main { max-width:1080px; margin:auto; } svg { display:block; width:100%; height:auto; } a { color:inherit; }
+/* diagram:start */
+text { fill:var(--fg); font-family:system-ui,sans-serif; font-size:20px; text-anchor:middle; }
+.title { font-size:28px; font-weight:700; text-anchor:start; }
+.heading { font-size:22px; font-weight:650; }
+.small { font-size:16px; fill:var(--muted); }
+.card { fill:var(--card); stroke:var(--border); stroke-width:1.5; }
+.panel { fill:var(--panel); stroke:var(--border); }
+.line { fill:none; stroke:var(--muted); stroke-width:2; }
+.future { stroke-dasharray:6 5; }
+.arrow { fill:var(--muted); }
+/* diagram:end */
+</style></head><body><main>
+<svg viewBox="0 0 1080 700" role="img" aria-labelledby="title description">
+<title id="title">GRC Analytics Workspace overview</title>
+<desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. Both use PostgreSQL. Included sample data loads fake GRC records once at setup. The planned data pipeline would pull from GRC tools, keep history in a lake and refresh reporting tables. The full architecture explains protocols, credentials and unverified protections.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path class="arrow" d="M0,0 L10,5 L0,10 Z"/></marker></defs>
+<text class="title" x="24" y="42">GRC Analytics Workspace</text>
+<rect class="panel" x="24" y="72" width="1032" height="64" rx="12"/>
+<text class="small" style="font-size:12px" x="540" y="91">person, laptop</text>
+<text class="heading" x="540" y="119">Analysts' browsers</text>
+<text class="small" x="540" y="161">via loopback, VPN or your reverse proxy</text>
+<path class="line" d="M276,136 V176" marker-end="url(#arrow)"/>
+<path class="line" d="M802,136 V176" marker-end="url(#arrow)"/>
+<rect class="card" x="24" y="178" width="504" height="80" rx="12"/>
+<text class="heading" x="276" y="212">Reports and dashboards</text>
+<text class="small" x="276" y="241">Metabase OSS</text>
+<rect class="card" x="552" y="178" width="504" height="80" rx="12"/>
+<text class="heading" x="804" y="212">Python investigations</text>
+<text class="small" x="804" y="241">marimohub + Caddy sign-in</text>
+<path class="line" d="M276,258 V301" marker-end="url(#arrow)"/>
+<path class="line" d="M802,258 V301" marker-end="url(#arrow)"/>
+<rect class="card" x="24" y="304" width="1032" height="84" rx="12"/>
+<text class="heading" x="540" y="339">Shared data: PostgreSQL</text>
+<text class="small" x="540" y="369">reporting tables, shared results, app storage</text>
+<path class="line" d="M276,438 V390" marker-end="url(#arrow)"/>
+<text class="small" x="350" y="420">loads into</text>
+<path class="line future" d="M802,438 V390" marker-end="url(#arrow)"/>
+<text class="small" x="880" y="420">refreshes</text>
+<rect class="card" x="24" y="440" width="504" height="174" rx="12"/>
+<text class="heading" x="276" y="478">Sample data (included)</text>
+<text class="small" x="276" y="510">fake GRC records, loaded once at setup</text>
+<rect class="card future" x="552" y="440" width="504" height="174" rx="12"/>
+<text class="heading" x="804" y="478">Data pipeline (planned)</text>
+<text class="small" x="804" y="510">Windmill pulls from your GRC tools,</text>
+<text class="small" x="804" y="534">keeps history in a data lake,</text>
+<text class="small" x="804" y="558">refreshes the reporting tables</text>
+<text class="small" style="font-size:14px" x="804" y="593">data lake: DuckLake on SeaweedFS</text>
+<text class="small" x="540" y="678">Experimental. Synthetic data only. Open the full architecture for boundaries and status.</text>
+</svg>
+<p><a href="../architecture.html">Detailed architecture</a></p>
+</main></body></html>

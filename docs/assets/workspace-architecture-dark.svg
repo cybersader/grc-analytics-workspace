@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="700" viewBox="0 0 1080 700" role="img" aria-labelledby="title description">
+<title id="title">GRC Analytics Workspace overview</title>
+<desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. Both use PostgreSQL. Included sample data loads fake GRC records once at setup. The planned data pipeline would pull from GRC tools, keep history in a lake and refresh reporting tables. The full architecture explains protocols, credentials and unverified protections.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path class="arrow" d="M0,0 L10,5 L0,10 Z"/></marker></defs><style>
+text { fill:#edf1f6; font-family:system-ui,sans-serif; font-size:20px; text-anchor:middle; }
+.title { font-size:28px; font-weight:700; text-anchor:start; }
+.heading { font-size:22px; font-weight:650; }
+.small { font-size:16px; fill:#adb9c9; }
+.card { fill:#1b2532; stroke:#526174; stroke-width:1.5; }
+.panel { fill:#151e29; stroke:#526174; }
+.line { fill:none; stroke:#adb9c9; stroke-width:2; }
+.future { stroke-dasharray:6 5; }
+.arrow { fill:#adb9c9; }
+</style><rect width="1080" height="700" fill="#111720"/>
+<text class="title" x="24" y="42">GRC Analytics Workspace</text>
+<rect class="panel" x="24" y="72" width="1032" height="64" rx="12"/>
+<text class="small" style="font-size:12px" x="540" y="91">person, laptop</text>
+<text class="heading" x="540" y="119">Analysts' browsers</text>
+<text class="small" x="540" y="161">via loopback, VPN or your reverse proxy</text>
+<path class="line" d="M276,136 V176" marker-end="url(#arrow)"/>
+<path class="line" d="M802,136 V176" marker-end="url(#arrow)"/>
+<rect class="card" x="24" y="178" width="504" height="80" rx="12"/>
+<text class="heading" x="276" y="212">Reports and dashboards</text>
+<text class="small" x="276" y="241">Metabase OSS</text>
+<rect class="card" x="552" y="178" width="504" height="80" rx="12"/>
+<text class="heading" x="804" y="212">Python investigations</text>
+<text class="small" x="804" y="241">marimohub + Caddy sign-in</text>
+<path class="line" d="M276,258 V301" marker-end="url(#arrow)"/>
+<path class="line" d="M802,258 V301" marker-end="url(#arrow)"/>
+<rect class="card" x="24" y="304" width="1032" height="84" rx="12"/>
+<text class="heading" x="540" y="339">Shared data: PostgreSQL</text>
+<text class="small" x="540" y="369">reporting tables, shared results, app storage</text>
+<path class="line" d="M276,438 V390" marker-end="url(#arrow)"/>
+<text class="small" x="350" y="420">loads into</text>
+<path class="line future" d="M802,438 V390" marker-end="url(#arrow)"/>
+<text class="small" x="880" y="420">refreshes</text>
+<rect class="card" x="24" y="440" width="504" height="174" rx="12"/>
+<text class="heading" x="276" y="478">Sample data (included)</text>
+<text class="small" x="276" y="510">fake GRC records, loaded once at setup</text>
+<rect class="card future" x="552" y="440" width="504" height="174" rx="12"/>
+<text class="heading" x="804" y="478">Data pipeline (planned)</text>
+<text class="small" x="804" y="510">Windmill pulls from your GRC tools,</text>
+<text class="small" x="804" y="534">keeps history in a data lake,</text>
+<text class="small" x="804" y="558">refreshes the reporting tables</text>
+<text class="small" style="font-size:14px" x="804" y="593">data lake: DuckLake on SeaweedFS</text>
+<text class="small" x="540" y="678">Experimental. Synthetic data only. Open the full architecture for boundaries and status.</text>
+</svg>

@@ -1,8 +1,8 @@
 GRC Analytics Workspace
 Copyright 2026 the grc-analytics-workspace contributors
 
-The original scripts, configuration, synthetic fixtures and documentation are
-licensed under Apache-2.0. Third-party software, images and marks are not
+The original code, scripts, configuration, synthetic fixtures, documentation and
+diagrams are licensed under the MIT License. Third-party software, images and marks are not
 relicensed by this repository. Upstream images are referenced, not distributed
 here. Building, modifying, redistributing or offering a hosted service may carry
 additional obligations; review the exact versions and intended use.
@@ -12,7 +12,7 @@ Primary components and upstream license references:
 * PostgreSQL: PostgreSQL License.
   https://www.postgresql.org/about/licence/
 * Metabase OSS: GNU Affero General Public License (AGPL), with upstream terms
-  and notices applying to its software and image. Not Apache-2.0.
+  and notices applying to its software and image. Not MIT-licensed.
   https://github.com/metabase/metabase/blob/master/LICENSE.txt
 * marimohub and marimo: Apache-2.0.
   https://github.com/marimo-team/marimohub/blob/v0.7.3/LICENSE
@@ -51,7 +51,8 @@ appliance. Obtain the required source and notices before redistributing binaries
 
 Artwork:
 Metabase, PostgreSQL, Caddy, DuckDB and Python symbol geometry in
- docs/diagrams/symbols.svg and its SVG exports comes from Simple Icons (CC0-1.0):
+ docs/assets/symbols.svg, docs/architecture.html and the SVG exports comes from
+ Simple Icons (CC0-1.0):
  https://simpleicons.org/
  https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
 The job and storage illustrations are neutral geometry, not upstream branding.
