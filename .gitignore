@@ -1,0 +1,33 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.token
+# Runtime stores, generated datasets and local evidence
+.local-*/
+.state*/
+.venv/
+__pycache__/
+*.py[cod]
+*.sock
+*.log
+*.db
+*.sqlite*
+*.duckdb*
+*.ducklake*
+*.parquet
+*.dump
+*.sql.gz
+*.tar
+*.tar.gz
+*.zip
+# Only reviewed synthetic CSVs belong in source
+*.csv
+!fixtures/synthetic/company_controls.csv
+.DS_Store

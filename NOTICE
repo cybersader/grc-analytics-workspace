@@ -1,0 +1,62 @@
+GRC Analytics Workspace
+Copyright 2026 the grc-analytics-workspace contributors
+
+The original scripts, configuration, synthetic fixtures and documentation are
+licensed under Apache-2.0. Third-party software, images and marks are not
+relicensed by this repository. Upstream images are referenced, not distributed
+here. Building, modifying, redistributing or offering a hosted service may carry
+additional obligations; review the exact versions and intended use.
+
+Primary components and upstream license references:
+
+* PostgreSQL: PostgreSQL License.
+  https://www.postgresql.org/about/licence/
+* Metabase OSS: GNU Affero General Public License (AGPL), with upstream terms
+  and notices applying to its software and image. Not Apache-2.0.
+  https://github.com/metabase/metabase/blob/master/LICENSE.txt
+* marimohub and marimo: Apache-2.0.
+  https://github.com/marimo-team/marimohub/blob/v0.7.3/LICENSE
+  https://github.com/marimo-team/marimo/blob/0.26.1/LICENSE
+* Docker CLI: Apache-2.0. Docker Desktop has separate terms.
+  https://github.com/docker/cli/blob/v28.5.2/LICENSE
+* Caddy: Apache-2.0.
+  https://github.com/caddyserver/caddy/blob/master/LICENSE
+* SeaweedFS: Apache-2.0.
+  https://github.com/seaweedfs/seaweedfs/blob/4.56/LICENSE
+* Windmill: the published Community Edition image has mixed AGPL, Apache and
+  proprietary terms. It is not a purely Apache-licensed dependency. Current
+  upstream terms restrict some commercial, managed-service, modification,
+  wrapping and resale uses. Check the license attached to the pinned image and
+  obtain appropriate permission before those uses. The exact image's complete
+  license inventory has not been verified here. A source-built AGPL edition
+  has different terms from the published mixed-license image.
+  https://github.com/windmill-labs/windmill/blob/main/LICENSE
+* DuckDB, DuckLake and the DuckDB PostgreSQL extension: MIT.
+  https://github.com/duckdb/duckdb/blob/main/LICENSE
+  https://github.com/duckdb/ducklake/blob/main/LICENSE
+  https://github.com/duckdb/postgres_scanner/blob/main/LICENSE
+* bcrypt: Apache-2.0.
+  https://github.com/pyca/bcrypt/blob/main/LICENSE
+* Python: Python Software Foundation license terms.
+  https://docs.python.org/3/license.html
+* uv (an external installation tool): MIT or Apache-2.0.
+  https://github.com/astral-sh/uv
+
+Images contain operating-system packages and transitive dependencies under
+additional licenses. Inherited notebook packages include permissive and
+separately licensed components such as NumPy, pandas, Polars, PyArrow, Plotly,
+Matplotlib and their dependencies. This is not a complete software bill of
+materials, a corresponding-source offer, or clearance to redistribute a bundled
+appliance. Obtain the required source and notices before redistributing binaries.
+
+Artwork:
+Metabase, PostgreSQL, Caddy, DuckDB and Python symbol geometry in
+ docs/diagrams/symbols.svg and its SVG exports comes from Simple Icons (CC0-1.0):
+ https://simpleicons.org/
+ https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
+The job and storage illustrations are neutral geometry, not upstream branding.
+No Windmill or marimo project artwork is copied into this repository.
+
+Product names and marks are trademarks of their respective holders. Their use
+identifies compatible components, does not imply endorsement, and grants no
+trademark rights. CC0 artwork does not grant permission to impersonate a brand.
