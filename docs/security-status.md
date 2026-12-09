@@ -17,6 +17,8 @@ draft: true
 - Only marimohub receives the dedicated engine socket. No general-purpose system engine socket or host project directory is mounted into kernels.
 - The notebook entry proxy authenticates requests and replaces forwarded identity headers. The default is one local administrator, not a complete identity solution.
 - The optional quickstart rotates Windmill's published default password before reporting success. Plain Compose requires immediate manual password rotation. Windmill jobs remain trusted administrator-authored code; job sandboxing is disabled.
+- **Recommended default: SeaweedFS + DuckLake.** The lake index has its own PostgreSQL database and login; Parquet objects use a bucket-scoped S3 access key. The worker alone joins SeaweedFS's internal network, and the object store has no published ports. Lake credentials are not injected into notebooks.
+- The worker has runtime internet egress for package and DuckDB extension downloads. The optional lake example is code you own, accepts trusted executable SQL and is not installed or scheduled automatically. Its internal S3 connection is HTTP, not TLS; it is not a remote-storage recipe.
 
 These settings require live inspection on the adopting machine. In particular, a rootless container is not a security boundary equivalent to a separate machine.
 
@@ -26,7 +28,8 @@ These settings require live inspection on the adopting machine. In particular, a
 - **Notebook separation:** editors execute arbitrary code and can read credentials injected into their kernels. The internal network is not evidence of kernel-to-kernel isolation. Shared sandbox tables are not private per-user storage.
 - **Complete sign-in and revocation:** choose a suitable sign-in/identity provider, named accounts and role model. Test logout, access removal, existing sessions, WebSockets and force-stopping sessions. Suspension alone may not terminate running computation.
 - **Remote edge protection:** before any remote access, put an appropriate HTTPS reverse proxy or web firewall and sign-in layer in front. Validate uploads, long queries, notebook connections and reconnects through it. Never publish the engine socket. HTTP Basic authentication must not be carried over an unencrypted remote link.
-- **Restore and upgrades:** back up PostgreSQL, notebook projects and encryption keys separately. Test a restore onto a blank machine. Review pinned image updates and image licenses before use.
+- **Lake acceptance:** verify authenticated S3 read/write/delete, anonymous access denial, notebook-to-object-store denial, restricted lake-index access, worker extension downloads, repeated snapshots and reporting refreshes. The filer health endpoint is not proof of working S3 or DuckLake. SeaweedFS mini mode is not highly available. Alternatives (MinIO or any S3 service, plain PostgreSQL history, n8n or Dagster) require separate acceptance.
+- **Restore and upgrades:** back up the PostgreSQL lake index and SeaweedFS object volume consistently, plus reporting, notebook projects and encryption keys. Test a restore onto a blank machine. Lake and reporting commits are separate; test failed publication and retry. Review pinned image updates, runtime extension supply chains and image licenses before use.
 - **Operational limits:** establish quotas, trusted job authors, audit retention and an incident-response process appropriate to the adopting environment. This starter implements no assurance program.
 
 ## Acceptance evidence an adopter should collect

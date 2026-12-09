@@ -2,7 +2,7 @@
 
 A **blueprint for teams** that want a shared place to explore GRC data, investigate exceptions and write findings instead of passing around disconnected spreadsheets. Start on one Linux machine with synthetic data, then evaluate the pattern before adapting it.
 
-Metabase provides visual questions, pivots, dashboards and written findings. marimohub adds Python notebooks for investigations that need code. PostgreSQL separates published reporting tables from derived notebook results; Windmill is an empty job scheduler: add your own jobs.
+Metabase provides visual questions, pivots, dashboards and written findings. marimohub adds Python notebooks for investigations that need code. PostgreSQL separates published reporting tables from derived notebook results. **SeaweedFS + DuckLake is the recommended default for lake history:** a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler; add your own jobs or try the optional lake example.
 
 **Experimental, synthetic data only. Not production-hardened.** Runtime acceptance on a clean host is pending. A team adopting this should complete the [hardening checklist](docs/security-status.md) and its own acceptance tests before using sensitive data or providing remote access.
 
@@ -12,18 +12,19 @@ Metabase provides visual questions, pivots, dashboards and written findings. mar
 <a href="https://cybersader.github.io/grc-analytics-workspace/architecture.html">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workspace-architecture-dark.svg">
-  <img alt="Open the detailed architecture. Analysts' browsers reach reports and Python investigations through a chosen access path. Shared reporting tables receive included sample data; Windmill is included for your own jobs, with optional add-ons shown separately." src="docs/assets/workspace-architecture-light.svg">
+  <img alt="Open the detailed architecture. Analysts' browsers reach reports and Python investigations through a chosen access path. Shared reporting tables receive included sample data; the recommended DuckLake default combines a PostgreSQL index and Parquet on SeaweedFS, with Windmill jobs and alternatives shown separately." src="docs/assets/workspace-architecture-light.svg">
 </picture>
 </a>
 <!-- architecture:end -->
 
-**Sample data is included:** fake GRC records load into reporting tables once at setup. **Windmill starts empty:** add your own jobs. Storage, scheduler and analysis alternatives remain in the diagrams as options, not included or tested integrations.
+**Sample data is included:** fake GRC records still load directly into reporting tables once at setup. **Windmill starts empty:** the [optional example job](stack/examples/windmill/README.md) demonstrates fixture → DuckLake → reporting, with runtime extension downloads. It is example code you own, not a maintained pipeline. Alternatives are MinIO or any S3 service for storage, plain PostgreSQL tables instead of a lake, and n8n or Dagster instead of Windmill; those integrations are not included or tested.
 
 Explore the [fully expanded architecture](https://cybersader.github.io/grc-analytics-workspace/architecture.html), including access-path options for home labs and teams. The Pages site is static: no workspace or services need to run. [Architecture notes](docs/architecture.md) remain available in the repository.
 
 ## What's included
 
-- **One Compose file:** PostgreSQL, Metabase OSS, marimohub, its Caddy sign-in proxy, Windmill server/worker, plus a stock notebook image.
+- **One Compose file:** PostgreSQL, SeaweedFS, Metabase OSS, marimohub, its Caddy sign-in proxy, Windmill server/worker, plus a stock notebook image.
+- **Recommended lake default:** DuckLake's PostgreSQL index and SeaweedFS Parquet storage, demonstrated by an optional Windmill job. No custom worker image or installed schedule.
 - **Useful synthetic content:** 29 fictional vendors, 147 quarterly account reviews, 444 policy assignments and a small control-review CSV.
 - **First-start content:** reporting tables, seven saved Metabase questions and a starter dashboard. A vendor-match notebook is included for manual import.
 - **One custom piece:** a four-line hub image recipe adds the Docker CLI required by upstream marimohub. No custom notebook or worker image.

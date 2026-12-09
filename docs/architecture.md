@@ -20,7 +20,9 @@ The publisher labels its source with a fixed fixture revision and cutoff. It doe
 
 ## Applications and storage
 
-- PostgreSQL has separate databases for reports, Metabase state and Windmill state.
+- **SeaweedFS + DuckLake is the recommended default for lake history.** DuckLake is a DuckDB extension: its index is in PostgreSQL and its Parquet files are on SeaweedFS over S3. It is not a separate server.
+- PostgreSQL has separate databases for the lake index, reports, Metabase state and Windmill state.
+- SeaweedFS uses a persistent object volume and an internal network joined only by the worker. It has no published host port.
 - marimohub stores projects in a persistent volume. The bundled Caddy gate authenticates notebook requests and replaces forwarded identity headers.
 - The dedicated rootless Podman engine manages this stack and its dynamic kernels only. Only the hub receives the engine socket; it remains a powerful credential.
 - Windmill provides an empty job scheduler and worker: add your own jobs. No source connections or recurring jobs are bundled.
@@ -32,11 +34,15 @@ Analysts' browsers can be on the deployment host or on other devices. The starte
 
 The password gate is the default sign-in method; the starter provisions one operator, not a complete multi-person account lifecycle. Add named accounts before shared use. OIDC through Authentik, Keycloak or an existing identity provider is an untested option. Metabase has its own application login. Alternative network, ingress and directory integrations are not configured or tested by this starter.
 
-## Your jobs and optional add-ons
+## Recommended lake path and optional job
 
-Your own jobs could pull records, validate them, and publish stable reporting tables with a restricted publisher role. The diagram keeps generic API-token, webhook and optional write-back journeys as examples only. No jobs, schedules or source credentials are installed.
+Windmill is the default scheduler. The [optional example job](../stack/examples/windmill/README.md) is **code you own**, not a maintained ingestion framework. It loads the public synthetic fixture into DuckLake, reads committed Parquet on a fresh connection, then publishes the managed reporting tables in one PostgreSQL transaction. Runtime acceptance on a clean host is pending. The **load-once setup path remains**: it publishes directly without using the lake.
 
-Optional chips preserve alternatives without implying deployment: object storage (SeaweedFS or MinIO), load history (DuckLake), job schedulers (n8n or Dagster), and extra notebook or BI tools. These are **options, not included or tested**; setup, licensing and acceptance belong to the adopter.
+The worker uses **S3 API, access key** to reach SeaweedFS, **PostgreSQL, lake index login** to reach `lake_index`, and **PostgreSQL COPY/INSERT, publisher login** to publish reporting. Notebook and Metabase credentials do not receive the lake credentials. Stock workers download Python packages and DuckDB extensions over HTTPS at runtime; egress is required. Lake and reporting commits are separate, so a failed publication can leave an unpublished lake snapshot.
+
+Your own jobs could pull real sources and validate records, but no jobs, schedules or source credentials are installed. Generic API-token, webhook and optional write-back journeys remain examples only.
+
+Alternative chips show **MinIO or any S3 service** instead of SeaweedFS, **plain PostgreSQL tables instead of a lake**, **n8n or Dagster** instead of Windmill, and extra notebook or BI tools. These are **options, not included or tested**; setup, licensing and acceptance belong to the adopter.
 
 ## Sandbox launcher choices
 
@@ -56,7 +62,7 @@ Compose limits apply to declared containers, not automatically to dynamic notebo
 
 ## Static architecture pages
 
-The [fully expanded diagram](architecture.html) shows containers, credential journeys, protocols and the empty Windmill scheduler and optional add-ons.
+The [fully expanded diagram](architecture.html) shows containers, credential journeys, protocols and the recommended SeaweedFS + DuckLake default, Windmill scheduler, optional example job and alternatives.
 
 **Later:** an animated, interactive architecture view is planned for a future documentation site; this release contains static diagrams only.
 

@@ -1,6 +1,6 @@
 # Setup and operations
 
-A **Compose example, not a maintained data platform**: PostgreSQL, Metabase OSS, marimohub with Caddy sign-in, and Windmill server/worker. Windmill starts empty: add your own jobs. There is no bundled ingestion service or custom notebook image.
+A **Compose example, not a maintained data platform**: PostgreSQL, SeaweedFS, Metabase OSS, marimohub with Caddy sign-in, and Windmill server/worker. **SeaweedFS + DuckLake is the recommended default**: DuckLake keeps its index in PostgreSQL and its Parquet files on SeaweedFS over S3. Windmill is the default scheduler and starts empty. The [optional example job](examples/windmill/README.md) is code you own, not a bundled ingestion service. There is no custom notebook or worker image.
 
 **One custom piece:** the four-line [hub.Dockerfile](hub.Dockerfile) copies the stock Docker CLI into the official marimohub image. The pinned hub needs it to launch sessions through the engine API. Both the [v0.7.3 guide](https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/deploying/single-instance.md#add-the-docker-cli-to-the-image) and [v0.7.4 guide](https://github.com/marimo-team/marimohub/blob/v0.7.4/docs/deploying/single-instance.md#add-the-docker-cli-to-the-image) require this add-on. The tested version remains 0.7.3. All other application images are stock, pinned by digest.
 
@@ -66,7 +66,17 @@ Named volumes and credentials remain. Restart with the same start command. Do no
 
 The sample generator uses in-memory DuckDB and emits one transaction with COPY rows, keys, count checks and a fixture manifest. It requires no database extension or custom image. Quickstart loads it only if the manifest is absent. Manually running its SQL replaces its managed reporting tables: never target real records.
 
-Named volumes hold PostgreSQL, notebook projects and replaceable worker cache. Keep database backups, project backups and encryption keys separately. Restoration is not tested. Changing `.env` alone does not change passwords stored in an existing database or application.
+Named volumes hold PostgreSQL, SeaweedFS objects, notebook projects and replaceable worker cache. Back up the lake index and its object files consistently, plus reporting, projects and encryption keys. Restoration is not tested. Changing `.env` alone does not change passwords stored in an existing database or application.
+
+### Recommended lake path and alternatives
+
+Compose creates the `lake` bucket through stock SeaweedFS mini mode and a separate `lake_index` database owned by `lake_writer`. The S3 credential file grants access only to that bucket. SeaweedFS is on an internal lake network, with no host-published ports; only the Windmill worker joins it. The worker also joins the default network for runtime package and HTTPS extension downloads. Notebook kernels do not join either network and their PostgreSQL rules exclude the lake index.
+
+The optional [Windmill lake example](examples/windmill/README.md) loads only the public vendor assurance, access review and policy attestation fixture, then publishes with `casebook_publisher`. **The load-once quickstart is retained** and bypasses the lake. No job or schedule is automatically installed. DuckLake runs as a DuckDB extension in the worker, not a separate service.
+
+Storage alternatives are **MinIO or any S3 service**; history can use **plain PostgreSQL tables instead of a lake**; scheduler alternatives are **n8n or Dagster**, with Windmill the default. Alternatives require separate setup and acceptance. SeaweedFS mini mode is a single-node example, not high availability.
+
+For an existing deployment, do not delete volumes: add new unique `LAKE_PASSWORD`, `S3_ACCESS_KEY` and `S3_SECRET_KEY` values to the private environment and have the database administrator create `lake_writer` and `lake_index` with the restrictions in `init.sql`. Initialization SQL runs only on an empty volume; there is no automatic migration.
 
 The stock notebook image includes ConnectorX for reads from PostgreSQL without downloads. The [vendor-match notebook](../examples/vendor-match/README.md) uses that path. Database-writing libraries are an adopter choice, not baked into a custom image here. The sandbox writer role permits derived tables, but a ready-made offline write workflow is not included.
 

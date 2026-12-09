@@ -29,8 +29,15 @@ Primary components and upstream license references:
   license inventory has not been verified here. A source-built AGPL edition
   has different terms from the published mixed-license image.
   https://github.com/windmill-labs/windmill/blob/main/LICENSE
-* DuckDB (local synthetic-data generator): MIT.
+* SeaweedFS: Apache-2.0.
+  https://github.com/seaweedfs/seaweedfs/blob/master/LICENSE
+* DuckDB (synthetic-data generator and optional lake job): MIT.
   https://github.com/duckdb/duckdb/blob/main/LICENSE
+* DuckLake: MIT. Runtime DuckDB extensions have their own upstream dependencies.
+  https://github.com/duckdb/ducklake/blob/main/LICENSE
+* Psycopg (optional lake example): LGPL-3.0; binary distribution dependencies
+  have additional terms.
+  https://www.psycopg.org/psycopg3/docs/basic/install.html
 * bcrypt: Apache-2.0.
   https://github.com/pyca/bcrypt/blob/main/LICENSE
 * Python: Python Software Foundation license terms.

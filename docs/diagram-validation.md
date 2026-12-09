@@ -17,7 +17,7 @@ Checked 2026-12-08. This record concerns static documentation, not application r
 
 ## Observed browser results
 
-Headless Chromium 158.0.8127.88 rendered the detailed and overview diagrams at **728 and 1100 CSS pixels**, in **light and dark** appearances. No label collisions or horizontal page overflow were observed. Automated text-bounding-box assertions passed. These detect overlapping text, not every possible path/shape intersection, and do not replace visual inspection.
+Headless Chromium rendered the detailed and overview diagrams, including the recommended DuckLake/SeaweedFS default and alternative chips, at **728 and 1100 CSS pixels**, in **light and dark** appearances. No label collisions or horizontal page overflow were observed. Automated text-bounding-box assertions passed. The diagrams were also inspected visually and source-connection paths routed around the alternative chips. These assertions detect overlapping text, not every possible path/shape intersection, and do not replace visual inspection.
 
 Run `python3 -I tests/prepare_diagram_checks.py` to prepare self-contained browser checks. It creates ignored test HTML without launching a browser, starting services or installing packages. Load those files in a browser or headless renderer at the dimensions above and inspect the console. The injected test script is not part of the published diagrams. Run `python3 -I tests/static_checks.py` for source, metadata, link and export checks.
 

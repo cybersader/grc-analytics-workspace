@@ -36,7 +36,7 @@
       "label": "Data",
       "group": "data",
       "type": "group",
-      "details": "DATA\ncontainer, database server\nPostgreSQL\nthe single meeting point\ndatabase\nApplication databases\nMetabase + Windmill state\nnotebooks save tables here,\nMetabase can display derived tables\nschema (tables)\nShared results area\nanalyst_sandbox\nonly the sandbox login writes\nWRITABLE\nReporting tables\ncasebook\nsample data; your own publishers\nREAD-ONLY\nDB logins made in PostgreSQL\nfile volume, mounted in hub\nSaved notebook projects\nmarimohub's projects, versions\nstarter: named file volume\nremote backend is optional,\nnot configured or verified\noptional job: PostgreSQL write",
+      "details": "DATA\ncontainer, database server\nPostgreSQL\nthe single meeting point\ndatabase\nApplication databases\nMetabase + Windmill state\nnotebooks save tables here,\nMetabase can display derived tables\nschema (tables)\nShared results area\nanalyst_sandbox\nonly the sandbox login writes\nWRITABLE\nReporting tables\ncasebook\nsample data; your own publishers\nREAD-ONLY\nDB logins made in PostgreSQL\nfile volume, mounted in hub\nSaved notebook projects\nmarimohub's projects, versions\nstarter: named file volume\nremote backend is optional,\nnot configured or verified\nPostgreSQL COPY/INSERT, publisher login",
       "status": "to-do",
       "bounds": {
         "x": 888.0,
@@ -47,11 +47,11 @@
     },
     {
       "id": "group-jobs",
-      "label": "Jobs and optional add-ons",
+      "label": "Recommended lake default and jobs",
       "group": "jobs",
       "type": "group",
-      "details": "JOBS AND OPTIONAL ADD-ONS\nINCLUDED\nempty scheduler\ntrusted job authors\nsupply their code\ncontainer, included\nJob scheduler (Windmill): add your own jobs\nNo bundled jobs, schedules, connectors or source credentials.\njob queue, PostgreSQL\nJob runner: Windmill worker\nAdd your own jobs and restricted source credentials.\nValidate records before publishing reporting tables.\nNo engine socket. Trusted operator code only.\nOptional source tokens belong in encrypted resources.\nNo end-to-end source integration included or tested.\noptional add-ons\nChoose only what you need\nOptions below are not included or tested.\nObject storage: SeaweedFS or MinIO\noption, not included/tested\nData lake for load history: DuckLake\nInstead of Windmill: n8n or Dagster\nExtra notebooks or BI tools\nSeparate setup, licensing and acceptance required.\nYour jobs could pull from the source examples below.\nNo source is connected by this example.",
-      "status": "planned",
+      "details": "RECOMMENDED LAKE DEFAULT AND JOBS\nINCLUDED\nempty scheduler\ntrusted job authors\nsupply their code\ncontainer, included\nJob scheduler: Windmill (default)\nOptional example code you own; no installed jobs or schedules.\njob queue, PostgreSQL\nJob runner: Windmill worker\nOptional job: public fixtures → DuckLake → reporting.\nDuckDB extensions download over HTTPS at runtime.\nNo engine socket. Trusted operator code only.\nLake access key and DB logins kept as secret variables.\nClean-host runtime acceptance pending; no real sources.\nrecommended default, not a separate server\nDuckLake = index + Parquet\ndatabase in the PostgreSQL service above\nLake index: lake_index\nSeparate lake_writer login; no reporting grants\ncontainer, stock image, internal lake network\nSeaweedFS: Parquet files\nS3 bucket: lake; no host-published port\nNamed object volume; notebooks cannot join\nPostgreSQL, lake index login\nS3 API, access key\nalternatives: option, not included/tested\nStorage: MinIO or any S3 service\ninstead of SeaweedFS\nHistory: plain PostgreSQL tables\ninstead of a lake\nScheduler: n8n or Dagster\nWindmill is the default\nExtra notebooks or BI tools\nseparate setup and acceptance",
+      "status": "to-do",
       "bounds": {
         "x": 12.0,
         "y": 740.0,
@@ -719,10 +719,10 @@
     },
     {
       "id": "windmill-server",
-      "label": "Job scheduler (Windmill): add your own jobs",
+      "label": "Job scheduler: Windmill (default)",
       "group": "jobs",
       "type": "container",
-      "details": "container, included\nJob scheduler (Windmill): add your own jobs\nNo bundled jobs, schedules, connectors or source credentials.",
+      "details": "container, included\nJob scheduler: Windmill (default)\nOptional example code you own; no installed jobs or schedules.",
       "status": "to-do",
       "bounds": {
         "x": 190.0,
@@ -737,7 +737,7 @@
       "label": "Job runner: Windmill worker",
       "group": "jobs",
       "type": "container",
-      "details": "container, included\nJob runner: Windmill worker\nAdd your own jobs and restricted source credentials.\nValidate records before publishing reporting tables.\nNo engine socket. Trusted operator code only.\nOptional source tokens belong in encrypted resources.\nNo end-to-end source integration included or tested.",
+      "details": "container, included\nJob runner: Windmill worker\nOptional job: public fixtures → DuckLake → reporting.\nDuckDB extensions download over HTTPS at runtime.\nNo engine socket. Trusted operator code only.\nLake access key and DB logins kept as secret variables.\nClean-host runtime acceptance pending; no real sources.",
       "status": "to-do",
       "bounds": {
         "x": 190.0,
@@ -748,62 +748,107 @@
       "parent": "group-jobs"
     },
     {
-      "id": "optional-addons",
-      "label": "Optional add-ons, not included or tested",
+      "id": "data-lake",
+      "label": "DuckLake, recommended default",
       "group": "jobs",
-      "type": "options",
-      "details": "optional add-ons\nChoose only what you need\nOptions below are not included or tested.\nObject storage: SeaweedFS or MinIO\noption, not included/tested\nData lake for load history: DuckLake\nInstead of Windmill: n8n or Dagster\nExtra notebooks or BI tools\nSeparate setup, licensing and acceptance required.",
-      "status": "planned",
+      "type": "lake format",
+      "details": "recommended default, not a separate server\nDuckLake = index + Parquet\ndatabase in the PostgreSQL service above\nLake index: lake_index\nSeparate lake_writer login; no reporting grants\ncontainer, stock image, internal lake network\nSeaweedFS: Parquet files\nS3 bucket: lake; no host-published port\nNamed object volume; notebooks cannot join\nPostgreSQL, lake index login\nS3 API, access key",
+      "status": "to-do",
       "bounds": {
         "x": 760.0,
         "y": 780.0,
         "width": 376.0,
-        "height": 350.0
+        "height": 316.0
+      },
+      "parent": "group-jobs"
+    },
+    {
+      "id": "lake-index",
+      "label": "Lake index in PostgreSQL",
+      "group": "jobs",
+      "type": "database",
+      "details": "database in the PostgreSQL service above\nLake index: lake_index\nSeparate lake_writer login; no reporting grants",
+      "status": "to-do",
+      "bounds": {
+        "x": 774.0,
+        "y": 854.0,
+        "width": 348.0,
+        "height": 76.0
+      },
+      "parent": "data-lake"
+    },
+    {
+      "id": "seaweedfs",
+      "label": "SeaweedFS, recommended S3 storage",
+      "group": "jobs",
+      "type": "container",
+      "details": "container, stock image, internal lake network\nSeaweedFS: Parquet files\nS3 bucket: lake; no host-published port\nNamed object volume; notebooks cannot join",
+      "status": "to-do",
+      "bounds": {
+        "x": 774.0,
+        "y": 984.0,
+        "width": 348.0,
+        "height": 94.0
+      },
+      "parent": "data-lake"
+    },
+    {
+      "id": "optional-addons",
+      "label": "Alternatives, not included or tested",
+      "group": "jobs",
+      "type": "options",
+      "details": "alternatives: option, not included/tested\nStorage: MinIO or any S3 service\ninstead of SeaweedFS\nHistory: plain PostgreSQL tables\ninstead of a lake\nScheduler: n8n or Dagster\nWindmill is the default\nExtra notebooks or BI tools\nseparate setup and acceptance",
+      "status": "planned",
+      "bounds": {
+        "x": 24.0,
+        "y": 1110.0,
+        "width": 1112.0,
+        "height": 62.0
       },
       "parent": "group-jobs"
     },
     {
       "id": "storage-option",
-      "label": "Object storage: SeaweedFS or MinIO (option)",
+      "label": "Storage: MinIO or any S3 service (option)",
       "group": "jobs",
       "type": "storage option",
-      "details": "Object storage: SeaweedFS or MinIO\noption, not included/tested",
+      "details": "Storage: MinIO or any S3 service\ninstead of SeaweedFS",
       "status": "planned",
       "bounds": {
-        "x": 774.0,
-        "y": 870.0,
-        "width": 348.0,
-        "height": 46.0
+        "x": 30.0,
+        "y": 1130.0,
+        "width": 268.0,
+        "height": 36.0
       },
       "parent": "optional-addons"
     },
     {
       "id": "history-option",
-      "label": "Load history: DuckLake (option)",
+      "label": "History: plain PostgreSQL tables instead of a lake",
       "group": "jobs",
       "type": "history option",
-      "details": "Data lake for load history: DuckLake\noption, not included/tested",
+      "details": "History: plain PostgreSQL tables\ninstead of a lake",
       "status": "planned",
       "bounds": {
-        "x": 774.0,
-        "y": 928.0,
-        "width": 348.0,
-        "height": 46.0
+        "x": 308.0,
+        "y": 1130.0,
+        "width": 268.0,
+        "height": 36.0
       },
       "parent": "optional-addons"
     },
     {
       "id": "scheduler-option",
-      "label": "Job schedulers: n8n or Dagster (option)",
+      "label": "Scheduler: n8n or Dagster (option)",
       "group": "jobs",
       "type": "scheduler option",
-      "details": "Instead of Windmill: n8n or Dagster\noption, not included/tested",
+      "details": "Scheduler: n8n or Dagster\nWindmill is the default",
       "status": "planned",
       "bounds": {
-        "x": 774.0,
-        "y": 986.0,
-        "width": 348.0,
-        "height": 46.0
+        "x": 586.0,
+        "y": 1130.0,
+        "width": 268.0,
+        "height": 36.0
       },
       "parent": "optional-addons"
     },
@@ -812,13 +857,13 @@
       "label": "Extra notebooks or BI tools (option)",
       "group": "jobs",
       "type": "analysis option",
-      "details": "Extra notebooks or BI tools\noption, not included/tested",
+      "details": "Extra notebooks or BI tools\nseparate setup and acceptance",
       "status": "planned",
       "bounds": {
-        "x": 774.0,
-        "y": 1044.0,
-        "width": 348.0,
-        "height": 46.0
+        "x": 864.0,
+        "y": 1130.0,
+        "width": 266.0,
+        "height": 36.0
       },
       "parent": "optional-addons"
     },
@@ -1085,12 +1130,32 @@
       "bidirectional": false
     },
     {
+      "id": "worker-lake-index",
+      "from": "windmill-worker",
+      "to": "lake-index",
+      "label": "DuckLake index access",
+      "protocol": "PostgreSQL",
+      "key_notes": "Lake index login, lake_writer; secret variable in Windmill.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
+      "id": "worker-objects",
+      "from": "windmill-worker",
+      "to": "seaweedfs",
+      "label": "Read and write Parquet",
+      "protocol": "S3 API",
+      "key_notes": "Access key scoped to lake bucket; secret variable in Windmill.",
+      "optional": false,
+      "bidirectional": false
+    },
+    {
       "id": "jobs-reporting",
       "from": "windmill-worker",
       "to": "reporting-tables",
-      "label": "Optional publication by your job",
-      "protocol": "PostgreSQL",
-      "key_notes": "Provide a restricted publisher login to your own job; not configured.",
+      "label": "Optional example publication",
+      "protocol": "PostgreSQL COPY/INSERT",
+      "key_notes": "Publisher login, casebook_publisher; secret variable in Windmill.",
       "optional": true,
       "bidirectional": false
     },

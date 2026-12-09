@@ -27,7 +27,8 @@ def main():
     password = secrets.token_urlsafe(24)
     values = {name: secrets.token_hex(24) for name in (
         'POSTGRES_PASSWORD', 'MB_DB_PASSWORD', 'READER_PASSWORD', 'SANDBOX_PASSWORD',
-        'PUBLISHER_PASSWORD', 'WINDMILL_PASSWORD', 'MARIMOHUB_AUTH_SESSION_SECRET')}
+        'PUBLISHER_PASSWORD', 'WINDMILL_PASSWORD', 'LAKE_PASSWORD',
+        'S3_ACCESS_KEY', 'S3_SECRET_KEY', 'MARIMOHUB_AUTH_SESSION_SECRET')}
     values.update(
         MB_ENCRYPTION_SECRET_KEY=secrets.token_hex(32),
         MARIMOHUB_SECRETS_KEK=base64.b64encode(secrets.token_bytes(32)).decode(),

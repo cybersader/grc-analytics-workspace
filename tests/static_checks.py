@@ -49,9 +49,23 @@ def main():
         assert '\ntitle:' in frontmatter and '\ndescription:' in frontmatter, page.name
     detail = (ROOT / 'docs/architecture.html').read_text()
     assert '<script' not in detail, 'Published diagram must stay static'
-    assert 'Job scheduler (Windmill): add your own jobs' in detail
+    assert 'Job scheduler: Windmill (default)' in detail
     assert 'option, not included/tested' in detail
-    assert not {'ingest-step', 'copy-step', 'seaweedfs', 'data-lake'} & {n['id'] for n in data['nodes']}
+    assert {'seaweedfs', 'data-lake', 'lake-index'} <= {n['id'] for n in data['nodes']}
+    edges = {edge['id']: edge for edge in data['edges']}
+    assert edges['worker-objects']['protocol'] == 'S3 API'
+    assert edges['worker-lake-index']['protocol'] == 'PostgreSQL'
+    assert edges['jobs-reporting']['protocol'] == 'PostgreSQL COPY/INSERT'
+    assert 'S3 API, access key' in detail and 'PostgreSQL, lake index login' in detail
+    assert 'PostgreSQL COPY/INSERT, publisher login' in detail
+    compose = (ROOT / 'stack/compose.yaml').read_text()
+    assert 'networks: [default, lake]' in compose
+    assert 'LAKE_PASSWORD: ${LAKE_PASSWORD:?' in compose
+    assert 'CREATE DATABASE lake_index OWNER lake_writer' in (ROOT / 'stack/init.sql').read_text()
+    credentials = json.loads((ROOT / 'stack/seaweedfs-s3.json').read_text())
+    assert credentials['identities'][0]['actions'] == ['Read:lake', 'Write:lake', 'List:lake', 'Tagging:lake']
+    job = (ROOT / 'stack/examples/windmill/lake_snapshot.py').read_text()
+    assert 'https://extensions.duckdb.org' in job and "'httpfs', 'postgres', 'ducklake'" in job
     assert 'scripts/publish_demo.py' in detail and 'psql -U casebook_publisher -d reporting' in detail
     assert {'vpn-option', 'lan-option', 'nginx-proxy-manager-option', 'traefik-option',
             'caddy-proxy-option', 'existing-waf-option', 'oidc-option', 'docker-engine-option',

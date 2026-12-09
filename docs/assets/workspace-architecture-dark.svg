@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="910" viewBox="0 0 1080 910" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1040" viewBox="0 0 1080 1040" role="img" aria-labelledby="title description">
 <title id="title">GRC Analytics Workspace overview</title>
-<desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. Both use PostgreSQL. Included sample data loads fake GRC records once at setup. Windmill starts empty for your jobs. Optional storage, history and scheduler alternatives are not included or tested. The full architecture explains protocols, credentials and unverified protections.</desc>
+<desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. Both use PostgreSQL. Included sample data loads fake GRC records once at setup. Windmill starts empty for your jobs. The recommended default is DuckLake: a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler. Storage, history and scheduler alternatives are not included or tested. The full architecture explains protocols, credentials and unverified protections.</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path class="arrow" d="M0,0 L10,5 L0,10 Z"/></marker></defs><style>
 text { fill:#edf1f6; font-family:system-ui,sans-serif; font-size:20px; text-anchor:middle; }
 .title { font-size:28px; font-weight:700; text-anchor:start; }
@@ -11,7 +11,7 @@ text { fill:#edf1f6; font-family:system-ui,sans-serif; font-size:20px; text-anch
 .line { fill:none; stroke:#adb9c9; stroke-width:2; }
 .future { stroke-dasharray:6 5; }
 .arrow { fill:#adb9c9; }
-</style><rect width="1080" height="910" fill="#111720"/>
+</style><rect width="1080" height="1040" fill="#111720"/>
 <text class="title" x="24" y="42">GRC Analytics Workspace</text>
 <rect class="panel" x="24" y="72" width="1032" height="64" rx="12"/>
 <text class="small" style="font-size:12px" x="540" y="91">person, laptop</text>
@@ -35,37 +35,42 @@ text { fill:#edf1f6; font-family:system-ui,sans-serif; font-size:20px; text-anch
 <path class="line" d="M276,438 V390" marker-end="url(#arrow)"/>
 <text class="small" x="390" y="420">COPY, PostgreSQL</text>
 <path class="line future" d="M802,438 V390" marker-end="url(#arrow)"/>
-<text class="small" x="914" y="420">your SQL job (optional)</text>
+<text class="small" style="font-size:12px" x="922" y="420">COPY/INSERT, publisher login</text>
 <rect class="card" x="24" y="440" width="504" height="174" rx="12"/>
 <text class="heading" x="276" y="478">Sample data (included)</text>
 <text class="small" x="276" y="510">fake GRC records, loaded once at setup</text>
 <rect class="card" x="552" y="440" width="504" height="174" rx="12"/>
-<text class="heading" x="804" y="478">Job scheduler (Windmill)</text>
-<text class="small" x="804" y="510">Add your own jobs</text>
-<text class="small" x="804" y="534">Included server and worker</text>
-<text class="small" x="804" y="558">No bundled source connections</text>
+<text class="heading" x="804" y="478">Windmill (default scheduler)</text>
+<text class="small" x="804" y="510">Optional lake example: code you own</text>
+<text class="small" x="804" y="534">Fixtures → DuckLake → reporting</text>
+<text class="small" x="804" y="558">HTTPS extension downloads at runtime</text>
 <text class="small" style="font-size:14px" x="804" y="593">Trusted job authors only</text>
 <text class="small" x="276" y="545">Vendor assurance, access reviews,</text>
 <text class="small" x="276" y="569">policy attestations</text>
 <text class="small" style="font-size:14px" x="276" y="593">Restricted publisher role, not an administrator</text>
-<text class="small" style="font-size:14px" x="540" y="641">Only custom image piece: the hub Docker CLI add-on. Notebook image stays stock.</text>
-<rect class="panel" x="24" y="660" width="1032" height="98" rx="12"/>
-<text class="small" style="font-size:14px" x="540" y="683">OPTIONAL ADD-ONS: not included or tested</text>
-<rect class="card" x="40" y="698" width="240" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="160" y="716">Object storage (option)</text>
-<text class="small" style="font-size:12px" x="160" y="733">SeaweedFS or MinIO</text>
-<rect class="card" x="292" y="698" width="240" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="412" y="716">Load history (option)</text>
-<text class="small" style="font-size:12px" x="412" y="733">DuckLake</text>
-<rect class="card" x="544" y="698" width="240" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="664" y="716">Scheduler alternatives (option)</text>
-<text class="small" style="font-size:12px" x="664" y="733">n8n or Dagster</text>
-<rect class="card" x="796" y="698" width="244" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="918" y="716">Analysis tools (option)</text>
-<text class="small" style="font-size:12px" x="918" y="733">Extra notebooks or BI tools</text>
-<rect class="panel future" x="24" y="776" width="1032" height="58" rx="12"/>
-<text class="small" style="font-size:14px" x="540" y="798">Your jobs could pull from these (optional, no sources connected):</text>
-<text class="small" style="font-size:14px" x="540" y="820">GRC tools, ticketing, identity providers, security tools, spreadsheets</text>
-<text class="small" style="font-size:14px" x="540" y="863">Runtime acceptance on a clean host is pending.</text>
-<text class="small" style="font-size:14px" x="540" y="888">Synthetic data only. Full architecture retains access, sign-in and sandbox alternatives and TO DO gates.</text>
+<path class="line" d="M804,614 V658" marker-end="url(#arrow)"/>
+<text class="small" style="font-size:12px" x="527" y="642">PostgreSQL, lake index login; S3 API, access key</text>
+<rect class="card" x="24" y="660" width="1032" height="100" rx="12"/>
+<text class="small" style="font-size:14px" x="540" y="684">RECOMMENDED DEFAULT</text>
+<text class="heading" x="540" y="713">DuckLake = PostgreSQL index + Parquet on SeaweedFS over S3</text>
+<text class="small" style="font-size:14px" x="540" y="740">No separate lake server. Stock SeaweedFS image. Optional job, no installed schedule.</text>
+<rect class="panel" x="24" y="790" width="1032" height="98" rx="12"/>
+<text class="small" style="font-size:14px" x="540" y="813">ALTERNATIVES: not included or tested</text>
+<rect class="card" x="40" y="828" width="240" height="44" rx="9"/>
+<text class="small" style="font-size:12px" x="160" y="846">Storage: MinIO or any S3 service</text>
+<text class="small" style="font-size:12px" x="160" y="863">instead of SeaweedFS</text>
+<rect class="card" x="292" y="828" width="240" height="44" rx="9"/>
+<text class="small" style="font-size:12px" x="412" y="846">History: plain PostgreSQL tables</text>
+<text class="small" style="font-size:12px" x="412" y="863">instead of a lake</text>
+<rect class="card" x="544" y="828" width="240" height="44" rx="9"/>
+<text class="small" style="font-size:12px" x="664" y="846">Scheduler alternatives (option)</text>
+<text class="small" style="font-size:12px" x="664" y="863">n8n or Dagster</text>
+<rect class="card" x="796" y="828" width="244" height="44" rx="9"/>
+<text class="small" style="font-size:12px" x="918" y="846">Analysis tools (option)</text>
+<text class="small" style="font-size:12px" x="918" y="863">Extra notebooks or BI tools</text>
+<rect class="panel future" x="24" y="906" width="1032" height="58" rx="12"/>
+<text class="small" style="font-size:14px" x="540" y="928">Your jobs could pull from these (optional, no sources connected):</text>
+<text class="small" style="font-size:14px" x="540" y="950">GRC tools, ticketing, identity providers, security tools, spreadsheets</text>
+<text class="small" style="font-size:14px" x="540" y="993">Runtime acceptance on a clean host is pending. Synthetic data only.</text>
+<text class="small" style="font-size:14px" x="540" y="1018">Only custom image piece: hub Docker CLI add-on. Full architecture retains protections marked TO DO.</text>
 </svg>

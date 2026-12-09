@@ -5,6 +5,10 @@
 \getenv sandbox_password SANDBOX_PASSWORD
 \getenv publisher_password PUBLISHER_PASSWORD
 \getenv wm_password WINDMILL_PASSWORD
+\getenv lake_password LAKE_PASSWORD
+CREATE ROLE lake_writer LOGIN PASSWORD :'lake_password';
+CREATE DATABASE lake_index OWNER lake_writer;
+REVOKE ALL ON DATABASE lake_index FROM PUBLIC;
 CREATE ROLE metabase_app LOGIN PASSWORD :'mb_password';
 CREATE ROLE casebook_reader LOGIN PASSWORD :'reader_password';
 CREATE ROLE analyst_sandbox_writer LOGIN PASSWORD :'sandbox_password';

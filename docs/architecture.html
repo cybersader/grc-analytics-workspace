@@ -110,7 +110,7 @@
 <main>
 <nav aria-label="Documentation"><a href="index.html">Documentation</a><a href="security-status.html">Security notes</a></nav>
 <p class="status-note">Synthetic data only. Runtime acceptance on a clean host is pending.</p>
-<svg viewBox="0 0 1180 1836" role="img" aria-label="GRC analyst workspace architecture: way in, work tools, data, optional jobs and add-ons, source protocols and credentials">
+<svg viewBox="0 0 1180 1836" role="img" aria-label="GRC analyst workspace architecture: way in, work tools, data, recommended lake default and jobs, source protocols and credentials">
   <defs>
     <marker id="m-fg" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-fg" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
     <marker id="m-in" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-in" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
@@ -141,13 +141,13 @@
   <rect id="group-way-in" data-node="group-way-in" data-label="Way in" data-type="group" data-group="way-in" data-status="to-do" class="zone" x="12" y="62" width="216" height="664" rx="18"/>
   <rect id="group-work" data-node="group-work" data-label="Work" data-type="group" data-group="work" data-status="to-do" class="zone" x="256" y="62" width="548" height="664" rx="18"/>
   <rect id="group-data" data-node="group-data" data-label="Data" data-type="group" data-group="data" data-status="to-do" class="zone" x="888" y="62" width="280" height="664" rx="18"/>
-  <rect id="group-jobs" data-node="group-jobs" data-label="Jobs and optional add-ons" data-type="group" data-group="jobs" data-status="planned" class="zone" x="12" y="740" width="1156" height="440" rx="18"/>
+  <rect id="group-jobs" data-node="group-jobs" data-label="Recommended lake default and jobs" data-type="group" data-group="jobs" data-status="to-do" class="zone" x="12" y="740" width="1156" height="440" rx="18"/>
   <rect id="group-sources" data-node="group-sources" data-label="Sources" data-type="group" data-group="sources" data-status="planned" class="zone" x="12" y="1374" width="1156" height="188" rx="18"/>
   <rect id="group-on-side" data-node="group-on-side" data-label="Sample data" data-type="group" data-group="on-side" data-status="to-do" class="zone" x="12" y="1576" width="1156" height="72" rx="18"/>
   <text class="zl" x="26" y="87">WAY IN</text>
   <text class="zl" x="272" y="87">WORK</text>
   <text class="zl" x="902" y="87">DATA</text>
-  <text class="zl" x="30" y="766">JOBS AND OPTIONAL ADD-ONS</text>
+  <text class="zl" x="30" y="766">RECOMMENDED LAKE DEFAULT AND JOBS</text>
   <text class="zl" x="30" y="1400">SOURCES</text>
   <text class="zl" x="30" y="1616">SAMPLE DATA</text>
 
@@ -383,50 +383,61 @@
   <text class="s" x="30" y="820">empty scheduler</text>
   <text class="s" x="30" y="838">trusted job authors</text>
   <text class="s" x="30" y="856">supply their code</text>
-  <rect id="windmill-server" data-node="windmill-server" data-label="Job scheduler (Windmill): add your own jobs" data-type="container" data-group="jobs" data-status="to-do" class="ctr" x="190" y="780" width="490" height="92" rx="14"/><use href="#ci" x="650" y="791" width="18" height="12"/>
+  <rect id="windmill-server" data-node="windmill-server" data-label="Job scheduler: Windmill (default)" data-type="container" data-group="jobs" data-status="to-do" class="ctr" x="190" y="780" width="490" height="92" rx="14"/><use href="#ci" x="650" y="791" width="18" height="12"/>
   <text class="tyc" x="204" y="802">container, included</text>
-  <text class="t" x="204" y="827">Job scheduler (Windmill): add your own jobs</text>
-  <text class="s" x="204" y="850">No bundled jobs, schedules, connectors or source credentials.</text>
+  <text class="t" x="204" y="827">Job scheduler: Windmill (default)</text>
+  <text class="s" x="204" y="850">Optional example code you own; no installed jobs or schedules.</text>
   <path id="scheduler-worker" data-edge="scheduler-worker" data-from="windmill-server" data-to="windmill-worker" data-label="Dispatches your jobs" data-protocol="PostgreSQL job queue" data-key-notes="Windmill application database login; no jobs installed." class="a fg" d="M305,872 V918" marker-end="url(#m-fg)"/>
   <text class="l mu" x="316" y="900">job queue, PostgreSQL</text>
   <rect id="windmill-worker" data-node="windmill-worker" data-label="Job runner: Windmill worker" data-type="container" data-group="jobs" data-status="to-do" class="ctr" x="190" y="920" width="490" height="180" rx="14"/><use href="#ci" x="650" y="931" width="18" height="12"/>
   <text class="tyc" x="204" y="942">container, included</text>
   <text class="t" x="204" y="967">Job runner: Windmill worker</text>
-  <text class="s" x="204" y="992">Add your own jobs and restricted source credentials.</text>
-  <text class="s" x="204" y="1015">Validate records before publishing reporting tables.</text>
+  <text class="s" x="204" y="992">Optional job: public fixtures → DuckLake → reporting.</text>
+  <text class="s" x="204" y="1015">DuckDB extensions download over HTTPS at runtime.</text>
   <text class="s" x="204" y="1038">No engine socket. Trusted operator code only.</text>
   <use href="#key" x="204" y="1054" width="20" height="16"/>
-  <text class="kq" x="230" y="1066">Optional source tokens belong in encrypted resources.</text>
-  <text class="s" x="204" y="1087">No end-to-end source integration included or tested.</text>
+  <text class="kq" x="230" y="1066">Lake access key and DB logins kept as secret variables.</text>
+  <text class="s" x="204" y="1087">Clean-host runtime acceptance pending; no real sources.</text>
 
-  <rect id="optional-addons" data-node="optional-addons" data-label="Optional add-ons, not included or tested" data-type="options" data-group="jobs" data-status="planned" class="ext" x="760" y="780" width="376" height="350" rx="14"/>
-  <text class="ty" x="774" y="802">optional add-ons</text>
-  <text class="t" x="774" y="827">Choose only what you need</text>
-  <text class="s" x="774" y="850">Options below are not included or tested.</text>
-  <rect id="storage-option" data-node="storage-option" data-label="Object storage: SeaweedFS or MinIO (option)" data-type="storage option" data-group="jobs" data-status="planned" class="tyb" x="774" y="870" width="348" height="46" rx="8"/>
-  <text class="cs" x="788" y="889">Object storage: SeaweedFS or MinIO</text>
-  <text class="s" style="font-size:10px" x="788" y="905">option, not included/tested</text>
-  <rect id="history-option" data-node="history-option" data-label="Load history: DuckLake (option)" data-type="history option" data-group="jobs" data-status="planned" class="tyb" x="774" y="928" width="348" height="46" rx="8"/>
-  <text class="cs" x="788" y="947">Data lake for load history: DuckLake</text>
-  <text class="s" style="font-size:10px" x="788" y="963">option, not included/tested</text>
-  <rect id="scheduler-option" data-node="scheduler-option" data-label="Job schedulers: n8n or Dagster (option)" data-type="scheduler option" data-group="jobs" data-status="planned" class="tyb" x="774" y="986" width="348" height="46" rx="8"/>
-  <text class="cs" x="788" y="1005">Instead of Windmill: n8n or Dagster</text>
-  <text class="s" style="font-size:10px" x="788" y="1021">option, not included/tested</text>
-  <rect id="analysis-option" data-node="analysis-option" data-label="Extra notebooks or BI tools (option)" data-type="analysis option" data-group="jobs" data-status="planned" class="tyb" x="774" y="1044" width="348" height="46" rx="8"/>
-  <text class="cs" x="788" y="1063">Extra notebooks or BI tools</text>
-  <text class="s" style="font-size:10px" x="788" y="1079">option, not included/tested</text>
-  <text class="s" x="774" y="1115">Separate setup, licensing and acceptance required.</text>
-  <path id="jobs-reporting" data-edge="jobs-reporting" data-from="windmill-worker" data-to="reporting-tables" data-label="Optional publication by your job" data-protocol="PostgreSQL" data-key-notes="Provide a restricted publisher login to your own job; not configured." class="a opt" d="M680,1080 H716 V1154 H1146 V478 Q1146,470 1138,470 H1126" marker-end="url(#m-mu)"/>
-  <text class="l mu mid" x="1161" y="642" transform="rotate(-90 1161 642)">optional job: PostgreSQL write</text>
-  <text class="s" x="204" y="1130">Your jobs could pull from the source examples below.</text>
-  <text class="s" x="204" y="1150">No source is connected by this example.</text>
+  <rect id="data-lake" data-node="data-lake" data-label="DuckLake, recommended default" data-type="lake format" data-group="jobs" data-status="to-do" class="panel" x="760" y="780" width="376" height="316" rx="14"/>
+  <text class="ty" x="774" y="802">recommended default, not a separate server</text>
+  <text class="t" x="774" y="827">DuckLake = index + Parquet</text>
+  <rect id="lake-index" data-node="lake-index" data-label="Lake index in PostgreSQL" data-type="database" data-group="jobs" data-status="to-do" class="inner" x="774" y="854" width="348" height="76" rx="8"/>
+  <text class="ty" x="788" y="873">database in the PostgreSQL service above</text>
+  <text class="c" x="788" y="896">Lake index: lake_index</text>
+  <text class="s" x="788" y="916">Separate lake_writer login; no reporting grants</text>
+  <rect id="seaweedfs" data-node="seaweedfs" data-label="SeaweedFS, recommended S3 storage" data-type="container" data-group="jobs" data-status="to-do" class="ctr" x="774" y="984" width="348" height="94" rx="8"/>
+  <text class="tyc" x="788" y="1005">container, stock image, internal lake network</text>
+  <text class="c" x="788" y="1028">SeaweedFS: Parquet files</text>
+  <text class="s" x="788" y="1049">S3 bucket: lake; no host-published port</text>
+  <text class="s" x="788" y="1067">Named object volume; notebooks cannot join</text>
+  <path id="worker-lake-index" data-edge="worker-lake-index" data-from="windmill-worker" data-to="lake-index" data-label="DuckLake index access" data-protocol="PostgreSQL" data-key-notes="Lake index login, lake_writer; secret variable in Windmill." class="a fg" d="M680,948 H730 V890 H772" marker-end="url(#m-fg)"/>
+  <text class="l mu" x="774" y="846">PostgreSQL, lake index login</text>
+  <path id="worker-objects" data-edge="worker-objects" data-from="windmill-worker" data-to="seaweedfs" data-label="Read and write Parquet" data-protocol="S3 API" data-key-notes="Access key scoped to lake bucket; secret variable in Windmill." class="a fg" d="M680,1012 H772" marker-end="url(#m-fg)"/>
+  <text class="l mu" x="774" y="970">S3 API, access key</text>
+  <rect id="optional-addons" data-node="optional-addons" data-label="Alternatives, not included or tested" data-type="options" data-group="jobs" data-status="planned" class="ext" x="24" y="1110" width="1112" height="62" rx="8"/>
+  <text class="ty" x="38" y="1123">alternatives: option, not included/tested</text>
+  <rect id="storage-option" data-node="storage-option" data-label="Storage: MinIO or any S3 service (option)" data-type="storage option" data-group="jobs" data-status="planned" class="tyb" x="30" y="1130" width="268" height="36" rx="6"/>
+  <text class="cs" x="42" y="1145">Storage: MinIO or any S3 service</text>
+  <text class="s" style="font-size:10px" x="42" y="1160">instead of SeaweedFS</text>
+  <rect id="history-option" data-node="history-option" data-label="History: plain PostgreSQL tables instead of a lake" data-type="history option" data-group="jobs" data-status="planned" class="tyb" x="308" y="1130" width="268" height="36" rx="6"/>
+  <text class="cs" x="320" y="1145">History: plain PostgreSQL tables</text>
+  <text class="s" style="font-size:10px" x="320" y="1160">instead of a lake</text>
+  <rect id="scheduler-option" data-node="scheduler-option" data-label="Scheduler: n8n or Dagster (option)" data-type="scheduler option" data-group="jobs" data-status="planned" class="tyb" x="586" y="1130" width="268" height="36" rx="6"/>
+  <text class="cs" x="598" y="1145">Scheduler: n8n or Dagster</text>
+  <text class="s" style="font-size:10px" x="598" y="1160">Windmill is the default</text>
+  <rect id="analysis-option" data-node="analysis-option" data-label="Extra notebooks or BI tools (option)" data-type="analysis option" data-group="jobs" data-status="planned" class="tyb" x="864" y="1130" width="266" height="36" rx="6"/>
+  <text class="cs" x="876" y="1145">Extra notebooks or BI tools</text>
+  <text class="s" style="font-size:10px" x="876" y="1160">separate setup and acceptance</text>
+  <path id="jobs-reporting" data-edge="jobs-reporting" data-from="windmill-worker" data-to="reporting-tables" data-label="Optional example publication" data-protocol="PostgreSQL COPY/INSERT" data-key-notes="Publisher login, casebook_publisher; secret variable in Windmill." class="a opt" d="M680,1080 H1146 V478 Q1146,470 1138,470 H1126" marker-end="url(#m-mu)"/>
+  <text class="l mu mid" x="1161" y="642" transform="rotate(-90 1161 642)">PostgreSQL COPY/INSERT, publisher login</text>
 
   <!-- Source responses follow dedicated gutters; keys stay inside endpoint callouts. -->
   <path d="M12,1194 H1168 M12,1350 H1168" fill="none" stroke="var(--bd)"/>
   <g class="dim">
-    <path id="source-pull" data-edge="source-pull" data-from="ticketing-source" data-to="windmill-worker" data-label="Optional scheduled REST pull" data-protocol="HTTPS" data-key-notes="API token made in source; kept in Windmill resource." class="a opt" d="M410,1474 V1330 H178 V1000 H190" marker-end="url(#m-fg)"/>
-    <path id="source-push" data-edge="source-push" data-from="ticketing-source" data-to="windmill-worker" data-label="Optional source push" data-protocol="HTTPS webhook" data-key-notes="Optional webhook token made in Windmill and kept in source settings; no webhook configured." class="a opt" d="M470,1474 V1342 H700 V1024 H682" marker-end="url(#m-mu)"/>
-    <path id="source-write-back" data-edge="source-write-back" data-from="windmill-worker" data-to="ticketing-source" data-label="Optional write-back" data-protocol="HTTPS" data-key-notes="Write-only token made in source; kept in Windmill resource." class="a opt" d="M190,1068 H162 V1186 H898 V1360 H530 V1474" marker-end="url(#m-mu)"/>
+    <path id="source-pull" data-edge="source-pull" data-from="ticketing-source" data-to="windmill-worker" data-label="Optional scheduled REST pull" data-protocol="HTTPS" data-key-notes="API token made in source; kept in Windmill resource." class="a opt" d="M410,1474 V1330 H18 V1000 H190" marker-end="url(#m-fg)"/>
+    <path id="source-push" data-edge="source-push" data-from="ticketing-source" data-to="windmill-worker" data-label="Optional source push" data-protocol="HTTPS webhook" data-key-notes="Optional webhook token made in Windmill and kept in source settings; no webhook configured." class="a opt" d="M470,1474 V1342 H1140 V1098 H700 V1024 H682" marker-end="url(#m-mu)"/>
+    <path id="source-write-back" data-edge="source-write-back" data-from="windmill-worker" data-to="ticketing-source" data-label="Optional write-back" data-protocol="HTTPS" data-key-notes="Write-only token made in source; kept in Windmill resource." class="a opt" d="M190,1068 H8 V1186 H898 V1360 H530 V1474" marker-end="url(#m-mu)"/>
   </g>
   <text class="l" x="220" y="1218">Your jobs could connect sources</text>
   <rect class="pill-mu" x="490" y="1205" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="521.5" y="1217">PLANNED</text>
@@ -524,7 +535,7 @@
   <h3>Sample data (included)</h3>
   <p><code>scripts/quickstart --demo</code> checks for <code>casebook.publish_status</code>. If absent, it runs <code>scripts/publish_demo.py</code> locally through uv. DuckDB evaluates <code>fixtures/synthetic/seed.sql</code> in memory, without an extension or storage service. Quickstart sends the resulting transaction and COPY rows to <code>psql -U casebook_publisher -d reporting</code> through <code>compose exec -T postgres</code>. This non-superuser owns only the reporting schema. Sample data is loaded once at setup, not scheduled in Windmill.</p>
   <h3>Your jobs, optional add-ons</h3>
-  <p>Windmill starts empty. Your jobs could pull from the source examples, validate records and publish reporting tables using a restricted publisher role. No extraction, recurring publication or source credentials are installed. Protocol and key journeys are generic examples, not connected services. Object storage (SeaweedFS or MinIO), load history (DuckLake), other schedulers (n8n or Dagster) and extra notebook or BI tools are options, not included or tested.</p>
+  <p>Windmill starts empty. Your jobs could pull from the source examples, validate records and publish reporting tables using a restricted publisher role. No extraction, recurring publication or source credentials are installed. Protocol and key journeys are generic examples, not connected services. SeaweedFS + DuckLake is the recommended default: a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler. The optional lake example job is code you own, with HTTPS extension downloads at runtime. Alternatives are MinIO or any S3 service, plain PostgreSQL history instead of a lake, n8n or Dagster, and extra notebook or BI tools. Alternatives are not included or tested.</p>
   <h3>Sandbox launcher choices</h3>
   <p>The <a href="https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/compute.md">pinned marimohub compute reference</a> supports Docker, Podman and Kubernetes. Rootless Podman is this repository's configured default, reached through its Docker-compatible API. Docker Engine is an option; Kubernetes is an option for larger teams with an operator-managed cluster. Neither alternative is configured or tested by this starter, and neither is an additional quickstart mode. Provider credentials and networking need separate configuration.</p>
   <p><strong>Every choice retains the process-cap and no-new-privileges TO DO.</strong> Configure the provider's equivalent controls and verify the actual running kernels. Upstream backend support is not runtime security evidence.</p>

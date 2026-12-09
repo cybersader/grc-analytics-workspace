@@ -49,6 +49,23 @@ def main():
                 missing = fixture.sql(f'SELECT count(*) FROM ({query}) a WHERE a.{column} IS NOT NULL AND NOT EXISTS '
                                    f'(SELECT 1 FROM ({target_query}) b WHERE b.{target_column}=a.{column})').fetchone()[0]
                 assert missing == 0, (table, column, target)
+        # Load only the lake job's pure table contract, without installing its
+        # PostgreSQL client or downloading extensions. Both paths must publish
+        # identical rows, columns and keys into existing reporting tables.
+        job = ast.parse((ROOT / 'stack/examples/windmill/lake_snapshot.py').read_text())
+        pure = [node for node in job.body
+                if (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name)
+                    and t.id == 'TABLE_KEYS' for t in node.targets))
+                or (isinstance(node, ast.FunctionDef) and node.name in {'ident', 'source_select'})]
+        contract = {}
+        exec(compile(ast.Module(body=pure, type_ignores=[]), '<lake contract>', 'exec'), contract)
+        assert list(contract['TABLE_KEYS']) == list(publisher['TABLES'])
+        for table, (query, key, _) in publisher['TABLES'].items():
+            lake_query = contract['source_select'](table)
+            assert contract['TABLE_KEYS'][table] == key
+            assert fixture.execute(f'DESCRIBE {lake_query}').fetchall() == fixture.execute(f'DESCRIBE {query}').fetchall()
+            assert fixture.execute(f'({lake_query}) EXCEPT ALL ({query})').fetchall() == []
+            assert fixture.execute(f'({query}) EXCEPT ALL ({lake_query})').fetchall() == []
         # Compile every saved question against the publication shape, without API calls.
         fixture.execute('CREATE SCHEMA casebook')
         for table, (query, _, _) in publisher['TABLES'].items():
@@ -72,7 +89,7 @@ def main():
     assert text.count('COPY casebook.') == len(publisher['TABLES']) + 1
     assert 'fixture_revision' in text and 'fixture_cutoff' in text
     assert 'GRANT SELECT ON ALL TABLES IN SCHEMA casebook TO casebook_reader, analyst_sandbox_writer;' in text
-    print('PASS: synthetic counts and rules, publication keys/foreign keys, seven saved queries, transactional SQL and reporting grants.')
+    print('PASS: synthetic rules, lake/direct publication parity, keys/foreign keys, seven saved queries, transactional SQL and reporting grants.')
 
 
 if __name__ == '__main__':
