@@ -183,7 +183,7 @@
   <text class="ty" x="286" y="279">app: two containers plus code runners</text>
   <use class="lg" href="#lg-python" x="285" y="285" width="20" height="20"/>
   <text class="tb" x="310" y="301">marimohub</text>
-  <text class="s" x="286" y="321">shared Python notebooks, for coders</text>
+  <text class="s" x="286" y="321">Python investigations and exploration</text>
 
   <!-- Supported compute choices; only the default is configured by this starter. -->
   <rect id="sandbox-launcher" data-node="sandbox-launcher" data-label="Sandbox launcher" data-type="compute provider" data-group="work" data-status="to-do" class="gate" x="284" y="334" width="160" height="208" rx="14"/>
