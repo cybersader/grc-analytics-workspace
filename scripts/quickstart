@@ -4,6 +4,10 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 mode=${1:---demo}
+if [[ ${STACK_ENGINE:-podman} != podman ]]; then
+  printf 'The complete Docker notebook path is blocked: marimohub needs published kernel ports, but Docker does not publish internal-only network ports. See stack/README.md, Docker instead of Podman. No services started.\n' >&2
+  exit 2
+fi
 client=${COMPOSE_CLIENT:-docker}
 case "$client" in
   docker) compose=(docker compose) ;;

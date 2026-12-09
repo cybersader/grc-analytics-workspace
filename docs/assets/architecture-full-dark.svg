@@ -185,15 +185,15 @@
   <text class="tb" x="310" y="301">marimohub</text>
   <text class="s" x="286" y="321">Only custom image: hub Docker CLI add-on</text>
 
-  <!-- Supported compute choices; only the default is configured by this starter. -->
+  <!-- Dedicated rootless engines; Docker's notebook networking remains blocked. -->
   <rect id="sandbox-launcher" data-node="sandbox-launcher" data-label="Sandbox launcher" data-type="compute provider" data-group="work" data-status="to-do" class="gate" x="284" y="334" width="160" height="208" rx="14"/>
   <text class="ty" x="296" y="353">compute provider</text>
   <text class="t" x="296" y="371">Sandbox launcher</text>
   <rect id="podman-default" data-node="podman-default" data-label="Rootless Podman (default)" data-type="compute backend" data-group="work" data-status="to-do" class="tyb" x="296" y="380" width="136" height="30" rx="8"/>
   <text class="cs mid" style="font-size:11px" x="364" y="393">rootless Podman</text>
   <text class="s mid" style="font-size:9px" x="364" y="405">default, configured here</text>
-  <rect id="docker-engine-option" data-node="docker-engine-option" data-label="Docker Engine (option)" data-type="compute backend" data-group="work" data-status="planned" class="tyb" x="296" y="416" width="136" height="20" rx="8"/>
-  <text class="cs mid" style="font-size:10px" x="364" y="430">Docker Engine (option)</text>
+  <rect id="docker-engine-option" data-node="docker-engine-option" data-label="Rootless Docker (notebook blocked)" data-type="compute backend" data-group="work" data-status="to-do" class="tyb" x="296" y="416" width="136" height="20" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="364" y="430">Docker (notebook blocked)</text>
   <rect id="kubernetes-option" data-node="kubernetes-option" data-label="Kubernetes (option, larger teams)" data-type="compute backend" data-group="work" data-status="planned" class="tyb" x="296" y="442" width="136" height="30" rx="8"/>
   <text class="cs mid" style="font-size:10px" x="364" y="455">Kubernetes (option)</text>
   <text class="s mid" style="font-size:9px" x="364" y="467">for larger teams</text>

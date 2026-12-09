@@ -24,7 +24,7 @@ The publisher labels its source with a fixed fixture revision and cutoff. It doe
 - PostgreSQL has separate databases for the lake index, reports, Metabase state and Windmill state.
 - SeaweedFS uses a persistent object volume and an internal network joined only by the worker. It has no published host port.
 - marimohub stores projects in a persistent volume. The bundled Caddy gate authenticates notebook requests and replaces forwarded identity headers.
-- The dedicated rootless Podman engine manages this stack and its dynamic kernels only. Only the hub receives the engine socket; it remains a powerful credential.
+- The dedicated rootless Podman engine manages this stack and its dynamic kernels only. Only the hub receives the engine socket; it remains a powerful credential. Rootless Docker passed service/data checks but still has a notebook-networking blocker; a shared or rootful Docker socket is not an alternative.
 - Windmill provides an empty job scheduler and worker: add your own jobs. No source connections or recurring jobs are bundled.
 - The only custom image piece is a four-line recipe adding the Docker CLI to the hub; the notebook and worker images stay stock.
 
@@ -49,10 +49,10 @@ Alternative chips show **MinIO or any S3 service** instead of SeaweedFS, **plain
 The upstream [compute reference for the pinned marimohub v0.7.3 release](https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/compute.md) lists Docker, Podman and Kubernetes backends, selected as `docker`, `podman` and `kubernetes`. The [project README](https://github.com/marimo-team/marimohub) also lists these providers; checked 2026-12-08.
 
 - **Rootless Podman (default):** what this repository configures, using the Docker-compatible API through its dedicated engine. Configuration is not a claim of verified kernel isolation.
-- **Docker Engine (option):** supported upstream, but not configured or tested by this starter launcher.
+- **Rootless Docker (lab-tested, notebook blocked):** [Docker results](../stack/README.md#docker-instead-of-podman) cover healthy services and successful data publication, but internal-only kernel networks do not provide the published ports required by the pinned hub. Do not drop network isolation as a workaround. RootlessKit networking is not Podman's per-container pasta mode.
 - **Kubernetes (option, for larger teams):** supported upstream for kernel pods in an operator-managed cluster; not configured or tested here.
 
-These are architecture choices, not extra modes of `scripts/quickstart`. Alternative provider credentials, networking and deployment configuration remain adoption work. The **process-cap and no-new-privileges TO DO applies to every choice**: configure the provider's equivalent controls and inspect each actual running kernel. An upstream compute-backend listing does not establish process limits, privilege protection or isolation.
+`scripts/quickstart` remains Podman-only and refuses `STACK_ENGINE=docker` before startup. A full Docker notebook path requires upstream direct-container routing or separately reviewed network enforcement; Kubernetes remains adoption work. The **kernel-hardening TO DO applies to every choice**: inspect each actual kernel's capabilities, process cap and no-new-privileges. Docker has a daemon no-new-privileges default but no equivalent default PID cap or capability-drop setting; its per-user `nproc` limit is not a substitute. An upstream backend listing does not establish isolation.
 
 ## Test status and boundaries
 

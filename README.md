@@ -34,7 +34,7 @@ This is an analysis pattern, not compliance certification, an evidence-approval 
 
 ## Quickstart
 
-**Target:** native Linux, rootless Podman 5.8+, delegated cgroup v2, pasta, a Compose-v2-compatible client, Python 3 and [uv](https://docs.astral.sh/uv/). The Docker CLI is a client of a dedicated Podman engine, not a system Docker daemon. Ordinary Docker Engine, Docker Desktop, macOS and WSL are **untested and not supported by this launcher**.
+**Current complete target:** native Linux, rootless Podman 5.8+, delegated cgroup v2, pasta, a Compose-v2-compatible client, Python 3 and [uv](https://docs.astral.sh/uv/). Prefer Docker for an existing standard or tooling? [Docker instead of Podman](stack/README.md#docker-instead-of-podman) explains the rootless Docker lab results and the unresolved notebook-networking blocker. The launcher remains Podman-only; a shared or rootful engine socket is never an acceptable substitute. Docker Desktop, macOS and WSL remain unvalidated.
 
 Provision a dedicated rootless engine (a dedicated account plus Podman's user socket; copy-paste commands in [setup and operations](stack/README.md#provision-the-dedicated-engine)) and export `STACK_ENGINE_SOCKET`. Then, from the project directory:
 

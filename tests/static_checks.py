@@ -3,6 +3,7 @@
 import ast
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -23,6 +24,10 @@ def main():
         if path.suffix in ('.md', '.html', '.svg'):
             assert chr(183) not in path.read_text(), f'Unexpected separator in {path.name}'
     subprocess.run(['bash', '-n', str(ROOT / 'scripts/quickstart')], check=True)
+    # An invalid mode stays non-executing even if the engine refusal regresses.
+    refused = subprocess.run([str(ROOT / 'scripts/quickstart'), '--invalid-test-mode'],
+        env={**os.environ, 'STACK_ENGINE': 'docker'}, capture_output=True, text=True, timeout=10)
+    assert refused.returncode == 2 and 'internal-only network ports' in refused.stderr
     with (ROOT / 'fixtures/synthetic/company_controls.csv').open() as source:
         rows = list(csv.DictReader(source))
     assert len(rows) == 12 and all(r['record_id'].startswith('DEMO-') for r in rows)

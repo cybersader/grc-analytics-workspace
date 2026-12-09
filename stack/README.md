@@ -6,7 +6,9 @@ A **Compose example, not a maintained data platform**: PostgreSQL, SeaweedFS, Me
 
 ## Prerequisites
 
-- Native Linux, a non-root user, delegated cgroup v2, Podman 5.8+ and pasta networking.
+Podman is the current complete recipe, not a requirement for every analytics platform. See [Docker instead of Podman](#docker-instead-of-podman) for the tested alternative and its notebook blocker.
+
+- Native Linux, a non-root user, delegated cgroup v2, Podman 5.8+ and pasta networking for the default path.
 - A **dedicated rootless Podman API service**, used only for this example and its notebooks. Never supply a shared or system engine socket. Use a dedicated operating-system account if using Podman's normal user service.
 - Apply `containers.conf` to that engine before starting it, for example by setting `CONTAINERS_CONF` to this file's absolute path in the service environment. It drops default capabilities. Restarting an unrelated engine to change its settings is not part of this quickstart.
 - Export `STACK_ENGINE_SOCKET` with the absolute path of that engine's Unix socket, then `DOCKER_HOST="unix://$STACK_ENGINE_SOCKET"` for a Docker Compose client. Podman's remote client also uses `CONTAINER_HOST` with that URL.
@@ -35,7 +37,17 @@ export STACK_ENGINE_SOCKET="$XDG_RUNTIME_DIR/podman/podman.sock"
 
 Keep Podman's default storage location. An engine started with a custom `--root` or `--runroot` stalls startup, because Podman's automatic health checks only look in the default store; the quickstart refuses such an engine.
 
-Allow roughly 4 cores, 16 GiB RAM and 40 GiB free disk. These are planning estimates, not measured minimums. Docker Engine, Docker Desktop, macOS, WSL and other processor architectures are not validated targets for this recipe.
+Allow roughly 4 cores, 16 GiB RAM and 40 GiB free disk. These are planning estimates, not measured minimums. Docker Desktop, macOS, WSL and other processor architectures are not validated targets for this recipe.
+
+### Docker instead of Podman
+
+Docker may already be an operating standard, integrate with tools such as Portainer, or underlie a platform such as TrueNAS Apps. Distribution Podman packages can also lag this recipe's 5.8 minimum, including Debian 13 and Ubuntu 26.04. There is no need to replace an existing Docker platform just for this example, but **never mount its shared/rootful engine socket into the notebook hub**: that grants host-root control. Use a dedicated Linux account or VM with its own rootless daemon.
+
+**Lab-tested, not a complete drop-in:** Docker 29.7.2 rootless, Compose 5.5.0 and RootlessKit 3.0.2 booted all seven services and passed 48 checks, including lake publication, reporting, cached extensions and sign-in. Notebook creation failed: Docker does not publish ports for internal-only bridge containers, while the pinned marimohub requires a published kernel port. See [the matching Moby report](https://github.com/moby/moby/discussions/53256) and [the pinned launcher implementation](https://github.com/marimo-team/marimohub/blob/v0.7.3/packages/compute-container/src/index.ts). **Do not remove `internal: true` to make it launch.** A complete Docker notebook path needs upstream direct-container networking or separately reviewed network enforcement; neither is included here. `scripts/quickstart` remains Podman-only and explicitly refuses `STACK_ENGINE=docker` before starting services.
+
+For a Docker adaptation, follow [Docker's rootless setup](https://docs.docker.com/engine/security/rootless/): a dedicated non-root account, subordinate IDs, rootless extras and `dockerd-rootless-setuptool.sh install`. Use delegated cgroup v2 with systemd and verify effective CPU, memory and PID support. Configuration lives in that account's `~/.config/docker/daemon.json`, not the system daemon's file. Docker handles health checks itself and uses BuildKit; Podman's custom-store health timer and legacy-builder workarounds do not apply. The Compose `pasta:` mode is Podman-specific, even when Docker's RootlessKit uses pasta internally. The lab used Docker's experimental pasta/implicit driver; slirp4netns/builtin was unavailable on that host and is not runtime-verified here. See [rootless networking differences](https://docs.docker.com/engine/security/rootless/troubleshoot/).
+
+**Hardening is not equivalent:** Docker offers `"no-new-privileges": true` as a daemon default, but Docker 29.7.2 has no default PID-limit or capability-drop setting. `default-ulimits.nproc` counts processes per Linux user, not per container; seccomp filters syscalls, not process counts. Neither replaces a kernel PID cap. The observed short-lived kernel inherited `NoNewPrivs: 1`, but retained Docker's capability bounding set and had `pids.max=38077` with no requested PID limit. This finite runtime ceiling is not a deliberately configured low per-kernel policy. The no-new-privileges part is verified; keep the PID-policy gate open. Sources: [daemon options](https://docs.docker.com/reference/cli/dockerd/), [rootless resource limits](https://docs.docker.com/engine/security/rootless/tips/), [default seccomp policy](https://docs.docker.com/engine/security/seccomp/).
 
 ## Two ways to start
 

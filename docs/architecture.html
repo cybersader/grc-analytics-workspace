@@ -233,15 +233,15 @@
   <text class="tb" x="310" y="301">marimohub</text>
   <text class="s" x="286" y="321">Only custom image: hub Docker CLI add-on</text>
 
-  <!-- Supported compute choices; only the default is configured by this starter. -->
+  <!-- Dedicated rootless engines; Docker's notebook networking remains blocked. -->
   <rect id="sandbox-launcher" data-node="sandbox-launcher" data-label="Sandbox launcher" data-type="compute provider" data-group="work" data-status="to-do" class="gate" x="284" y="334" width="160" height="208" rx="14"/>
   <text class="ty" x="296" y="353">compute provider</text>
   <text class="t" x="296" y="371">Sandbox launcher</text>
   <rect id="podman-default" data-node="podman-default" data-label="Rootless Podman (default)" data-type="compute backend" data-group="work" data-status="to-do" class="tyb" x="296" y="380" width="136" height="30" rx="8"/>
   <text class="cs mid" style="font-size:11px" x="364" y="393">rootless Podman</text>
   <text class="s mid" style="font-size:9px" x="364" y="405">default, configured here</text>
-  <rect id="docker-engine-option" data-node="docker-engine-option" data-label="Docker Engine (option)" data-type="compute backend" data-group="work" data-status="planned" class="tyb" x="296" y="416" width="136" height="20" rx="8"/>
-  <text class="cs mid" style="font-size:10px" x="364" y="430">Docker Engine (option)</text>
+  <rect id="docker-engine-option" data-node="docker-engine-option" data-label="Rootless Docker (notebook blocked)" data-type="compute backend" data-group="work" data-status="to-do" class="tyb" x="296" y="416" width="136" height="20" rx="8"/>
+  <text class="cs mid" style="font-size:10px" x="364" y="430">Docker (notebook blocked)</text>
   <rect id="kubernetes-option" data-node="kubernetes-option" data-label="Kubernetes (option, larger teams)" data-type="compute backend" data-group="work" data-status="planned" class="tyb" x="296" y="442" width="136" height="30" rx="8"/>
   <text class="cs mid" style="font-size:10px" x="364" y="455">Kubernetes (option)</text>
   <text class="s mid" style="font-size:9px" x="364" y="467">for larger teams</text>
@@ -537,10 +537,10 @@
   <h3>Your jobs, optional add-ons</h3>
   <p>Windmill starts empty. Your jobs could pull from the source examples, validate records and publish reporting tables using a restricted publisher role. No extraction, recurring publication or source credentials are installed. Protocol and key journeys are generic examples, not connected services. SeaweedFS + DuckLake is the recommended default: a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler. The optional lake example job is code you own, whose DuckDB extensions download once over HTTPS, then are reused from the worker cache. Alternatives are MinIO or any S3 service, plain PostgreSQL history instead of a lake, n8n or Dagster, and extra notebook or BI tools. Alternatives are not included or tested.</p>
   <h3>Sandbox launcher choices</h3>
-  <p>The <a href="https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/compute.md">pinned marimohub compute reference</a> supports Docker, Podman and Kubernetes. Rootless Podman is this repository's configured default, reached through its Docker-compatible API. Docker Engine is an option; Kubernetes is an option for larger teams with an operator-managed cluster. Neither alternative is configured or tested by this starter, and neither is an additional quickstart mode. Provider credentials and networking need separate configuration.</p>
+  <p>The <a href="https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/compute.md">pinned marimohub compute reference</a> supports Docker, Podman and Kubernetes. Rootless Podman is this repository's configured default, reached through its Docker-compatible API. Rootless Docker passed service and data checks in the lab, but notebook startup is blocked: internal-only Docker networks do not publish the ports required by this hub version. Do not remove isolation to make it launch. The quickstart remains Podman-only; Docker needs an upstream networking change or separately reviewed enforcement. Shared or rootful engine sockets are not acceptable. Kubernetes remains an unconfigured option for larger teams.</p>
   <p><strong>Every choice retains the process-cap and no-new-privileges TO DO.</strong> Configure the provider's equivalent controls and verify the actual running kernels. Upstream backend support is not runtime security evidence.</p>
   <h3>Lockdown still needs live acceptance</h3>
-  <p>Kernel networking is configured as internal; this is not proof of kernel-to-kernel isolation. Dropped capabilities are an engine default. Dynamic kernels still need verified process limits and privilege protection, i.e. a real cgroup PID maximum and <code>NoNewPrivs</code>. Compose limits on the hub do not establish those properties for its child kernels. The bundled Caddy gate provides password authentication, not directory sign-in. Remote HTTPS, a web firewall and identity integration are separate adoption work.</p>
+  <p>Kernel networking is configured as internal; this is not proof of kernel-to-kernel isolation. Dropped capabilities are a Podman engine default, not a Docker daemon default. Dynamic kernels still need verified process limits and privilege protection, i.e. a real cgroup PID maximum and <code>NoNewPrivs</code>. Compose limits on the hub do not establish those properties for its child kernels. The bundled Caddy gate provides password authentication, not directory sign-in. Remote HTTPS, a web firewall and identity integration are separate adoption work.</p>
   <p><a href="security-status.html">Security notes</a> | <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/README.md">Setup and operations</a> | <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml">Full Compose file</a></p>
 </section>
 </main>
