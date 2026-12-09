@@ -102,7 +102,7 @@ PostgreSQL initializes only on an empty volume. If the very first start fails pa
 
 ## Optional identity
 
-The [identity guide](../docs/identity.md) covers flat groups, measured synthetic joiner/mover/leaver behavior and the offboarding checklist. The [Keycloak + directory add-on](identity/README.md) is a separate, stock-image Compose override with no new host ports. It does not change this stack's default logins: ingress, app mappings and lifecycle controls are adopter work. The pattern was lab-tested; the public adaptation has static validation only.
+The [identity guide](../docs/identity.md) covers flat groups, measured synthetic joiner/mover/leaver behavior and the offboarding checklist. The [Keycloak + directory add-on](identity/README.md) is a separate, stock-image Compose override with no new host ports. It does not change this stack's default logins: ingress, app mappings and lifecycle controls are adopter work. A fresh-clone run of the public add-on passed sign-in, role, outsider and demotion checks.
 
 ## Data, roles and persistence
 

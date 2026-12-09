@@ -22,11 +22,12 @@ services:
       LDAP_CONFIG_PASSWORD: ${IDENTITY_LDAP_CONFIG_PASSWORD:?set a separate config password}
       LDAP_TLS: 'false'
     volumes:
+      - ./identity/directory-membership.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/10-membership.ldif:ro,z
       - ./identity/directory.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-example.ldif:ro,z
       - identity-directory:/var/lib/ldap
       - identity-directory-config:/etc/ldap/slapd.d
     healthcheck:
-      test: [CMD-SHELL, 'ldapsearch -x -H ldap://127.0.0.1 -b dc=example,dc=test -s base >/dev/null']
+      test: [CMD-SHELL, 'ldapsearch -LLL -x -H ldap://127.0.0.1 -b "" -s base namingContexts | grep -Fq "namingContexts: dc=example,dc=test"']
       interval: 10s
       timeout: 5s
       retries: 30
