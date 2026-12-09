@@ -36,7 +36,7 @@ This is an analysis pattern, not compliance certification, an evidence-approval 
 
 **Target:** native Linux, rootless Podman 5.8+, delegated cgroup v2, pasta, a Compose-v2-compatible client, Python 3 and [uv](https://docs.astral.sh/uv/). The Docker CLI is a client of a dedicated Podman engine, not a system Docker daemon. Ordinary Docker Engine, Docker Desktop, macOS and WSL are **untested and not supported by this launcher**.
 
-Provision a dedicated rootless engine, apply its capability-drop settings, and export `STACK_ENGINE_SOCKET` first, as described in [setup and operations](stack/README.md). Then, from the project directory:
+Provision a dedicated rootless engine (a dedicated account plus Podman's user socket; copy-paste commands in [setup and operations](stack/README.md#provision-the-dedicated-engine)) and export `STACK_ENGINE_SOCKET`. Then, from the project directory:
 
 ```sh
 ./scripts/quickstart --demo

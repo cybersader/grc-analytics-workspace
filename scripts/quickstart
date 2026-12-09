@@ -40,7 +40,16 @@ if not info['host']['security']['rootless'] or info['host']['cgroupVersion'] != 
 version = info['version']['Version']
 if tuple(int(x) for x in version.split('.')[:2]) < (5, 8):
     raise SystemExit('Podman 5.8 or newer is required.')
+# Podman's automatic health checks run plain `podman healthcheck run` from systemd,
+# which only sees the default store. A custom --root engine would stall for 10 minutes.
+local_env = {k: v for k, v in os.environ.items() if k not in ('CONTAINER_HOST', 'CONTAINER_CONNECTION')}
+local_root = subprocess.check_output(['podman', 'info', '--format', '{{.Store.GraphRoot}}'], env=local_env, text=True).strip()
+if info['store']['graphRoot'] != local_root:
+    raise SystemExit('The engine uses a non-default storage location, which breaks Podman health checks. '
+                     'Use the dedicated-account engine in stack/README.md.')
 PY
+# Containers read these tracked configs as another user; a private umask at clone time would block them.
+chmod 0644 stack/init.sql stack/pg_hba.conf stack/Caddyfile stack/seaweedfs-s3.json
 compose+=(--env-file stack/.env -f stack/compose.yaml)
 install -d -m 700 .local-stack
 exec 9>.local-stack/setup.lock
@@ -51,8 +60,10 @@ cleanup_failure() {
   result=$?
   trap - EXIT
   if ((result != 0)); then
+    # Keep the reason: stopping removes the containers and their logs.
+    "${compose[@]}" logs --no-color >.local-stack/failed-start.log 2>&1 || true
     "${compose[@]}" down --timeout 30 >/dev/null 2>&1 || true
-    printf 'Setup failed; services stopped, volumes and credentials retained.\n' >&2
+    printf 'Setup failed; services stopped, volumes and credentials retained.\nService logs: .local-stack/failed-start.log (private; may name internal hosts)\n' >&2
   fi
   exit "$result"
 }

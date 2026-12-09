@@ -14,13 +14,34 @@ A **Compose example, not a maintained data platform**: PostgreSQL, SeaweedFS, Me
 - Bash, Python 3, uv, `flock` and standard core utilities. Image/package downloads require network access on first start.
 - Free loopback ports 28080, 28082 and 28084. These fixed ports also appear in app URLs and setup scripts; change them together.
 
+### Provision the dedicated engine
+
+The simplest resilient setup is a dedicated operating-system account running Podman's normal user service, so the engine restarts with the machine and uses Podman's default storage location. One-time, with an administrator:
+
+```sh
+sudo useradd --create-home grcstack
+sudo loginctl enable-linger grcstack
+sudo machinectl shell grcstack@
+```
+
+Then, as `grcstack`:
+
+```sh
+git clone https://github.com/cybersader/grc-analytics-workspace && cd grc-analytics-workspace
+install -D -m 0644 stack/containers.conf ~/.config/containers/containers.conf
+systemctl --user enable --now podman.socket
+export STACK_ENGINE_SOCKET="$XDG_RUNTIME_DIR/podman/podman.sock"
+```
+
+Keep Podman's default storage location. An engine started with a custom `--root` or `--runroot` stalls startup, because Podman's automatic health checks only look in the default store; the quickstart refuses such an engine.
+
 Allow roughly 4 cores, 16 GiB RAM and 40 GiB free disk. These are planning estimates, not measured minimums. Docker Engine, Docker Desktop, macOS, WSL and other processor architectures are not validated targets for this recipe.
 
 ## Two ways to start
 
 ### Plain Compose, manual application setup
 
-Copy `.env.example` to `.env`, restrict it to mode 0600, and replace all placeholders. Use URL-safe random database passwords, an independent hub session secret, a 32-byte base64 hub encryption key, a 64-character hex Metabase encryption key, and the operator's bcrypt hash from `caddy hash-password`. Preserve the hash's single quotes. Mounted configuration files must be readable by containers (mode 0644).
+Copy `.env.example` to `.env`, restrict it to mode 0600, and replace all placeholders. Use URL-safe random database passwords, an independent hub session secret, a 32-byte base64 hub encryption key, a 64-character hex Metabase encryption key, and the operator's bcrypt hash from `caddy hash-password`. Preserve the hash's single quotes. Mounted configuration files must be readable by containers: `chmod 0644 stack/init.sql stack/pg_hba.conf stack/Caddyfile stack/seaweedfs-s3.json` (the quickstart does this).
 
 With the engine socket environment already set, export `DOCKER_BUILDKIT=0` and `COMPOSE_BAKE=false` so Compose uses Podman's compatible build endpoint rather than expecting a Docker BuildKit daemon. From the repository root:
 
@@ -36,7 +57,7 @@ The same Compose file can be passed to `podman compose` using a compatible provi
 
 ### Optional synthetic quickstart
 
-After provisioning the dedicated engine and exporting `STACK_ENGINE_SOCKET`:
+After [provisioning the dedicated engine](#provision-the-dedicated-engine) and exporting `STACK_ENGINE_SOCKET`:
 
 ```sh
 ./scripts/quickstart --demo
@@ -44,7 +65,7 @@ After provisioning the dedicated engine and exporting `STACK_ENGINE_SOCKET`:
 
 This convenience script generates private credentials once, invokes ordinary Compose, loads the fictional dataset once using `casebook_publisher`, creates seven Metabase questions and a dashboard, and rotates Windmill's public initial password. It exits with services running. Repeating it reuses the data and named content. Choose the Podman wrapper with `COMPOSE_CLIENT=podman` if its compatible provider is installed. A clean-host run of this public quickstart is still untested elsewhere.
 
-Inspect the generated `stack/.env` locally for `DEMO_ADMIN_PASSWORD`. Initial logins are `operator@example.test` for Metabase, `operator` for notebook sign-in, and `admin@windmill.dev` for Windmill. All three initially use the generated demo password; use distinct accounts and credentials for an adapted deployment. On setup failure, the script stops the Compose services and retains data for diagnosis. It does not manage the engine service.
+Inspect the generated `stack/.env` locally for `DEMO_ADMIN_PASSWORD`. Initial logins are `operator@example.test` for Metabase, `operator` for notebook sign-in, and `admin@windmill.dev` for Windmill. All three initially use the generated demo password; use distinct accounts and credentials for an adapted deployment. On setup failure, the script saves service logs to `.local-stack/failed-start.log`, stops the Compose services and retains data for diagnosis. It does not manage the engine service.
 
 | Application | Local URL |
 |---|---|
