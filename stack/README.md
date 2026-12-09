@@ -16,7 +16,7 @@ A **Compose example, not a maintained data platform**: PostgreSQL, SeaweedFS, Me
 
 ### Provision the dedicated engine
 
-The simplest resilient setup is a dedicated operating-system account running Podman's normal user service, so the engine restarts with the machine and uses Podman's default storage location. One-time, with an administrator:
+The simplest setup is a dedicated operating-system account running Podman's normal user service with Podman's default storage location. Lingering starts the engine socket at boot, but **bringing the stack's containers back after a reboot is not yet tested**; check it before relying on unattended restarts. Hypervisor HA (vSphere, Proxmox, Nutanix) only restarts the VM. One-time, with an administrator:
 
 ```sh
 sudo useradd --create-home grcstack
