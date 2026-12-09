@@ -59,9 +59,11 @@ def main(fixture_sql: str):
         lake_dsn = psycopg.conninfo.make_conninfo(**lake_pg)
 
         def connect(readonly=False):
-            con = duckdb.connect(config={'threads': '2', 'memory_limit': '512MB'})
+            # Reuse the worker's persistent cache volume: download once, then offline.
+            con = duckdb.connect(config={'threads': '2', 'memory_limit': '512MB',
+                                         'extension_directory': '/tmp/windmill/cache/duckdb_extensions'})
             for extension in ('httpfs', 'postgres', 'ducklake'):
-                con.execute(f"INSTALL {extension} FROM 'https://extensions.duckdb.org'")
+                con.execute(f"INSTALL {extension} FROM 'https://extensions.duckdb.org'")  # no-op once cached
                 con.execute(f'LOAD {extension}')
             con.execute(f"CREATE SECRET lake_s3 (TYPE S3, KEY_ID {quote(s3['key'])}, "
                         f"SECRET {quote(s3['secret'])}, ENDPOINT {quote(s3['endpoint'])}, "
