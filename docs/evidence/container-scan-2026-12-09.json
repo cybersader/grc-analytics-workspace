@@ -20,7 +20,7 @@
     "scan": "trivy image --image-src remote --scanners vuln --format json <tag@digest>; final hub scanned via podman save archive",
     "sbom": "trivy image --format cyclonedx <same image or archive>",
     "counts": "All reported package/vulnerability occurrences across result targets; not unique CVEs. fixable means FixedVersion is nonempty, not that a patched upstream image is published. No ignore-unfixed filter.",
-    "isolation": "Private rootless Podman store; host heavy-run queue; scanner 4 GiB, 3 CPUs, 256 PIDs, heavy-builds.slice; in-container timeout. No application services started.",
+    "isolation": "Isolated disposable rootless container engine; resource-limited scanner with an execution timeout. No application services started.",
     "users": "ImageConfig.config.User in each Trivy report; not runtime process identity. Empty value means root default.",
     "supply_chain": "Cosign 3.1.6 verify on each pinned upstream digest; GitHub OIDC issuer and repository identity constraints. SeaweedFS constrained to exact release workflow/tag. Also legacy Cosign tags, OCI referrers (index and amd64 manifest), and embedded in-toto attestations. GHCR referrers returned 404. Artifact presence is not trust verification.",
     "read_only_root": "Inferred write requirements in operations.md; not runtime-tested and not configured.",
