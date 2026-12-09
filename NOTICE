@@ -21,8 +21,6 @@ Primary components and upstream license references:
   https://github.com/docker/cli/blob/v28.5.2/LICENSE
 * Caddy: Apache-2.0.
   https://github.com/caddyserver/caddy/blob/master/LICENSE
-* SeaweedFS: Apache-2.0.
-  https://github.com/seaweedfs/seaweedfs/blob/4.56/LICENSE
 * Windmill: the published Community Edition image has mixed AGPL, Apache and
   proprietary terms. It is not a purely Apache-licensed dependency. Current
   upstream terms restrict some commercial, managed-service, modification,
@@ -31,10 +29,8 @@ Primary components and upstream license references:
   license inventory has not been verified here. A source-built AGPL edition
   has different terms from the published mixed-license image.
   https://github.com/windmill-labs/windmill/blob/main/LICENSE
-* DuckDB, DuckLake and the DuckDB PostgreSQL extension: MIT.
+* DuckDB (local synthetic-data generator): MIT.
   https://github.com/duckdb/duckdb/blob/main/LICENSE
-  https://github.com/duckdb/ducklake/blob/main/LICENSE
-  https://github.com/duckdb/postgres_scanner/blob/main/LICENSE
 * bcrypt: Apache-2.0.
   https://github.com/pyca/bcrypt/blob/main/LICENSE
 * Python: Python Software Foundation license terms.

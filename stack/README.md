@@ -1,51 +1,82 @@
 # Setup and operations
 
-This is a native-Linux, single-machine synthetic starter. It uses a **dedicated rootless Podman engine** so the notebook hub never receives a general-purpose engine socket. The `docker compose` command is only the client of that private engine. Docker Engine, Docker Desktop, macOS and WSL are not supported by this launcher and have not been tested.
+A **Compose example, not a maintained data platform**: PostgreSQL, Metabase OSS, marimohub with Caddy sign-in, and Windmill server/worker. Windmill starts empty: add your own jobs. There is no bundled ingestion service or custom notebook image.
+
+**One custom piece:** the four-line [hub.Dockerfile](hub.Dockerfile) copies the stock Docker CLI into the official marimohub image. The pinned hub needs it to launch sessions through the engine API. Both the [v0.7.3 guide](https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/deploying/single-instance.md#add-the-docker-cli-to-the-image) and [v0.7.4 guide](https://github.com/marimo-team/marimohub/blob/v0.7.4/docs/deploying/single-instance.md#add-the-docker-cli-to-the-image) require this add-on. The tested version remains 0.7.3. All other application images are stock, pinned by digest.
 
 ## Prerequisites
 
-- Native Linux, a non-root user, delegated cgroup v2, Podman 5.8 or newer and pasta networking.
-- Docker CLI with Compose v2 or newer. A Docker daemon is not required.
-- Bash, Python 3, uv, `flock`, `ss`, `sha256sum` and standard core utilities.
-- A private user `XDG_RUNTIME_DIR`, normally provided by the login session.
-- Network access for package, image and extension downloads on cold start.
-- Free local ports 18277, 18280, 18282 and 18283. The initial recipe intentionally uses fixed ports; changing one requires updating app URLs, the proxy and setup script together.
+- Native Linux, a non-root user, delegated cgroup v2, Podman 5.8+ and pasta networking.
+- A **dedicated rootless Podman API service**, used only for this example and its notebooks. Never supply a shared or system engine socket. Use a dedicated operating-system account if using Podman's normal user service.
+- Apply `containers.conf` to that engine before starting it, for example by setting `CONTAINERS_CONF` to this file's absolute path in the service environment. It drops default capabilities. Restarting an unrelated engine to change its settings is not part of this quickstart.
+- Export `STACK_ENGINE_SOCKET` with the absolute path of that engine's Unix socket, then `DOCKER_HOST="unix://$STACK_ENGINE_SOCKET"` for a Docker Compose client. Podman's remote client also uses `CONTAINER_HOST` with that URL.
+- Docker CLI with Compose v2, or `podman compose` with a Compose-v2-compatible provider. Docker is a client here, not the daemon. The Podman wrapper needs the same remote socket and provider; it is not a separate backend.
+- Bash, Python 3, uv, `flock` and standard core utilities. Image/package downloads require network access on first start.
+- Free loopback ports 28080, 28082 and 28084. These fixed ports also appear in app URLs and setup scripts; change them together.
 
-A planning allowance is 4 cores, 16 GiB RAM and 40 GiB free disk. This is not a measured minimum. No CPU-architecture support matrix has been established. Rootless storage/network configuration and resource delegation vary between Linux installations; a passing static check is not a compatibility certification.
+Allow roughly 4 cores, 16 GiB RAM and 40 GiB free disk. These are planning estimates, not measured minimums. Docker Engine, Docker Desktop, macOS, WSL and other processor architectures are not validated targets for this recipe.
 
-## Start and stop
+## Two ways to start
 
-From the project directory, run `./scripts/quickstart --demo` and keep that terminal open. Ctrl-C stops this stack and its dynamic kernels, but retains volumes and credentials. Rerun the same command to resume. Never stop the engine by deleting its socket or storage directory while it is running.
+### Plain Compose, manual application setup
 
-The launcher:
+Copy `.env.example` to `.env`, restrict it to mode 0600, and replace all placeholders. Use URL-safe random database passwords, an independent hub session secret, a 32-byte base64 hub encryption key, a 64-character hex Metabase encryption key, and the operator's bcrypt hash from `caddy hash-password`. Preserve the hash's single quotes. Mounted configuration files must be readable by containers (mode 0644).
 
-1. Checks runtime prerequisites, exclusive launcher lock and port collisions.
-2. Creates `stack/.env` with mode 0600 and unique random credentials. Existing credentials are preserved; placeholders and broad file permissions are rejected.
-3. Starts a separate Podman API service with storage beneath `.local-stack/store` and a runtime socket derived from the current checkout location. It does not switch the system's container context.
-4. Builds the hub and kernel images with bounded CPU/memory, then starts the Compose services and waits for health.
-5. Loads the synthetic dataset only if the publication manifest does not exist. Existing demo reports and notebook work are not silently replaced on restart.
-6. Initializes Metabase, reuses named demo content and rotates Windmill's public bootstrap password. If setup fails, startup fails and services are stopped; persistent data remains for diagnosis and retry.
+With the engine socket environment already set, export `DOCKER_BUILDKIT=0` and `COMPOSE_BAKE=false` so Compose uses Podman's compatible build endpoint rather than expecting a Docker BuildKit daemon. From the repository root:
 
-Inspect `stack/.env` locally for `DEMO_ADMIN_PASSWORD`. Initial logins are `operator@example.test` for Metabase, `operator` for notebook sign-in, and Windmill's documented bootstrap identity `admin@windmill.dev`. The last address identifies upstream software, not a person. All three use the generated demo password initially; use distinct accounts and credentials when adapting the blueprint.
+```sh
+docker compose --env-file stack/.env -f stack/compose.yaml up -d --build
+```
 
-Do not run bare `docker compose up`: without the dedicated engine, prepared credentials and built images it is not equivalent to this launcher. Never point `STACK_ENGINE_SOCKET` at a system-wide engine socket. The socket conveys control over this dedicated engine and is a significant trust boundary.
+The same Compose file can be passed to `podman compose` using a compatible provider against that rootless engine. Compose pulls the stock sandbox image and builds only the hub add-on. It does not load sample data, configure application accounts, or rotate Windmill's default password.
 
-## What persists
+1. **Metabase:** complete its setup UI. Add PostgreSQL host `postgres`, database `reporting`, user `casebook_reader`, password `READER_PASSWORD`. Include schemas `casebook` and `analyst_sandbox`.
+2. **marimohub:** sign in using `HUB_ADMIN_USER` and the password matching `HUB_ADMIN_HASH`. Add named accounts with their own hashes in `Caddyfile` before sharing. New users default to viewer; administrators create projects and grant editor access. Configure encrypted project integrations with restricted database credentials, never an administrator login.
+3. **Windmill:** log in as upstream's `admin@windmill.dev` with `changeme` and **immediately change that password**. Add your own trusted jobs. No jobs or schedules are installed. The worker has no engine socket and runs without privileged job isolation; do not accept untrusted job authors.
 
-The dedicated engine's named volumes hold PostgreSQL databases, notebook projects, object storage and worker cache. `stack/.env` contains database passwords and encryption keys. `.local-stack` and `.env` are ignored by Git; neither belongs in an issue attachment or source archive.
+### Optional synthetic quickstart
 
-Back up the database, notebook storage, object store and encryption keys consistently. File-copying live database storage is not a backup procedure. Restore to an empty machine and verify queries and notebooks before relying on backups. A tested backup/restore utility is not included.
+After provisioning the dedicated engine and exporting `STACK_ENGINE_SOCKET`:
 
-Deleting `.env` does not reset an existing database. Changing a password in `.env` alone does not change its stored application or database counterpart. There is deliberately no automatic destructive reset command.
+```sh
+./scripts/quickstart --demo
+```
 
-## Data and application setup
+This convenience script generates private credentials once, invokes ordinary Compose, loads the fictional dataset once using `casebook_publisher`, creates seven Metabase questions and a dashboard, and rotates Windmill's public initial password. It exits with services running. Repeating it reuses the data and named content. Choose the Podman wrapper with `COMPOSE_CLIENT=podman` if its compatible provider is installed. A clean-host run of this public quickstart is still untested elsewhere.
 
-`publish_demo.py` compiles the synthetic fixture into transactional PostgreSQL SQL with primary keys, foreign keys, count checks and restricted grants. Its publication metadata describes a fixture revision, not a live source lake snapshot. The quickstart does not republish after first initialization. Manual invocation replaces all its managed `casebook` tables; do not aim it at real data.
+Inspect the generated `stack/.env` locally for `DEMO_ADMIN_PASSWORD`. Initial logins are `operator@example.test` for Metabase, `operator` for notebook sign-in, and `admin@windmill.dev` for Windmill. All three initially use the generated demo password; use distinct accounts and credentials for an adapted deployment. On setup failure, the script stops the Compose services and retains data for diagnosis. It does not manage the engine service.
 
-Metabase receives a SELECT-only connection, three table questions and a dashboard. Create visual-builder questions from the tables for interactive pivots. Notebook source is supplied in `examples/vendor-match`; its restricted integration and import are manual. No recurring extraction/ingestion job is installed in Windmill. The stack's lake database and object store are building blocks, not a populated lake pipeline.
+| Application | Local URL |
+|---|---|
+| Metabase | http://127.0.0.1:28080 |
+| marimohub through Caddy | http://127.0.0.1:28082 |
+| Windmill | http://127.0.0.1:28084 |
 
-## Verification and limits
+Stop notebook sessions through the hub before stopping services, because dynamic kernels are not Compose services. Then run:
 
-`./scripts/quickstart --check` uses the non-secret `.env.example` for Compose parsing and checks source syntax, fixture shape, SVGs and links. CI also checks deterministic source counts and publisher keys using DuckDB. Neither starts the stack.
+```sh
+docker compose --env-file stack/.env -f stack/compose.yaml down
+```
 
-The public launcher, first-login setup, kernel routing, restart persistence and complete clean-host behavior still require runtime acceptance. Dynamic notebook PID limits and `no-new-privileges` remain gaps; do not infer them from the hub's Compose limits. See [security status](../docs/security-status.md). Review [third-party terms](../NOTICE), especially the published Windmill image, before commercial or hosted use.
+Named volumes and credentials remain. Restart with the same start command. Do not remove volumes to rotate credentials.
+
+## Data, roles and persistence
+
+`init.sql` runs only on an empty PostgreSQL volume. It creates separate application databases, `reporting.casebook` owned by `casebook_publisher`, and `reporting.analyst_sandbox` owned by `analyst_sandbox_writer`. The reader gets SELECT on new tables. The publisher is not a cluster superuser. The optional sample loader uses that publisher role over the PostgreSQL container's local socket; no database port is published.
+
+The sample generator uses in-memory DuckDB and emits one transaction with COPY rows, keys, count checks and a fixture manifest. It requires no database extension or custom image. Quickstart loads it only if the manifest is absent. Manually running its SQL replaces its managed reporting tables: never target real records.
+
+Named volumes hold PostgreSQL, notebook projects and replaceable worker cache. Keep database backups, project backups and encryption keys separately. Restoration is not tested. Changing `.env` alone does not change passwords stored in an existing database or application.
+
+The stock notebook image includes ConnectorX for reads from PostgreSQL without downloads. The [vendor-match notebook](../examples/vendor-match/README.md) uses that path. Database-writing libraries are an adopter choice, not baked into a custom image here. The sandbox writer role permits derived tables, but a ready-made offline write workflow is not included.
+
+## Verification and production gates
+
+**Runtime acceptance on a clean host is pending.** Validate service health, database permissions, sign-in, notebook networking, sample loading and initial password rotation before relying on this example.
+
+- Kernels join an internal network whose only infrastructure member is PostgreSQL. `pg_hba.conf` admits that subnet only to the reporting database as reader or sandbox writer. Change the subnet in both it and Compose together. Kernels can still reach one another.
+- **Production remains blocked on dynamic kernel PID caps and no-new-privileges.** Service limits do not constrain child kernels. Verify each running kernel's process maximum and privilege protections; engine defaults are not proof.
+- The hub's engine socket is powerful. The upstream proxy mode assumes trusted authors, not hostile-code isolation. Offboarding requires session termination as well as account suspension.
+- Remote HTTPS, web firewall, directory sign-in, real sources, upgrades and restore require separate validation.
+
+Run `./scripts/quickstart --check` for parsing, graph/export consistency, source syntax and links without starting containers. CI also checks synthetic fixture relationships. See [security status](../docs/security-status.md) and [third-party terms](../NOTICE).

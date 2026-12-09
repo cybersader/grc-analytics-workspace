@@ -5,16 +5,17 @@
 	auto_https off
 	persist_config off
 }
-:18280 {
+:28082 {
 	basic_auth {
 		{$HUB_ADMIN_USER} {$HUB_ADMIN_HASH}
 	}
-	reverse_proxy 127.0.0.1:18281 {
+	reverse_proxy 127.0.0.1:28083 {
 		header_up X-Forwarded-Email {http.auth.user.id}@{$HUB_EMAIL_DOMAIN}
 		header_up X-Forwarded-User {http.auth.user.id}
 	}
 }
 # Health listener is private to this shared namespace, never published.
-127.0.0.1:18279 {
+http://127.0.0.1:28081 {
+	bind 127.0.0.1
 	respond /health "ok"
 }

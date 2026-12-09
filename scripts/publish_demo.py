@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 REL = 'company_id * 100 + vendor_id'          # one company/vendor relationship (vendor_id < 29)
-# table: (lake SELECT, primary key, [(column, referenced table, referenced column)])
+# table: (source SELECT, primary key, [(column, referenced table, referenced column)])
 TABLES = {
     'companies': ('SELECT * FROM companies', 'company_id', []),
     'vendors': ('SELECT * FROM vendors', 'vendor_id', []),
@@ -45,37 +45,38 @@ PG_TYPES = {'BIGINT': 'bigint', 'INTEGER': 'integer', 'VARCHAR': 'text', 'BOOLEA
             'DATE': 'date', 'TIMESTAMP': 'timestamp', 'HUGEINT': 'numeric', 'UBIGINT': 'numeric'}
 
 
-def lake_connection():
+def fixture_connection():
     import duckdb
-    lake = duckdb.connect(config={'threads': '2', 'memory_limit': '400MB'})
-    lake.execute((ROOT / 'fixtures/synthetic/lake/seed.sql').read_text())
-    return lake
+    fixture = duckdb.connect(config={'threads': '2', 'memory_limit': '400MB'})
+    fixture.execute((ROOT / 'fixtures/synthetic/seed.sql').read_text())
+    return fixture
 
 
 def main():
     stream = io.StringIO()
-    stream.write('BEGIN;\nCREATE SCHEMA IF NOT EXISTS casebook;\n')
+    # init.sql owns schema creation; the publisher has no database-level CREATE grant.
+    stream.write('BEGIN;\n')
     stream.write('DROP TABLE IF EXISTS ' + ', '.join(f'casebook.{t}' for t in [*TABLES, 'publish_status'])
                  + ' CASCADE;\n')
     counts = {}
     writer = csv.writer(stream, quoting=csv.QUOTE_NOTNULL, lineterminator='\n')
-    with lake_connection() as lake:
+    with fixture_connection() as fixture:
         snapshot, snapshot_time = 1, '2026-12-03T00:00:00Z'
         for table, (select, key, _) in TABLES.items():
             columns = ','.join(f'"{name}" {PG_TYPES[kind]}'
-                               for name, kind, *_ in lake.execute(f'DESCRIBE {select}').fetchall())
+                               for name, kind, *_ in fixture.execute(f'DESCRIBE {select}').fetchall())
             stream.write(f'CREATE TABLE casebook.{table} ({columns}, PRIMARY KEY ({key}));\n')
-            lake_count = lake.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
-            counts[table] = lake.execute(f'SELECT count(*) FROM ({select})').fetchone()[0]
-            if counts[table] != lake_count:
+            source_count = fixture.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
+            counts[table] = fixture.execute(f'SELECT count(*) FROM ({select})').fetchone()[0]
+            if counts[table] != source_count:
                 raise RuntimeError(f'Key plumbing changed the row count of {table}')
             stream.write(f'COPY casebook.{table} FROM STDIN WITH (FORMAT csv);\n')
-            result = lake.execute(select)
+            result = fixture.execute(select)
             while batch := result.fetchmany(4096):
                 writer.writerows(batch)
             stream.write('\\.\n')
             stream.write(f"DO $$ BEGIN IF (SELECT count(*) FROM casebook.{table}) <> {counts[table]} "
-                         f"THEN RAISE EXCEPTION 'Lake count mismatch for {table}'; END IF; END $$;\n")
+                         f"THEN RAISE EXCEPTION 'Source count mismatch for {table}'; END IF; END $$;\n")
     for table, (_, _, fks) in TABLES.items():
         for column, target, target_column in fks:
             stream.write(f'ALTER TABLE casebook.{table} ADD FOREIGN KEY ({column}) '
@@ -91,7 +92,7 @@ def main():
     stream.write('''
         CREATE INDEX access_review_account ON casebook.access_reviews (account_id);
         CREATE INDEX policy_assignment_employee ON casebook.policy_attestations (employee_id, policy_id);
-        REVOKE ALL ON SCHEMA public, casebook FROM PUBLIC;
+        REVOKE ALL ON SCHEMA casebook FROM PUBLIC;
         REVOKE ALL ON SCHEMA casebook FROM casebook_reader;
         REVOKE ALL ON ALL TABLES IN SCHEMA casebook FROM PUBLIC, casebook_reader;
         GRANT USAGE ON SCHEMA casebook TO casebook_reader;

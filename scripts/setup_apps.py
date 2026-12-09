@@ -36,18 +36,18 @@ def call(port, path, method='GET', body=None, headers=None):
 def main():
     cfg = credentials()
     password, email = cfg['DEMO_ADMIN_PASSWORD'], cfg['DEMO_ADMIN_EMAIL']
-    properties = call(18277, '/session/properties')
+    properties = call(28080, '/session/properties')
     token = properties.get('setup-token')
     if token:
-        call(18277, '/setup', 'POST', {
+        call(28080, '/setup', 'POST', {
             'token': token,
             'user': {'first_name': 'Demo', 'last_name': 'Analyst', 'email': email, 'password': password},
             'prefs': {'site_name': 'Synthetic GRC workspace', 'allow_tracking': False},
         })
-    session = call(18277, '/session', 'POST', {'username': email, 'password': password})['id']
+    session = call(28080, '/session', 'POST', {'username': email, 'password': password})['id']
     auth = {'X-Metabase-Session': session}
     def mb(path, method='GET', body=None):
-        return call(18277, path, method, body, auth)
+        return call(28080, path, method, body, auth)
     databases = mb('/database')['data']
     name = 'Synthetic GRC casebook'
     database = next((d for d in databases if d['name'] == name), None)
@@ -94,11 +94,11 @@ def main():
     # The upstream first-login password is public; rotate it before declaring readiness.
     identity = 'admin@windmill.dev'
     try:
-        token = call(18282, '/auth/login', 'POST', {'email': identity, 'password': password})
+        token = call(28084, '/auth/login', 'POST', {'email': identity, 'password': password})
     except RuntimeError:
-        token = call(18282, '/auth/login', 'POST', {'email': identity, 'password': 'changeme'})
-        call(18282, '/users/setpassword', 'POST', {'password': password}, {'Authorization': 'Bearer ' + token})
-    call(18282, '/users/whoami', headers={'Authorization': 'Bearer ' + token})
+        token = call(28084, '/auth/login', 'POST', {'email': identity, 'password': 'changeme'})
+        call(28084, '/users/setpassword', 'POST', {'password': password}, {'Authorization': 'Bearer ' + token})
+    call(28084, '/users/whoami', headers={'Authorization': 'Bearer ' + token})
     print('Demo reporting connection, saved questions and dashboard configured; initial job-console password replaced.')
 
 

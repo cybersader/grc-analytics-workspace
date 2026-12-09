@@ -6,9 +6,7 @@ All entities, relationships, dates, review states and rules in this folder are i
 
 ## Casebook
 
-Run `uv run --python 3.13 fixtures/synthetic/lake/demo.py` from the project directory. It creates a local DuckLake catalog and Parquet files in `.local-casebook`, validates counts and exports an offline pivot table. Re-running reads the existing catalog without adding duplicate rows. After changing fixture code, use `--directory <new-directory>` to generate a fresh fixture. Existing data is not silently rewritten.
-
-The full-stack demo independently uses the same SQL source to generate transactional reporting tables. The standalone lake is not required for stack initialization.
+`seed.sql` invents all three cases. `scripts/publish_demo.py` evaluates it in memory with DuckDB and emits a PostgreSQL transaction; no extension or storage service is required. Quickstart loads the sample tables once, using a restricted publisher role.
 
 - **Vendor assurance:** 29 fictional vendors and 70 company/vendor relationships. Annual reviews follow the recorded review date: 24 are past due, 10 have no linked review, and 36 are current. Only critical vendors are asked for a SOC 2 report. The invented rule asks for a newer report when its period end is more than 15 months before the cutoff. A report's period end is not an expiration date. Report issue dates are also retained; this simple exercise does not assess scope or report contents.
 - **Quarterly access reviews:** 147 accounts across seven fictional applications, with one review per account for 2026-Q4. Reviewers have made 88 Keep and 29 Revoke decisions; 30 remain undecided, of which 10 are overdue. Due today is not overdue. A recorded revocation decision is not proof of implemented removal. Each account belongs to an employee at the application's company.
@@ -16,4 +14,4 @@ The full-stack demo independently uses the same SQL source to generate transacti
 
 The fictional companies are Pebbleorbit Works, Lanternfin Studio and Bramblekite Co-op. Application names include Copperpetal Planner and Mothwheel Lab. Employee and account labels are generated identifiers, not real identities. No exported records or real telemetry are used.
 
-The Metabase starter dashboard covers all three investigations with seven saved questions, including publication freshness. The offline pivot uses one source row per relationship, account review or policy assignment; selecting a count shows the contributing records.
+The Metabase starter dashboard covers all three investigations with seven saved questions, including publication freshness.

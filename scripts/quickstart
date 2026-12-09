@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
-# Native Linux, dedicated rootless Podman engine, Docker Compose v2+ client.
+# Compose client only; the operator supplies a dedicated rootless Podman API.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 mode=${1:---demo}
+client=${COMPOSE_CLIENT:-docker}
+case "$client" in
+  docker) compose=(docker compose) ;;
+  podman) compose=(podman compose) ;;
+  *) printf 'COMPOSE_CLIENT must be docker or podman.\n' >&2; exit 2 ;;
+esac
 case "$mode" in
   --check)
-    # Parse only: no engine, containers, network requests or credentials created.
-    STACK_ENGINE_SOCKET=/run/grc-demo-validation.sock docker compose \
+    # Parse only: no engine, containers, downloads or credentials created.
+    STACK_ENGINE_SOCKET=/tmp/grc-example-validation.sock "${compose[@]}" \
       --env-file stack/.env.example -f stack/compose.yaml config --quiet
     python3 -I tests/static_checks.py
     exit ;;
@@ -15,74 +21,53 @@ case "$mode" in
   *) printf 'Usage: ./scripts/quickstart [--check|--demo]\n' >&2; exit 2 ;;
 esac
 [[ $(uname -s) == Linux && $EUID != 0 ]] || { printf 'Native Linux and a non-root user are required.\n' >&2; exit 1; }
-for tool in podman docker uv pasta flock ss python3; do
+for tool in podman uv flock python3 "$client"; do
   command -v "$tool" >/dev/null || { printf 'Missing prerequisite: %s\n' "$tool" >&2; exit 1; }
 done
-docker compose version >/dev/null
+: "${STACK_ENGINE_SOCKET:?Set the absolute socket path for a dedicated rootless Podman engine; see stack/README.md}"
+[[ $STACK_ENGINE_SOCKET == /* && -S $STACK_ENGINE_SOCKET && -O $STACK_ENGINE_SOCKET ]] || {
+  printf 'The engine socket must be an absolute path to a socket owned by this user.\n' >&2; exit 1;
+}
+unset DOCKER_CONTEXT
+export DOCKER_HOST="unix://$STACK_ENGINE_SOCKET" CONTAINER_HOST="unix://$STACK_ENGINE_SOCKET"
+# Podman's compatible build endpoint is not a Docker BuildKit daemon.
+export DOCKER_BUILDKIT=0 COMPOSE_BAKE=false
 python3 -I - <<'PY'
-import json, subprocess
-info = json.loads(subprocess.check_output(['podman', 'info', '--format', 'json']))
+import json, os, subprocess
+info = json.loads(subprocess.check_output(['podman', '--remote', '--url', os.environ['CONTAINER_HOST'], 'info', '--format', 'json']))
 if not info['host']['security']['rootless'] or info['host']['cgroupVersion'] != 'v2':
-    raise SystemExit('Rootless Podman with delegated cgroup v2 is required.')
-version = subprocess.check_output(['podman', '--version'], text=True).split()[-1]
+    raise SystemExit('The supplied engine must use rootless Podman with delegated cgroup v2.')
+version = info['version']['Version']
 if tuple(int(x) for x in version.split('.')[:2]) < (5, 8):
     raise SystemExit('Podman 5.8 or newer is required.')
 PY
-state="$PWD/.local-stack"
-runtime="${XDG_RUNTIME_DIR:?Set XDG_RUNTIME_DIR to your private user runtime directory}"
-[[ -d $runtime && -O $runtime && ! -L $runtime ]] || { printf 'Invalid user runtime directory.\n' >&2; exit 1; }
-key=$(printf '%s' "$PWD" | sha256sum | cut -c1-12)
-run="$runtime/grc-demo-$key"
-install -d -m 700 "$state" "$run"
-exec 9>"$state/launcher.lock"
-flock -n 9 || { printf 'This workspace already has a launcher.\n' >&2; exit 1; }
-[[ ! -S $run/engine.sock ]] || { printf 'A dedicated engine socket is already active; refusing takeover.\n' >&2; exit 1; }
-if ss -H -ltn '( sport = :18277 or sport = :18280 or sport = :18282 or sport = :18283 )' | grep -q .; then
-  printf 'A demo port is in use (18277, 18280, 18282 or 18283). Stop its application first.\n' >&2; exit 1
-fi
+compose+=(--env-file stack/.env -f stack/compose.yaml)
+install -d -m 700 .local-stack
+exec 9>.local-stack/setup.lock
+flock -n 9 || { printf 'Another setup is running.\n' >&2; exit 1; }
 uv run --python 3.13 scripts/prepare_env.py
-unset DOCKER_CONTEXT
-export DOCKER_HOST="unix://$run/engine.sock" STACK_ENGINE_SOCKET="$run/engine.sock"
-export CONTAINERS_CONF_OVERRIDE="$PWD/stack/containers.conf"
-engine=(podman --root "$state/store" --runroot "$run/runroot")
-compose=(docker --host "$DOCKER_HOST" compose --env-file stack/.env -f stack/compose.yaml)
-cleanup() {
-  trap - EXIT INT TERM
-  set +e
-  # Stop only this dedicated engine's demo containers, retaining its volumes.
-  mapfile -t kernels < <("${engine[@]}" ps -aq --filter label=marimohub.owner=grc-stack)
-  ((${#kernels[@]} == 0)) || "${engine[@]}" rm -f "${kernels[@]}" >/dev/null
-  "${compose[@]}" down --timeout 30 >/dev/null 2>&1
-  kill "$engine_pid" 2>/dev/null
-  wait "$engine_pid" 2>/dev/null
-  printf '\nStopped. Persistent volumes and stack/.env retained. Restart with the same command.\n'
+# A failed first-login setup must not leave the public bootstrap password serving.
+cleanup_failure() {
+  result=$?
+  trap - EXIT
+  if ((result != 0)); then
+    "${compose[@]}" down --timeout 30 >/dev/null 2>&1 || true
+    printf 'Setup failed; services stopped, volumes and credentials retained.\n' >&2
+  fi
+  exit "$result"
 }
-"${engine[@]}" system service --time=0 "$DOCKER_HOST" >"$state/engine.log" 2>&1 &
-engine_pid=$!
-trap cleanup EXIT
+trap cleanup_failure EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-ready=false
-for ((i=0;i<30;i++)); do
-  if docker --host "$DOCKER_HOST" version >/dev/null 2>&1; then ready=true; break; fi
-  kill -0 "$engine_pid" 2>/dev/null || break
-  sleep 1
-done
-$ready || { printf 'Dedicated engine did not start; inspect .local-stack/engine.log locally.\n' >&2; exit 1; }
-for target in hub kernel; do
-  if [[ $target == hub ]]; then tag=0.7.3-cli28.5.2; else tag=0.7.3-pg; fi
-  "${engine[@]}" build --memory 2g --memory-swap 2g --cpu-period 100000 --cpu-quota 200000 \
-    -t "localhost/grc-stack-$target:$tag" -f "stack/$target.Dockerfile" stack
-done
-"${compose[@]}" up -d --no-build --wait --wait-timeout 600
-seeded=$("${compose[@]}" exec -T postgres psql -U postgres -d reporting -Atqc \
+"${compose[@]}" up -d --build --wait --wait-timeout 600
+seeded=$("${compose[@]}" exec -T postgres psql -U casebook_publisher -d reporting -Atqc \
   "SELECT to_regclass('casebook.publish_status') IS NOT NULL")
 if [[ $seeded == f ]]; then
-  uv run --python 3.13 scripts/publish_demo.py >"$state/demo.sql"
-  "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d reporting <"$state/demo.sql" >/dev/null
+  uv run --python 3.13 scripts/publish_demo.py >.local-stack/demo.sql
+  "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U casebook_publisher -d reporting <.local-stack/demo.sql >/dev/null
 fi
 python3 -I scripts/setup_apps.py
-printf '\nMetabase: http://127.0.0.1:18277\nNotebooks: http://127.0.0.1:18280\nWindmill: http://127.0.0.1:18282\n'
+trap - EXIT
+printf '\nMetabase: http://127.0.0.1:28080\nNotebooks: http://127.0.0.1:28082\nWindmill: http://127.0.0.1:28084\n'
 printf 'Read first-login credentials locally in stack/.env (DEMO_ADMIN_PASSWORD). Never share that file.\n'
-printf 'Keep this terminal open. Ctrl-C stops the demo and preserves data.\n'
-wait "$engine_pid"
+printf 'Services remain running. See stack/README.md for stop and restart commands.\n'

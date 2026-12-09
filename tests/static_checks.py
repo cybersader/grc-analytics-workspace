@@ -49,8 +49,18 @@ def main():
         assert '\ntitle:' in frontmatter and '\ndescription:' in frontmatter, page.name
     detail = (ROOT / 'docs/architecture.html').read_text()
     assert '<script' not in detail, 'Published diagram must stay static'
-    assert 'Python script, step 1' in detail and 'Python script, step 2' in detail
-    assert 'scripts/publish_demo.py' in detail and 'psql -U postgres -d reporting' in detail
+    assert 'Job scheduler (Windmill): add your own jobs' in detail
+    assert 'option, not included/tested' in detail
+    assert not {'ingest-step', 'copy-step', 'seaweedfs', 'data-lake'} & {n['id'] for n in data['nodes']}
+    assert 'scripts/publish_demo.py' in detail and 'psql -U casebook_publisher -d reporting' in detail
+    assert {'vpn-option', 'lan-option', 'nginx-proxy-manager-option', 'traefik-option',
+            'caddy-proxy-option', 'existing-waf-option', 'oidc-option', 'docker-engine-option',
+            'kubernetes-option', 'storage-option', 'history-option', 'scheduler-option',
+            'analysis-option'} <= {n['id'] for n in data['nodes']}
+    assert len((ROOT / 'stack/hub.Dockerfile').read_text().splitlines()) == 4
+    assert not (ROOT / 'stack/kernel.Dockerfile').exists()
+    quickstart = (ROOT / 'scripts/quickstart').read_text()
+    assert '-U casebook_publisher -d reporting' in quickstart and '-U postgres' not in quickstart
     for path in (ROOT / 'docs').rglob('*.html'):
         for link in re.findall(r'(?:href|src)="([^"]+)"', path.read_text()):
             if '://' not in link and not link.startswith('#'):

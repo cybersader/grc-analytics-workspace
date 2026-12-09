@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1836" viewBox="0 0 1180 1836" role="img" aria-label="GRC analyst workspace architecture: way in, work tools, data, pipelines, planned source protocols and credentials, sources">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1836" viewBox="0 0 1180 1836" role="img" aria-label="GRC analyst workspace architecture: way in, work tools, data, optional jobs and add-ons, source protocols and credentials">
   <defs>
     <marker id="m-fg" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-fg" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
     <marker id="m-in" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-in" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
@@ -93,15 +93,15 @@
   <rect id="group-way-in" data-node="group-way-in" data-label="Way in" data-type="group" data-group="way-in" data-status="to-do" class="zone" x="12" y="62" width="216" height="664" rx="18"/>
   <rect id="group-work" data-node="group-work" data-label="Work" data-type="group" data-group="work" data-status="to-do" class="zone" x="256" y="62" width="548" height="664" rx="18"/>
   <rect id="group-data" data-node="group-data" data-label="Data" data-type="group" data-group="data" data-status="to-do" class="zone" x="888" y="62" width="280" height="664" rx="18"/>
-  <rect id="group-pipelines" data-node="group-pipelines" data-label="Pipelines" data-type="group" data-group="pipelines" data-status="planned" class="zone" x="12" y="740" width="1156" height="440" rx="18"/>
+  <rect id="group-jobs" data-node="group-jobs" data-label="Jobs and optional add-ons" data-type="group" data-group="jobs" data-status="planned" class="zone" x="12" y="740" width="1156" height="440" rx="18"/>
   <rect id="group-sources" data-node="group-sources" data-label="Sources" data-type="group" data-group="sources" data-status="planned" class="zone" x="12" y="1374" width="1156" height="188" rx="18"/>
-  <rect id="group-on-side" data-node="group-on-side" data-label="On the side" data-type="group" data-group="on-side" data-status="to-do" class="zone" x="12" y="1576" width="1156" height="72" rx="18"/>
+  <rect id="group-on-side" data-node="group-on-side" data-label="Sample data" data-type="group" data-group="on-side" data-status="to-do" class="zone" x="12" y="1576" width="1156" height="72" rx="18"/>
   <text class="zl" x="26" y="87">WAY IN</text>
   <text class="zl" x="272" y="87">WORK</text>
   <text class="zl" x="902" y="87">DATA</text>
-  <text class="zl" x="30" y="766">PIPELINES</text>
+  <text class="zl" x="30" y="766">JOBS AND OPTIONAL ADD-ONS</text>
   <text class="zl" x="30" y="1400">SOURCES</text>
-  <text class="zl" x="30" y="1616">ON THE SIDE</text>
+  <text class="zl" x="30" y="1616">SAMPLE DATA</text>
 
   <!-- How to read the shapes:
        white card + container icon = a configured container (not runtime proof)
@@ -183,7 +183,7 @@
   <text class="ty" x="286" y="279">app: two containers plus code runners</text>
   <use class="lg" href="#lg-python" x="285" y="285" width="20" height="20"/>
   <text class="tb" x="310" y="301">marimohub</text>
-  <text class="s" x="286" y="321">Python investigations and exploration</text>
+  <text class="s" x="286" y="321">Only custom image: hub Docker CLI add-on</text>
 
   <!-- Supported compute choices; only the default is configured by this starter. -->
   <rect id="sandbox-launcher" data-node="sandbox-launcher" data-label="Sandbox launcher" data-type="compute provider" data-group="work" data-status="to-do" class="gate" x="284" y="334" width="160" height="208" rx="14"/>
@@ -285,7 +285,7 @@
   <text class="ty" x="924" y="434">schema (tables)</text>
   <text class="t" x="924" y="452">Reporting tables</text>
   <text class="s" x="924" y="468">casebook</text>
-  <text class="s" x="924" y="483">demo publisher; future copy job</text>
+  <text class="s" x="924" y="483">sample data; your own publishers</text>
   <rect class="pill-in" x="924" y="492" width="76" height="17" rx="8.5"/><text class="pill-t mid" x="962" y="504">READ-ONLY</text>
 
   <use href="#key-made" x="914" y="539" width="20" height="16"/>
@@ -330,85 +330,68 @@
   <text class="l mu mid" x="846" y="607">saves files,</text>
   <text class="l mu mid" x="846" y="621">mounted folder</text>
 
-  <!-- ============ PIPELINES: steps live inside their worker ============ -->
-  <text class="s wa-t" x="30" y="800">PLANNED FLOW</text>
-  <text class="s" x="30" y="820">services configured;</text>
-  <text class="s" x="30" y="838">pipeline not built</text>
-  <text class="s" x="30" y="856">or tested yet</text>
-  <rect id="windmill-server" data-node="windmill-server" data-label="Job scheduler: Windmill server" data-type="container" data-group="pipelines" data-status="planned" class="ctr" x="190" y="780" width="230" height="70" rx="14"/><use href="#ci" x="390" y="791" width="18" height="12"/>
-  <text class="tyc" x="204" y="802">container</text>
-  <text class="t" x="204" y="823">Job scheduler</text>
-  <use href="#ci" x="204" y="831" width="13" height="10"/><text class="s" x="222" y="841">Windmill server</text>
-  <rect class="pill-mu" x="282" y="790" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="313.5" y="802">PLANNED</text>
-  <text class="s" x="448" y="801">DuckDB is a library inside each job,</text>
-  <text class="s" x="448" y="819">not a separate database server.</text>
-  <text class="s" x="448" y="843">Job services exist in Compose;</text>
-  <text class="s" x="448" y="861">the steps below are not implemented.</text>
-  <path id="scheduler-worker" data-edge="scheduler-worker" data-from="windmill-server" data-to="windmill-worker" data-label="Dispatches jobs" data-protocol="PostgreSQL job queue" data-key-notes="Windmill application database login." class="a fg" d="M305,850 V898" marker-end="url(#m-fg)"/>
-  <text class="l mu" x="316" y="880">job queue, PostgreSQL</text>
-  <rect id="windmill-worker" data-node="windmill-worker" data-label="Job runner: Windmill worker" data-type="container" data-group="pipelines" data-status="planned" class="ctr" x="190" y="900" width="490" height="238" rx="14"/><use href="#ci" x="650" y="911" width="18" height="12"/>
-  <text class="tyc" x="204" y="922">container</text>
-  <text class="t" x="204" y="944">Job runner: Windmill worker</text>
-  <rect class="pill-mu" x="526" y="910" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="557.5" y="922">PLANNED</text>
-  <rect id="ingest-step" data-node="ingest-step" data-label="Ingest: DuckDB writes the lake" data-type="Python script, step 1" data-group="pipelines" data-status="planned" class="ext" x="204" y="954" width="460" height="64" rx="10"/>
-  <rect class="tyb" x="214" y="958" width="138" height="17" rx="8.5"/><text class="ty" x="218" y="970">Python script, step 1</text>
-  <text class="c" x="218" y="987">Ingest: DuckDB writes the lake</text>
-  <text class="s" x="218" y="1006">Validate records, write Parquet + lake index; stop on failure.</text>
-  <path id="ingest-then-copy" data-edge="ingest-then-copy" data-from="ingest-step" data-to="copy-step" data-label="Only after successful ingest" data-protocol="in-process flow" data-key-notes="One flow, no independent copy schedule." class="a fg" d="M434,1018 V1028" marker-end="url(#m-fg)"/>
-  <rect id="copy-step" data-node="copy-step" data-label="Copy job: DuckDB opens the latest lake snapshot" data-type="Python script, step 2" data-group="pipelines" data-status="planned" class="ext" x="204" y="1030" width="460" height="96" rx="10"/>
-  <rect class="tyb" x="214" y="1034" width="306" height="17" rx="8.5"/><text class="ty" x="218" y="1046">Python script, step 2, only after ingest succeeds</text>
-  <text class="c" x="218" y="1063">Copy job: DuckDB opens the latest lake snapshot</text>
-  <text class="s" x="218" y="1082">Publish via psql COPY, PostgreSQL schema-owner login.</text>
-  <use href="#key" x="218" y="1087" width="20" height="16"/>
-  <text class="kq" x="244" y="1099">Lake index login + S3 key + publisher login kept in Windmill.</text>
-  <text class="kq" x="218" y="1117">Source tokens kept as resources; webhook token made by Windmill.</text>
-  <rect id="seaweedfs" data-node="seaweedfs" data-label="File store: SeaweedFS" data-type="container" data-group="pipelines" data-status="planned" class="ctr" x="760" y="780" width="376" height="110" rx="14"/><use href="#ci" x="1106" y="791" width="18" height="12"/>
-  <text class="tyc" x="774" y="802">container</text>
-  <text class="t" x="774" y="823">File store: SeaweedFS</text>
-  <use class="lg" href="#lg-store" x="774" y="830" width="13" height="13"/>
-  <text class="s" x="792" y="841">S3 service configured; lake integration not tested</text>
-  <use href="#key-made" x="774" y="851" width="20" height="16"/>
-  <text class="kq" x="800" y="863">S3 access key configured at this endpoint</text>
-  <text class="s" x="774" y="881">Starter key generated locally, passed through stack/.env</text>
-  <rect class="pill-mu" x="996" y="790" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="1027.5" y="802">PLANNED</text>
-  <path id="lake-object-files" data-edge="lake-object-files" data-from="data-lake" data-to="seaweedfs" data-label="Parquet file access" data-protocol="S3 API" data-key-notes="S3 key configured at file-store endpoint; kept in Windmill resources in the plan." class="a fg" d="M948,930 V892" marker-end="url(#m-fg)"/>
-  <text class="l mu" x="961" y="916">files, S3 API</text>
-  <rect id="data-lake" data-node="data-lake" data-label="Data lake" data-type="lake index and files" data-group="pipelines" data-status="planned" class="ext" x="760" y="930" width="376" height="196" rx="14"/>
-  <rect class="tyb" x="774" y="940" width="142" height="17" rx="8.5"/><text class="ty" x="781" y="952">files, every load kept</text>
-  <text class="tb" x="774" y="979">Data lake</text>
-  <use class="lg" href="#lg-duckdb" x="774" y="986" width="13" height="13"/><text class="s" x="792" y="997">DuckLake = lake index + Parquet files</text>
-  <text class="s" x="774" y="1018">Plan: lake index in PostgreSQL, files in SeaweedFS.</text>
-  <text class="s" x="774" y="1039">Standalone demo: local catalog + local Parquet.</text>
-  <text class="s" x="774" y="1060">Quickstart publisher: in-memory fixtures, no lake.</text>
-  <use href="#key-made" x="774" y="1072" width="20" height="16"/><text class="kq" x="800" y="1084">Lake index login made in PostgreSQL</text>
-  <text class="s" x="774" y="1110">Pipeline only; analyst tools use reporting tables.</text>
-  <path id="ingest-lake" data-edge="ingest-lake" data-from="ingest-step" data-to="data-lake" data-label="Writes validated records" data-protocol="S3 API + PostgreSQL" data-key-notes="Lake index login and S3 key kept in Windmill resources in the plan." class="a ok" d="M680,980 H758" marker-end="url(#m-ok)"/>
-  <text class="l ok mid" x="720" y="967">S3 + SQL</text>
-  <path id="lake-copy" data-edge="lake-copy" data-from="data-lake" data-to="copy-step" data-label="Reads latest successful snapshot" data-protocol="S3 API + PostgreSQL" data-key-notes="Lake index login and S3 key kept in Windmill resources in the plan." class="a in" d="M760,1048 H682" marker-end="url(#m-in)"/>
-  <text class="l in mid" x="720" y="1035">S3 + SQL</text>
-  <path id="copy-reporting" data-edge="copy-reporting" data-from="copy-step" data-to="reporting-tables" data-label="Publishes reporting tables" data-protocol="psql COPY / PostgreSQL" data-key-notes="Planned restricted schema-owner login; current demo bootstrap is separate." class="a ok" d="M680,1100 H716 V1154 H1146 V478 Q1146,470 1138,470 H1126" marker-end="url(#m-ok)"/>
-  <text class="l ok mid" x="1161" y="642" transform="rotate(-90 1161 642)">planned: psql COPY into PostgreSQL</text>
-  <text class="l mu" x="750" y="1173">Same flow: successful ingest, then copy. No separate copy schedule.</text>
+  <!-- ============ JOBS: no project-owned jobs installed ============ -->
+  <text class="s" x="30" y="800">INCLUDED</text>
+  <text class="s" x="30" y="820">empty scheduler</text>
+  <text class="s" x="30" y="838">trusted job authors</text>
+  <text class="s" x="30" y="856">supply their code</text>
+  <rect id="windmill-server" data-node="windmill-server" data-label="Job scheduler (Windmill): add your own jobs" data-type="container" data-group="jobs" data-status="to-do" class="ctr" x="190" y="780" width="490" height="92" rx="14"/><use href="#ci" x="650" y="791" width="18" height="12"/>
+  <text class="tyc" x="204" y="802">container, included</text>
+  <text class="t" x="204" y="827">Job scheduler (Windmill): add your own jobs</text>
+  <text class="s" x="204" y="850">No bundled jobs, schedules, connectors or source credentials.</text>
+  <path id="scheduler-worker" data-edge="scheduler-worker" data-from="windmill-server" data-to="windmill-worker" data-label="Dispatches your jobs" data-protocol="PostgreSQL job queue" data-key-notes="Windmill application database login; no jobs installed." class="a fg" d="M305,872 V918" marker-end="url(#m-fg)"/>
+  <text class="l mu" x="316" y="900">job queue, PostgreSQL</text>
+  <rect id="windmill-worker" data-node="windmill-worker" data-label="Job runner: Windmill worker" data-type="container" data-group="jobs" data-status="to-do" class="ctr" x="190" y="920" width="490" height="180" rx="14"/><use href="#ci" x="650" y="931" width="18" height="12"/>
+  <text class="tyc" x="204" y="942">container, included</text>
+  <text class="t" x="204" y="967">Job runner: Windmill worker</text>
+  <text class="s" x="204" y="992">Add your own jobs and restricted source credentials.</text>
+  <text class="s" x="204" y="1015">Validate records before publishing reporting tables.</text>
+  <text class="s" x="204" y="1038">No engine socket. Trusted operator code only.</text>
+  <use href="#key" x="204" y="1054" width="20" height="16"/>
+  <text class="kq" x="230" y="1066">Optional source tokens belong in encrypted resources.</text>
+  <text class="s" x="204" y="1087">No end-to-end source integration included or tested.</text>
+
+  <rect id="optional-addons" data-node="optional-addons" data-label="Optional add-ons, not included or tested" data-type="options" data-group="jobs" data-status="planned" class="ext" x="760" y="780" width="376" height="350" rx="14"/>
+  <text class="ty" x="774" y="802">optional add-ons</text>
+  <text class="t" x="774" y="827">Choose only what you need</text>
+  <text class="s" x="774" y="850">Options below are not included or tested.</text>
+  <rect id="storage-option" data-node="storage-option" data-label="Object storage: SeaweedFS or MinIO (option)" data-type="storage option" data-group="jobs" data-status="planned" class="tyb" x="774" y="870" width="348" height="46" rx="8"/>
+  <text class="cs" x="788" y="889">Object storage: SeaweedFS or MinIO</text>
+  <text class="s" style="font-size:10px" x="788" y="905">option, not included/tested</text>
+  <rect id="history-option" data-node="history-option" data-label="Load history: DuckLake (option)" data-type="history option" data-group="jobs" data-status="planned" class="tyb" x="774" y="928" width="348" height="46" rx="8"/>
+  <text class="cs" x="788" y="947">Data lake for load history: DuckLake</text>
+  <text class="s" style="font-size:10px" x="788" y="963">option, not included/tested</text>
+  <rect id="scheduler-option" data-node="scheduler-option" data-label="Job schedulers: n8n or Dagster (option)" data-type="scheduler option" data-group="jobs" data-status="planned" class="tyb" x="774" y="986" width="348" height="46" rx="8"/>
+  <text class="cs" x="788" y="1005">Instead of Windmill: n8n or Dagster</text>
+  <text class="s" style="font-size:10px" x="788" y="1021">option, not included/tested</text>
+  <rect id="analysis-option" data-node="analysis-option" data-label="Extra notebooks or BI tools (option)" data-type="analysis option" data-group="jobs" data-status="planned" class="tyb" x="774" y="1044" width="348" height="46" rx="8"/>
+  <text class="cs" x="788" y="1063">Extra notebooks or BI tools</text>
+  <text class="s" style="font-size:10px" x="788" y="1079">option, not included/tested</text>
+  <text class="s" x="774" y="1115">Separate setup, licensing and acceptance required.</text>
+  <path id="jobs-reporting" data-edge="jobs-reporting" data-from="windmill-worker" data-to="reporting-tables" data-label="Optional publication by your job" data-protocol="PostgreSQL" data-key-notes="Provide a restricted publisher login to your own job; not configured." class="a opt" d="M680,1080 H716 V1154 H1146 V478 Q1146,470 1138,470 H1126" marker-end="url(#m-mu)"/>
+  <text class="l mu mid" x="1161" y="642" transform="rotate(-90 1161 642)">optional job: PostgreSQL write</text>
+  <text class="s" x="204" y="1130">Your jobs could pull from the source examples below.</text>
+  <text class="s" x="204" y="1150">No source is connected by this example.</text>
 
   <!-- Source responses follow dedicated gutters; keys stay inside endpoint callouts. -->
   <path d="M12,1194 H1168 M12,1350 H1168" fill="none" stroke="#2b3345"/>
   <g class="dim">
-    <path id="source-pull" data-edge="source-pull" data-from="ticketing-source" data-to="ingest-step" data-label="Scheduled REST pull" data-protocol="HTTPS" data-key-notes="API token made in source; kept in Windmill resource." class="a fg" d="M410,1474 V1330 H178 V1000 H190" marker-end="url(#m-fg)"/>
-    <path id="source-push" data-edge="source-push" data-from="ticketing-source" data-to="ingest-step" data-label="Optional source push" data-protocol="HTTPS webhook / S3 upload" data-key-notes="Webhook token made in Windmill, kept in source settings; S3 upload uses a file-store key." class="a opt" d="M470,1474 V1342 H700 V1024 H682" marker-end="url(#m-mu)"/>
+    <path id="source-pull" data-edge="source-pull" data-from="ticketing-source" data-to="windmill-worker" data-label="Optional scheduled REST pull" data-protocol="HTTPS" data-key-notes="API token made in source; kept in Windmill resource." class="a opt" d="M410,1474 V1330 H178 V1000 H190" marker-end="url(#m-fg)"/>
+    <path id="source-push" data-edge="source-push" data-from="ticketing-source" data-to="windmill-worker" data-label="Optional source push" data-protocol="HTTPS webhook" data-key-notes="Optional webhook token made in Windmill and kept in source settings; no webhook configured." class="a opt" d="M470,1474 V1342 H700 V1024 H682" marker-end="url(#m-mu)"/>
     <path id="source-write-back" data-edge="source-write-back" data-from="windmill-worker" data-to="ticketing-source" data-label="Optional write-back" data-protocol="HTTPS" data-key-notes="Write-only token made in source; kept in Windmill resource." class="a opt" d="M190,1068 H162 V1186 H898 V1360 H530 V1474" marker-end="url(#m-mu)"/>
   </g>
-  <text class="l" x="220" y="1218">Source connections</text>
+  <text class="l" x="220" y="1218">Your jobs could connect sources</text>
   <rect class="pill-mu" x="490" y="1205" width="63" height="17" rx="8.5"/><text class="pill-t mid" x="521.5" y="1217">PLANNED</text>
   <text class="l mu" x="566" y="1218">No source connected.</text>
   <text class="c" x="220" y="1250">REST API pull</text>
   <text class="s" x="220" y="1268">HTTPS + source API token</text>
-  <text class="s" x="220" y="1286">Windmill script on a schedule</text>
+  <text class="s" x="220" y="1286">Your own scheduled job</text>
   <text class="c" x="564" y="1250">Push, optional</text>
   <text class="s" x="564" y="1268">HTTPS + Windmill webhook token</text>
-  <text class="s" x="564" y="1286">or S3 upload + file-store access key</text>
+  <text class="s" x="564" y="1286">Your own webhook handler</text>
   <text class="c" x="912" y="1250">Write-back, optional</text>
   <text class="s" x="912" y="1268">HTTPS + write-only source token</text>
-  <text class="s" x="912" y="1286">Same Windmill script</text>
+  <text class="s" x="912" y="1286">Your own write-back job</text>
 
   <use href="#key-made" x="200" y="1432" width="20" height="16"/>
   <text class="kq" x="226" y="1444">API token made</text>
@@ -422,10 +405,10 @@
 
   <g transform="translate(0 438)">
   <!-- ============ SOURCES (bottom band) ============ -->
-  <text class="s wa-t" x="30" y="1042">planned; examples,</text>
-  <text class="s wa-t" x="30" y="1056">not decided</text>
-  <text class="s" x="30" y="1078">Synthetic fixtures</text>
-  <text class="s" x="30" y="1092">vendor, access, policy</text>
+  <text class="s wa-t" x="30" y="1042">optional examples;</text>
+  <text class="s wa-t" x="30" y="1056">not connected</text>
+  <text class="s" x="30" y="1078">Your jobs could pull</text>
+  <text class="s" x="30" y="1092">from these systems</text>
   <rect id="grc-source" data-node="grc-source" data-label="GRC, risk tool" data-type="external system" data-group="sources" data-status="planned" class="ext" x="190" y="1036" width="178" height="72" rx="12"/>
   <rect class="tyb" x="202" y="1046" width="112" height="17" rx="8.5"/><text class="ty" x="209" y="1058">external system</text>
   <text class="c" x="204" y="1079">GRC, risk tool</text>
@@ -448,11 +431,11 @@
   <text class="s" x="964" y="1095">policy attestations</text>
 
   <!-- ============ ON THE SIDE ============ -->
-  <rect id="standalone-demo" data-node="standalone-demo" data-label="DuckLake fixture generator + offline pivot report" data-type="local files" data-group="on-side" data-status="to-do" class="ext" x="190" y="1146" width="938" height="56" rx="12"/>
-  <text class="ty" x="204" y="1165">local files, optional standalone demo</text>
-  <text class="c" x="204" y="1181">DuckLake fixture generator + offline pivot report</text>
-  <text class="s" x="650" y="1181">fixtures/synthetic/lake/demo.py</text>
-  <text class="s" x="204" y="1196">Vendor assurance, access reviews, policy attestations. No source connections or running workspace required.</text>
+  <rect id="sample-data" data-node="sample-data" data-label="Sample data: loaded once at setup" data-type="local files" data-group="on-side" data-status="to-do" class="ext" x="190" y="1146" width="938" height="56" rx="12"/>
+  <text class="ty" x="204" y="1165">local synthetic fixture, optional quickstart</text>
+  <text class="c" x="204" y="1181">Sample data: loaded once at setup</text>
+  <text class="s" x="650" y="1181">scripts/publish_demo.py</text>
+  <text class="s" x="204" y="1196">Vendor assurance, access reviews, policy attestations. Restricted publisher role; no recurring job.</text>
 
   <!-- ============ LEGEND (three columns: boxes, marks, arrows) ============ -->
   <rect class="zone" x="12" y="1224" width="1156" height="162" rx="18"/>
@@ -460,7 +443,7 @@
   <text class="s" x="30" y="1270">arrows follow the data</text>
   <g transform="translate(190 1248)">
     <rect class="ctr" x="0" y="-11" width="46" height="22" rx="6"/><use href="#ci" x="14" y="-6" width="18" height="12"/><text class="s" x="58" y="4">container (configured service)</text>
-    <g class="dim"><rect class="ctr" x="0" y="19" width="46" height="22" rx="6"/><use href="#ci" x="14" y="24" width="18" height="12"/></g><text class="s" x="58" y="34">planned integration container</text>
+    <g class="dim"><rect class="ctr" x="0" y="19" width="46" height="22" rx="6"/><use href="#ci" x="14" y="24" width="18" height="12"/></g><text class="s" x="58" y="34">optional integration, not included</text>
     <rect class="ctr" x="0" y="49" width="46" height="22" rx="6"/><rect class="inner" x="5" y="54" width="36" height="12" rx="4"/><text class="s" x="58" y="64">lives inside the container around it</text>
     <rect class="ext" x="0" y="79" width="46" height="22" rx="6"/><rect class="tyb" x="6" y="85" width="24" height="10" rx="5"/><text class="s" x="58" y="94">not a container: files, script, setting, person</text>
   </g>

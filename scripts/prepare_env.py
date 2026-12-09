@@ -27,13 +27,13 @@ def main():
     password = secrets.token_urlsafe(24)
     values = {name: secrets.token_hex(24) for name in (
         'POSTGRES_PASSWORD', 'MB_DB_PASSWORD', 'READER_PASSWORD', 'SANDBOX_PASSWORD',
-        'LAKE_PASSWORD', 'WINDMILL_PASSWORD', 'S3_SECRET_KEY', 'MARIMOHUB_AUTH_SESSION_SECRET')}
+        'PUBLISHER_PASSWORD', 'WINDMILL_PASSWORD', 'MARIMOHUB_AUTH_SESSION_SECRET')}
     values.update(
         MB_ENCRYPTION_SECRET_KEY=secrets.token_hex(32),
         MARIMOHUB_SECRETS_KEK=base64.b64encode(secrets.token_bytes(32)).decode(),
         HUB_ADMIN_USER='operator', HUB_EMAIL_DOMAIN='example.test',
         HUB_ADMIN_HASH="'" + bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode() + "'",
-        S3_ACCESS_KEY='grc-demo-storage', DEMO_ADMIN_EMAIL='operator@example.test',
+        DEMO_ADMIN_EMAIL='operator@example.test',
         DEMO_ADMIN_PASSWORD=password)
     # O_EXCL prevents races with another initializer; explicit permissions protect secrets.
     fd = os.open(ENV, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

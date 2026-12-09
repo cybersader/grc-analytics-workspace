@@ -5,9 +5,10 @@
 <p>A blueprint for shared GRC analysis, starting locally with fictional vendor assurance, access review and policy attestation data.</p>
 <p><strong>Experimental, synthetic data only.</strong> These pages describe configuration and intended integrations, not a verified production deployment.</p>
 <section><h2>Explore the architecture</h2>
-<ul><li><a href="architecture.html">Detailed architecture</a>: containers, boundaries, protocols, credential journeys and planned pipelines.</li>
+<ul><li><a href="architecture.html">Detailed architecture</a>: containers, boundaries, protocols, credential journeys, your own jobs and optional add-ons.</li>
 <li><a href="security-status.html">Security notes and adoption checklist</a>: safeguards configured today and evidence still required.</li></ul></section>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/workspace-architecture-dark.svg"><img src="assets/workspace-architecture-light.svg" alt="Overview: analysts' browsers reach reports and Python investigations. Included sample data loads into shared reporting tables; a planned data pipeline would keep history and refresh reports."></picture>
+<p>Runtime acceptance on a clean host is pending. The only custom image piece is the hub Docker CLI add-on.</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/workspace-architecture-dark.svg"><img src="assets/workspace-architecture-light.svg" alt="Overview: analysts' browsers reach reports and Python investigations. Included sample data loads into shared reporting tables; Windmill starts empty for your own jobs."></picture>
 <p><a href="https://github.com/cybersader/grc-analytics-workspace">Repository, quickstart and examples</a></p>
 <p class="muted">Static HTML and SVG. No client-side scripts, analytics, running workspace or sign-in required.</p>
 </main></body></html>
