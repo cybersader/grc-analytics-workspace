@@ -63,7 +63,7 @@ After [provisioning the dedicated engine](#provision-the-dedicated-engine) and e
 ./scripts/quickstart --demo
 ```
 
-This convenience script generates private credentials once, invokes ordinary Compose, loads the fictional dataset once using `casebook_publisher`, creates seven Metabase questions and a dashboard, and rotates Windmill's public initial password. It exits with services running. Repeating it reuses the data and named content. Choose the Podman wrapper with `COMPOSE_CLIENT=podman` if its compatible provider is installed. A clean-host run of this public quickstart is still untested elsewhere.
+This convenience script generates private credentials once, invokes ordinary Compose, loads the fictional dataset once using `casebook_publisher`, creates seven Metabase questions and a dashboard, and rotates Windmill's public initial password. It exits with services running. Repeating it reuses the data and named content. Choose the Podman wrapper with `COMPOSE_CLIENT=podman` if its compatible provider is installed. A fresh-clone run on an empty engine (no cached images) passed after the permission and engine-setup fixes: services, sign-in, sample dashboard and restart persistence. A run on a brand-new VM is still pending.
 
 Inspect the generated `stack/.env` locally for `DEMO_ADMIN_PASSWORD`. Initial logins are `operator@example.test` for Metabase, `operator` for notebook sign-in, and `admin@windmill.dev` for Windmill. All three initially use the generated demo password; use distinct accounts and credentials for an adapted deployment. On setup failure, the script saves service logs to `.local-stack/failed-start.log`, stops the Compose services and retains data for diagnosis. It does not manage the engine service.
 
@@ -80,6 +80,13 @@ docker compose --env-file stack/.env -f stack/compose.yaml down
 ```
 
 Named volumes and credentials remain. Restart with the same start command. Do not remove volumes to rotate credentials.
+
+### If the first start fails
+
+PostgreSQL initializes only on an empty volume. If the very first start fails partway, the next start skips initialization and the databases are incomplete. Read `.local-stack/failed-start.log` and fix the cause, then:
+
+- **Demo with nothing to keep:** `docker compose --env-file stack/.env -f stack/compose.yaml down --volumes`, then rerun the quickstart.
+- **Anything with real data:** never use `--volumes`. Restore from backup, or have a database administrator apply the missing parts of `init.sql`.
 
 ## Data, roles and persistence
 

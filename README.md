@@ -70,7 +70,7 @@ For Python, follow [the vendor-match example](examples/vendor-match/README.md). 
 
 ## Resources and status
 
-Plan for approximately **4 CPU cores, 16 GiB RAM and 40 GiB free disk** for small examples and one or two notebooks. These are planning estimates, not measured minimums. Notebook profiles request 1 CPU and 1 GiB each. Runtime acceptance on a clean host is pending. Clean-host quickstart, cold-cache downloads, the public example workflows, persistence and restore still need independent runtime verification. Processor-architecture support is not yet established.
+Plan for approximately **4 CPU cores, 16 GiB RAM and 40 GiB free disk** for small examples and one or two notebooks. These are planning estimates, not measured minimums. Notebook profiles request 1 CPU and 1 GiB each. A fresh-clone quickstart on an empty engine passed (services, sign-in, dashboard, restart persistence); a brand-new VM run is pending. Cold-cache downloads, the public example workflows, persistence and restore still need independent runtime verification. Processor-architecture support is not yet established.
 
 ## License and contributions
 
