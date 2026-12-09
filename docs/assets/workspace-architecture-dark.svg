@@ -43,7 +43,7 @@ text { fill:#edf1f6; font-family:system-ui,sans-serif; font-size:20px; text-anch
 <text class="heading" x="804" y="478">Windmill (default scheduler)</text>
 <text class="small" x="804" y="510">Optional lake example: code you own</text>
 <text class="small" x="804" y="534">Fixtures → DuckLake → reporting</text>
-<text class="small" x="804" y="558">HTTPS extension downloads at runtime</text>
+<text class="small" x="804" y="558">Add-ons: one download, then cached</text>
 <text class="small" style="font-size:14px" x="804" y="593">Trusted job authors only</text>
 <text class="small" x="276" y="545">Vendor assurance, access reviews,</text>
 <text class="small" x="276" y="569">policy attestations</text>

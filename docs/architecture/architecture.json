@@ -50,7 +50,7 @@
       "label": "Recommended lake default and jobs",
       "group": "jobs",
       "type": "group",
-      "details": "RECOMMENDED LAKE DEFAULT AND JOBS\nINCLUDED\nempty scheduler\ntrusted job authors\nsupply their code\ncontainer, included\nJob scheduler: Windmill (default)\nOptional example code you own; no installed jobs or schedules.\njob queue, PostgreSQL\nJob runner: Windmill worker\nOptional job: public fixtures → DuckLake → reporting.\nDuckDB extensions download over HTTPS at runtime.\nNo engine socket. Trusted operator code only.\nLake access key and DB logins kept as secret variables.\nClean-host runtime acceptance pending; no real sources.\nrecommended default, not a separate server\nDuckLake = index + Parquet\ndatabase in the PostgreSQL service above\nLake index: lake_index\nSeparate lake_writer login; no reporting grants\ncontainer, stock image, internal lake network\nSeaweedFS: Parquet files\nS3 bucket: lake; no host-published port\nNamed object volume; notebooks cannot join\nPostgreSQL, lake index login\nS3 API, access key\nalternatives: option, not included/tested\nStorage: MinIO or any S3 service\ninstead of SeaweedFS\nHistory: plain PostgreSQL tables\ninstead of a lake\nScheduler: n8n or Dagster\nWindmill is the default\nExtra notebooks or BI tools\nseparate setup and acceptance",
+      "details": "RECOMMENDED LAKE DEFAULT AND JOBS\nINCLUDED\nempty scheduler\ntrusted job authors\nsupply their code\ncontainer, included\nJob scheduler: Windmill (default)\nOptional example code you own; no installed jobs or schedules.\njob queue, PostgreSQL\nJob runner: Windmill worker\nOptional job: public fixtures → DuckLake → reporting.\nDuckDB extensions: one HTTPS download, then cached.\nNo engine socket. Trusted operator code only.\nLake access key and DB logins kept as secret variables.\nClean-host runtime acceptance pending; no real sources.\nrecommended default, not a separate server\nDuckLake = index + Parquet\ndatabase in the PostgreSQL service above\nLake index: lake_index\nSeparate lake_writer login; no reporting grants\ncontainer, stock image, internal lake network\nSeaweedFS: Parquet files\nS3 bucket: lake; no host-published port\nNamed object volume; notebooks cannot join\nPostgreSQL, lake index login\nS3 API, access key\nalternatives: option, not included/tested\nStorage: MinIO or any S3 service\ninstead of SeaweedFS\nHistory: plain PostgreSQL tables\ninstead of a lake\nScheduler: n8n or Dagster\nWindmill is the default\nExtra notebooks or BI tools\nseparate setup and acceptance",
       "status": "to-do",
       "bounds": {
         "x": 12.0,
@@ -737,7 +737,7 @@
       "label": "Job runner: Windmill worker",
       "group": "jobs",
       "type": "container",
-      "details": "container, included\nJob runner: Windmill worker\nOptional job: public fixtures → DuckLake → reporting.\nDuckDB extensions download over HTTPS at runtime.\nNo engine socket. Trusted operator code only.\nLake access key and DB logins kept as secret variables.\nClean-host runtime acceptance pending; no real sources.",
+      "details": "container, included\nJob runner: Windmill worker\nOptional job: public fixtures → DuckLake → reporting.\nDuckDB extensions: one HTTPS download, then cached.\nNo engine socket. Trusted operator code only.\nLake access key and DB logins kept as secret variables.\nClean-host runtime acceptance pending; no real sources.",
       "status": "to-do",
       "bounds": {
         "x": 190.0,

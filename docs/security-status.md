@@ -18,7 +18,7 @@ draft: true
 - The notebook entry proxy authenticates requests and replaces forwarded identity headers. The default is one local administrator, not a complete identity solution.
 - The optional quickstart rotates Windmill's published default password before reporting success. Plain Compose requires immediate manual password rotation. Windmill jobs remain trusted administrator-authored code; job sandboxing is disabled.
 - **Recommended default: SeaweedFS + DuckLake.** The lake index has its own PostgreSQL database and login; Parquet objects use a bucket-scoped S3 access key. The worker alone joins SeaweedFS's internal network, and the object store has no published ports. Lake credentials are not injected into notebooks.
-- The worker has runtime internet egress for package and DuckDB extension downloads. The optional lake example is code you own, accepts trusted executable SQL and is not installed or scheduled automatically. Its internal S3 connection is HTTP, not TLS; it is not a remote-storage recipe.
+- The worker has internet egress for package and DuckDB extension downloads; they happen on the first run and are then reused from the worker cache volume (lab-tested), so egress can be tightened after first use. The optional lake example is code you own, accepts trusted executable SQL and is not installed or scheduled automatically. Its internal S3 connection is HTTP, not TLS; it is not a remote-storage recipe.
 
 These settings require live inspection on the adopting machine. In particular, a rootless container is not a security boundary equivalent to a separate machine.
 

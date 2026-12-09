@@ -17,7 +17,7 @@ Metabase provides visual questions, pivots, dashboards and written findings. mar
 </a>
 <!-- architecture:end -->
 
-**Sample data is included:** fake GRC records still load directly into reporting tables once at setup. **Windmill starts empty:** the [optional example job](stack/examples/windmill/README.md) demonstrates fixture → DuckLake → reporting, with runtime extension downloads. It is example code you own, not a maintained pipeline. Alternatives are MinIO or any S3 service for storage, plain PostgreSQL tables instead of a lake, and n8n or Dagster instead of Windmill; those integrations are not included or tested.
+**Sample data is included:** fake GRC records still load directly into reporting tables once at setup. **Windmill starts empty:** the [optional example job](stack/examples/windmill/README.md) demonstrates fixture → DuckLake → reporting, downloading its DuckDB extensions once, then reusing them from the worker cache. It is example code you own, not a maintained pipeline. Alternatives are MinIO or any S3 service for storage, plain PostgreSQL tables instead of a lake, and n8n or Dagster instead of Windmill; those integrations are not included or tested.
 
 Explore the [fully expanded architecture](https://cybersader.github.io/grc-analytics-workspace/architecture.html), including access-path options for home labs and teams. The Pages site is static: no workspace or services need to run. [Architecture notes](docs/architecture.md) remain available in the repository.
 

@@ -345,7 +345,7 @@
   <text class="tyc" x="204" y="942">container, included</text>
   <text class="t" x="204" y="967">Job runner: Windmill worker</text>
   <text class="s" x="204" y="992">Optional job: public fixtures → DuckLake → reporting.</text>
-  <text class="s" x="204" y="1015">DuckDB extensions download over HTTPS at runtime.</text>
+  <text class="s" x="204" y="1015">DuckDB extensions: one HTTPS download, then cached.</text>
   <text class="s" x="204" y="1038">No engine socket. Trusted operator code only.</text>
   <use href="#key" x="204" y="1054" width="20" height="16"/>
   <text class="kq" x="230" y="1066">Lake access key and DB logins kept as secret variables.</text>
