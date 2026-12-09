@@ -1,0 +1,402 @@
+{
+  "date": "2026-12-09",
+  "platform": "linux/amd64",
+  "source_revision": "d0a3f72eee83150473ad1c2ea725732975ed7bab",
+  "scanner": {
+    "version": "Version: 0.77.0",
+    "image_id": "88680d327125f9f581ab267f8a03047ade36124fa9007baee910cab639405c54",
+    "repo_digests": [
+      "docker.io/aquasec/trivy@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c",
+      "docker.io/aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+    ],
+    "db": {
+      "Version": 2,
+      "NextUpdate": "2026-12-10T19:19:53.61263485Z",
+      "UpdatedAt": "2026-12-09T19:19:53.61263495Z",
+      "DownloadedAt": "2026-12-09T21:42:43.830899153Z"
+    }
+  },
+  "method": {
+    "scan": "trivy image --image-src remote --scanners vuln --format json <tag@digest>; final hub scanned via podman save archive",
+    "sbom": "trivy image --format cyclonedx <same image or archive>",
+    "counts": "All reported package/vulnerability occurrences across result targets; not unique CVEs. fixable means FixedVersion is nonempty, not that a patched upstream image is published. No ignore-unfixed filter.",
+    "isolation": "Private rootless Podman store; host heavy-run queue; scanner 4 GiB, 3 CPUs, 256 PIDs, heavy-builds.slice; in-container timeout. No application services started.",
+    "users": "ImageConfig.config.User in each Trivy report; not runtime process identity. Empty value means root default.",
+    "supply_chain": "Cosign 3.1.6 verify on each pinned upstream digest; GitHub OIDC issuer and repository identity constraints. SeaweedFS constrained to exact release workflow/tag. Also legacy Cosign tags, OCI referrers (index and amd64 manifest), and embedded in-toto attestations. GHCR referrers returned 404. Artifact presence is not trust verification.",
+    "read_only_root": "Inferred write requirements in operations.md; not runtime-tested and not configured.",
+    "limitations": [
+      "Only linux/amd64 package contents scanned, not all platforms in multiarch index.",
+      "No live vulnerability exploitability, host-agent visibility, upgrade, restore or reboot test.",
+      "Build-stage Docker image findings do not all transfer to final hub: only docker binary is copied.",
+      "OpenLDAP is a disposable fixture, not an enterprise production directory.",
+      "SBOMs and raw JSON scan evidence retained locally; published hashes permit correlation."
+    ]
+  },
+  "images": [
+    {
+      "name": "marimo-sandbox",
+      "reference": "ghcr.io/marimo-team/marimo-sandbox:py3.13-marimo0.26.1@sha256:39632d796389fe98a7d7ee35ac5c0e1cd84a1883cb056b9283c50ed46ad6fc23",
+      "role": "runtime image",
+      "image_id": "sha256:d66beb2aba74628baa82b4943e5097694300f8318c621895ab471f1aef771bf0",
+      "platform_digest": "sha256:8bd6b234ce74b0cb11504800ea4243b9421b1cf509002108cf742aea5895e303",
+      "os": {
+        "Family": "debian",
+        "Name": "13.7"
+      },
+      "default_user": "appuser",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 86,
+        "MEDIUM": 168,
+        "LOW": 233,
+        "UNKNOWN": 60
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 19
+      },
+      "unique_cves": 225,
+      "scan_sha256": "8c00f2fa1473033b25c3dd2cc5013c8524d5f667c587538fd53d47c8447603ff",
+      "sbom_sha256": "7a0061605c901c5fe73649ade223d488dd73201a8de52db4a8f4c68741bfb335",
+      "sbom_components": 2423,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v1"
+      ],
+      "referrer_artifact_types": []
+    },
+    {
+      "name": "postgres",
+      "reference": "docker.io/library/postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+      "role": "runtime image",
+      "image_id": "sha256:fa7e2700e906190f900a3c9d47e87f9032cfa38b60d9ac25129a357f85c2da8c",
+      "platform_digest": "sha256:e80acae3f1109e8e4533618b594918936f2858c63afc7204c4773148a673add8",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 39,
+        "MEDIUM": 44,
+        "LOW": 16,
+        "UNKNOWN": 6
+      },
+      "fixable": {
+        "CRITICAL": 1,
+        "HIGH": 39
+      },
+      "unique_cves": 92,
+      "scan_sha256": "d6218f8281bd63c14a67edb5ac945b9da47099c4d0d0954f7d4b99dd66815301",
+      "sbom_sha256": "fd1432e47e5052a54261c85c2ebc38256347e91d3de9ebc2a16253f78a8cb65e",
+      "sbom_components": 51,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v0.2",
+        "https://spdx.dev/Document"
+      ],
+      "referrer_artifact_types": []
+    },
+    {
+      "name": "metabase",
+      "reference": "docker.io/metabase/metabase:v0.65.8.1@sha256:a1824206aecefa4451a4fe58aebd1490d370b6ec3cea71441134ce0d1d8dd581",
+      "role": "runtime image",
+      "image_id": "sha256:1289bcd9babeb6b89b18ce52bdeae86ab39826f7f15372830a5ec9b1fd777cad",
+      "platform_digest": "sha256:9822837343ab748a5fd530afd36d1bd9cfcfac65740d7ba10280683785662b0a",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 1,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 0
+      },
+      "unique_cves": 1,
+      "scan_sha256": "d68d748763f55046ce017384c332ea1b9c82fc5138844ea4b7bf2f492e3c906b",
+      "sbom_sha256": "d9fb4cb30c3fe32c0a01b82d40513f150595524f9572ea1954e9a31bdeedd636",
+      "sbom_components": 515,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v1"
+      ],
+      "referrer_artifact_types": [
+        "application/vnd.docker.attestation.manifest.v1+json"
+      ]
+    },
+    {
+      "name": "caddy",
+      "reference": "docker.io/library/caddy:2.10.2@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d",
+      "role": "runtime image",
+      "image_id": "sha256:aac61abc4024c323602ccb9ee38bd68b147601f518626b2a055e06944e01c510",
+      "platform_digest": "sha256:d8c17a862962def15cde69863a3a463f25a2664942eafd7bdbf050e9c3116b83",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.22.3"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 6,
+        "HIGH": 106,
+        "MEDIUM": 125,
+        "LOW": 56,
+        "UNKNOWN": 10
+      },
+      "fixable": {
+        "CRITICAL": 6,
+        "HIGH": 105
+      },
+      "unique_cves": 216,
+      "scan_sha256": "bec4602401b112ed0e5c7d4f65ba6679be59f1da5b9ba4ae553d1f040291c3e9",
+      "sbom_sha256": "d2c054dda02703bc4e8de7e0b2cfb1f66301db0dcb63aae6b2a7de57c4ea5c6e",
+      "sbom_components": 164,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v0.2",
+        "https://spdx.dev/Document"
+      ],
+      "referrer_artifact_types": []
+    },
+    {
+      "name": "seaweedfs",
+      "reference": "docker.io/chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d",
+      "role": "runtime image",
+      "image_id": "sha256:582faf4c14c7fa4e8a04b3f69e587f55fb6994b245fac9be47d669f126d587ef",
+      "platform_digest": "sha256:0d48da8af95e2ce80422102a17c7dada7b4b8afdec7458ed0a792846c3bb460d",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 7,
+        "MEDIUM": 4,
+        "LOW": 6,
+        "UNKNOWN": 9
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 7
+      },
+      "unique_cves": 15,
+      "scan_sha256": "af1bcc7e5adec0cbb4d09000650ba6205ace8d42bf744defe550060cf4a5c00a",
+      "sbom_sha256": "00f096f929bcf970cea673e294028fc590cf9ed4d3d0694721da5d6ead3e84ed",
+      "sbom_components": 293,
+      "cosign": "verified",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v1",
+        "https://spdx.dev/Document"
+      ],
+      "referrer_artifact_types": [
+        "application/vnd.docker.attestation.manifest.v1+json"
+      ],
+      "verified_identity": "https://github.com/seaweedfs/seaweedfs/.github/workflows/container_release_unified.yml@refs/tags/4.56",
+      "verified_issuer": "https://token.actions.githubusercontent.com"
+    },
+    {
+      "name": "windmill",
+      "reference": "ghcr.io/windmill-labs/windmill:1.896.0@sha256:484593f537d81a10cee2bfda5e9b99679b19848bb3cc6094e5a985d1a17efbee",
+      "role": "runtime image",
+      "image_id": "sha256:33ba15d82be7863cbbdbdf672dbdea6c5c20f2514d992407276e77c1474170e1",
+      "platform_digest": "sha256:27b1e047fcc3ff6db1e2d5d96ee8a7d98d80749cd9dc69f4beed043090dcbf41",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 5,
+        "HIGH": 348,
+        "MEDIUM": 1536,
+        "LOW": 1157,
+        "UNKNOWN": 153
+      },
+      "fixable": {
+        "CRITICAL": 2,
+        "HIGH": 199
+      },
+      "unique_cves": 2064,
+      "scan_sha256": "41ad148fbc84f4953c85442c67b4890c2572655d9ce2592bef6065fb6b987f13",
+      "sbom_sha256": "0089f7eb22646cb3a464a35f437de6c6aa33bdc162cdb163fa783e0cd808d64e",
+      "sbom_components": 1959,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v0.2"
+      ],
+      "referrer_artifact_types": []
+    },
+    {
+      "name": "openldap",
+      "reference": "docker.io/osixia/openldap:1.5.0@sha256:0de3850635911109f0daf8f5957808ec4f4eb827fbaaa339100b5f1bab925745",
+      "role": "disposable directory test fixture",
+      "image_id": "sha256:2da3cf664891c7393a5a2a1b0a4d7d354f7c63491fae94e0f60a2d66519865e1",
+      "platform_digest": null,
+      "os": {
+        "Family": "debian",
+        "Name": "10.8",
+        "EOSL": true
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 68,
+        "HIGH": 505,
+        "MEDIUM": 440,
+        "LOW": 73,
+        "UNKNOWN": 33
+      },
+      "fixable": {
+        "CRITICAL": 66,
+        "HIGH": 449
+      },
+      "unique_cves": 478,
+      "scan_sha256": "25946d2dbbc2f8f850b70082ce8e4935ae90cc113cd2e37b9ea39e5f1acff152",
+      "sbom_sha256": "a1c20437daafb960dd23de958c44f6d4ea72162e921e25540927c7784f2cdaac",
+      "sbom_components": 227,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [],
+      "referrer_artifact_types": []
+    },
+    {
+      "name": "keycloak",
+      "reference": "quay.io/keycloak/keycloak:26.8.2@sha256:410dba713cf9941eb26caf66ab3e382d7a5600b478906f476345503432cfaa51",
+      "role": "runtime image",
+      "image_id": "sha256:606f606a94c0183c056f491c1c29c14295d5d852fc83160d5f86df39c8594971",
+      "platform_digest": null,
+      "os": {
+        "Family": "redhat",
+        "Name": "9.9"
+      },
+      "default_user": "1000",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 2,
+        "MEDIUM": 30,
+        "LOW": 33,
+        "UNKNOWN": 0
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 1
+      },
+      "unique_cves": 38,
+      "scan_sha256": "9fc7e6c656a005f23b078860e77fa6f6f78f139ec4261e3b84dc02136bb21f2b",
+      "sbom_sha256": "1956edfdf887ab2c8d730432425d019058bc14e0e4c6a47f4bb88de946f5c3ce",
+      "sbom_components": 560,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [],
+      "referrer_artifact_types": [
+        "application/vnd.docker.attestation.manifest.v1+json"
+      ]
+    },
+    {
+      "name": "docker",
+      "reference": "docker.io/library/docker:28.5.2-cli@sha256:625d9431a9f54c5a2bc90f24f0e1c3d55b1349fd857dd85035f98c2c9acbdd4d",
+      "role": "build stage only",
+      "image_id": "sha256:5e4cb425bfc36467fc053c4c826eb4c02bab2f706f3b7e6f7584315e67271c6a",
+      "platform_digest": "sha256:cd58b396e427d1ee8cddcc3f3b7e8d8c2ba45755c5dd5b821b6e615e1ccf4586",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.22.2"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 10,
+        "HIGH": 204,
+        "MEDIUM": 224,
+        "LOW": 83,
+        "UNKNOWN": 24
+      },
+      "fixable": {
+        "CRITICAL": 10,
+        "HIGH": 200
+      },
+      "unique_cves": 268,
+      "scan_sha256": "5a50a19d554859c528a2026ff2461bab40f49e4e5b8c31a1299f9f5b53b87e93",
+      "sbom_sha256": "fc111ffb79192cd7e162217ce0a1609f52153341b9b9fdb2a7138f42b5567a74",
+      "sbom_components": 376,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v0.2"
+      ],
+      "referrer_artifact_types": []
+    },
+    {
+      "name": "marimohub",
+      "reference": "ghcr.io/marimo-team/marimohub:0.7.3@sha256:9813b523d10e5ef80055de7283d0f8efaa87038b706e2b466bb31afd88a519c8",
+      "role": "base of custom hub",
+      "image_id": "sha256:68fd7d0585b1755775e3554786bd415dd38d0b5e25ac6b216334afb3988eb970",
+      "platform_digest": "sha256:2553cede0da0a50776b8ab1918602a1de230d790583a20877fc048c0c5de576a",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 75,
+        "MEDIUM": 88,
+        "LOW": 83,
+        "UNKNOWN": 17
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 29
+      },
+      "unique_cves": 140,
+      "scan_sha256": "2344f64e1f55d238895eddd0459c61d6bc3bf30dc8c56d6e6869dcf7b048289e",
+      "sbom_sha256": "0fa4f783336bef766907572788a462c116baeabb6470043ad8b8841c54575398",
+      "sbom_components": 225,
+      "cosign": "no signatures found",
+      "observed_predicate_types": [
+        "https://slsa.dev/provenance/v1"
+      ],
+      "referrer_artifact_types": []
+    },
+    {
+      "name": "hub-built",
+      "reference": "localhost/grc-stack-hub:0.7.3-cli28.5.2",
+      "role": "runtime image",
+      "image_id": "sha256:03b3b4e1ed5f5349b4df7014332d3ddc8aff95d6e04d029fbf79c1e57be45120",
+      "platform_digest": null,
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 100,
+        "MEDIUM": 110,
+        "LOW": 85,
+        "UNKNOWN": 23
+      },
+      "fixable": {
+        "CRITICAL": 1,
+        "HIGH": 54
+      },
+      "unique_cves": 196,
+      "scan_sha256": "ab7d99892cd17af3b05e97df50cd250edd8dd9494b52213b278812a06ca89a27",
+      "sbom_sha256": "e14ad8536c8ef16d1727631b0ab4c150e5a2e4762ce1caa0794710a597176956",
+      "sbom_components": 227,
+      "cosign": "local build, unsigned",
+      "observed_predicate_types": [],
+      "referrer_artifact_types": [],
+      "local_repo_digest": [
+        "localhost/grc-stack-hub@sha256:0910b339ffe25f47b3ad558486b652328e0e0afba0f412e12f22d76b882887fb"
+      ],
+      "build_inputs": [
+        "docker.io/library/docker:28.5.2-cli@sha256:625d9431a9f54c5a2bc90f24f0e1c3d55b1349fd857dd85035f98c2c9acbdd4d",
+        "ghcr.io/marimo-team/marimohub:0.7.3@sha256:9813b523d10e5ef80055de7283d0f8efaa87038b706e2b466bb31afd88a519c8"
+      ]
+    }
+  ]
+}

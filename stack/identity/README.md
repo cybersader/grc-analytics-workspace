@@ -11,6 +11,12 @@
 
 No gateway, certificates, app provisioning, host-specific network configuration or lifecycle automation is bundled. The base quickstart does not enable this add-on. Starting these services alone does **not** change who can access the existing apps.
 
+## Use your enterprise directory
+
+The OpenLDAP container is a **disposable test fixture, not a production component**; its scan findings do not apply to an enterprise deployment using its own directory. Point Metabase OSS at **Active Directory over LDAPS** (SSL, normally port 636, trusted CA and least-privilege bind); use Keycloak LDAP federation to AD for the OIDC apps. For **Entra ID or Okta**, use Keycloak identity brokering or direct app OIDC where that app/edition supports it, not a blanket OIDC claim for Metabase OSS. See [Keycloak administration](https://www.keycloak.org/docs/latest/server_admin/index.html).
+
+Illustrative Metabase AD user filter (replace the admission-group DN): `(&(objectCategory=person)(objectClass=user)(sAMAccountName={login})(!(userAccountControl:1.2.840.113556.1.4.803:=2))(memberOf:1.2.840.113556.1.4.1941:=CN=grc-analytics-access,OU=Groups,DC=example,DC=test))`. Ordinary `(memberOf=...)` checks direct membership; [Microsoft's matching-rule-in-chain](https://learn.microsoft.com/en-us/windows/win32/adsi/search-filter-syntax) follows nested memberships. [Metabase substitutes `{login}`](https://github.com/metabase/metabase/blob/v0.65.8.1/docs/people-and-groups/ldap.md). This only gates login: configure and test group-to-role mapping separately. **Not lab-tested against real AD, Entra ID or Okta.**
+
 ## Prepare a disposable evaluation
 
 Use the existing dedicated rootless engine and base environment described in [setup](../README.md). Add these values to your ignored `stack/.env` (mode 0600), without sharing the file:

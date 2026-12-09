@@ -104,6 +104,10 @@ PostgreSQL initializes only on an empty volume. If the very first start fails pa
 
 The [identity guide](../docs/identity.md) covers flat groups, measured synthetic joiner/mover/leaver behavior and the offboarding checklist. The [Keycloak + directory add-on](identity/README.md) is a separate, stock-image Compose override with no new host ports. It does not change this stack's default logins: ingress, app mappings and lifecycle controls are adopter work. A fresh-clone run of the public add-on passed sign-in, role, outsider and demotion checks.
 
+## Enterprise patching
+
+Follow the [enterprise operations guide](../docs/operations.md) for backup → reviewed tag/digest update → isolated upgrade test → promotion or coordinated restore. It includes measured image findings, SBOM/signature limits, enterprise registry and host-patching integration. No automatic updater or new security service is bundled.
+
 ## Data, roles and persistence
 
 `init.sql` runs only on an empty PostgreSQL volume. It creates separate application databases, `reporting.casebook` owned by `casebook_publisher`, and `reporting.analyst_sandbox` owned by `analyst_sandbox_writer`. The reader gets SELECT on new tables. The publisher is not a cluster superuser. The optional sample loader uses that publisher role over the PostgreSQL container's local socket; no database port is published.

@@ -21,6 +21,12 @@ Use `grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin` and `g
 
 **Your IdP:** Keycloak can broker Entra ID or Okta. Okta has no internal nested groups; AD imports can flatten nested membership. Prefer narrowly scoped, flat app groups and test missing/over-limit claims. Authelia is an alternative LDAP-backed gate/OIDC provider, but cannot broker an upstream OIDC provider such as Okta. These alternatives are not configured here.
 
+## Use your enterprise directory
+
+Use existing **Active Directory over LDAPS** for Metabase OSS (SSL, normally port 636, trusted CA, least-privilege bind), and Keycloak LDAP federation to AD for the OIDC apps. Alternatively, Keycloak can broker **Entra ID or Okta**, or an app can connect directly when its edition supports that provider; this does not add generic OIDC to Metabase OSS. The included OpenLDAP is a disposable test fixture, not an enterprise directory recommendation. [Metabase LDAP](https://github.com/metabase/metabase/blob/v0.65.8.1/docs/people-and-groups/ldap.md) and [Keycloak federation/brokering](https://www.keycloak.org/docs/latest/server_admin/index.html).
+
+Illustrative AD Metabase user filter, replacing the group DN with your app-admission group: `(&(objectCategory=person)(objectClass=user)(sAMAccountName={login})(!(userAccountControl:1.2.840.113556.1.4.803:=2))(memberOf:1.2.840.113556.1.4.1941:=CN=grc-analytics-access,OU=Groups,DC=example,DC=test))`. Use `(memberOf=...)` for direct membership only; Microsoft's [matching-rule-in-chain](https://learn.microsoft.com/en-us/windows/win32/adsi/search-filter-syntax) follows nested DN memberships. This is a login eligibility filter, not automatic nested-group role mapping: configure/test app group grants separately. **Not lab-tested against real AD, Entra ID or Okta.**
+
 ## Measured synthetic observations
 
 One-instance lab observations, **not guarantees, default settings or production SLAs**. Tested: Metabase OSS 0.65.8.1, marimohub 0.7.3, Windmill CE 1.896.0, Keycloak 26.8.2 and oauth2-proxy 7.13.0. Deliberately short test settings: hub credential/group lifetime 300 seconds, gateway expiry 300 seconds and refresh 60 seconds, Keycloak access token 60 seconds, Metabase session age 5 minutes, Windmill session age 300 seconds.

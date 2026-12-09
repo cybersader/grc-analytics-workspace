@@ -32,6 +32,10 @@ These settings require live inspection on the adopting machine. In particular, a
 - **Restore and upgrades:** back up the PostgreSQL lake index and SeaweedFS object volume consistently, plus reporting, notebook projects and encryption keys. Test a restore onto a blank machine. Lake and reporting commits are separate; test failed publication and retry. Review pinned image updates, runtime extension supply chains and image licenses before use.
 - **Operational limits:** establish quotas, trusted job authors, audit retention and an incident-response process appropriate to the adopting environment. This starter implements no assurance program.
 
+## Image and patch acceptance
+
+The [enterprise operations guide](operations.md) records the 2026-12-09 image scan, SBOM/signature evidence and backup/upgrade/rollback procedure. Current runtime images have fixable critical/high package findings; immutable pins are not a clean security baseline. OpenLDAP findings concern only the disposable test fixture, not an enterprise directory. No automatic updating, signature enforcement or read-only-root guarantee is configured. Apply the adopting organization's registry, vulnerability, signing and exception policies before use.
+
 ## Acceptance evidence an adopter should collect
 
 Record the runtime version, synthetic fixture revision, commands, expected result and observed result. Check unauthorized requests, restricted database writes, actual kernel CPU/memory/process settings, privilege flags, network reachability, session termination and restart persistence. Test backup restoration separately. Do not include credentials, private endpoints or real records in public reports.

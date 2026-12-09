@@ -12,10 +12,13 @@ HERE = Path(__file__).resolve().parent
 PAGES = {
     'security-status': 'Security status and adoption checklist',
     'identity': 'Optional identity and offboarding',
+    'operations': 'Enterprise patching and container security',
 }
 
 
 def inline(text):
+    for name in PAGES:
+        text = text.replace(f']({name}.md)', f']({name}.html)')
     text = escape(text)
     text = text.replace('](../stack/', '](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/')
     text = re.sub(r'`([^`]+)`', r'<code>\1</code>', text)
