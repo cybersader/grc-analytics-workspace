@@ -12,7 +12,7 @@ Metabase provides visual questions, pivots, dashboards and written findings. mar
 <a href="https://cybersader.github.io/grc-analytics-workspace/architecture.html">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workspace-architecture-dark.svg">
-  <img alt="Open the detailed architecture. Analysts' browsers reach reports and Python investigations through a chosen access path. Shared reporting tables receive included sample data; the recommended DuckLake default combines a PostgreSQL index and Parquet on SeaweedFS, with Windmill jobs and alternatives shown separately." src="docs/assets/workspace-architecture-light.svg">
+  <img alt="Open the detailed architecture. Analysts' browsers reach reports and Python investigations through a chosen access path, with optional Keycloak and directory identity shown separately from default logins. Shared reporting tables receive included sample data; the recommended DuckLake default combines a PostgreSQL index and Parquet on SeaweedFS, with Windmill jobs and alternatives shown separately." src="docs/assets/workspace-architecture-light.svg">
 </picture>
 </a>
 <!-- architecture:end -->
@@ -29,6 +29,7 @@ Explore the [fully expanded architecture](https://cybersader.github.io/grc-analy
 - **First-start content:** reporting tables, seven saved Metabase questions and a starter dashboard. A vendor-match notebook is included for manual import.
 - **One custom piece:** a four-line hub image recipe adds the Docker CLI required by upstream marimohub. No custom notebook or worker image.
 - **Generic security guidance:** documented limits rather than a claim of hardened isolation.
+- **Optional identity:** [group pattern, measured lab cutoffs and offboarding checklist](docs/identity.md), plus a [stock Keycloak + directory add-on](stack/identity/README.md). Public app wiring remains adopter-owned; default logins are unchanged.
 
 This is an analysis pattern, not compliance certification, an evidence-approval system or a case-management product. Authorization, data separation and attribution requirements must be assessed by each adopter.
 

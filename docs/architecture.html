@@ -195,21 +195,26 @@
   <rect class="pill-wa" x="162" y="404" width="43" height="17" rx="8.5"/><text class="pill-t mid" x="183.5" y="416">TO DO</text>
 
   <path id="ingress-identity" data-edge="ingress-identity" data-from="ingress-options" data-to="identity-options" data-label="Optional identity integration" data-protocol="OIDC / gate authentication" data-key-notes="Identity provider client credentials are an adoption decision." class="a opt" d="M120,570 V592" marker-end="url(#m-mu)"/>
-  <rect id="identity-options" data-node="identity-options" data-label="Gate / directory sign-in" data-type="identity choices" data-group="way-in" data-status="to-do" class="gate" x="24" y="594" width="192" height="120" rx="14"/>
-  <text class="ty" x="38" y="613">identity choices</text>
-  <text class="t" style="font-size:13px" x="38" y="630">Gate / directory sign-in</text>
-  <rect id="gate-passwords-default" data-node="gate-passwords-default" data-label="Per-person gate passwords (default)" data-type="password authentication" data-group="way-in" data-status="to-do" class="tyb" x="38" y="638" width="164" height="28" rx="8"/>
-  <text class="cs mid" style="font-size:10px" x="120" y="650">Per-person gate passwords</text>
-  <text class="s mid" style="font-size:9px" x="120" y="661">default: one operator provisioned</text>
-  <rect id="oidc-option" data-node="oidc-option" data-label="OIDC identity provider (option)" data-type="identity provider option" data-group="way-in" data-status="to-do" class="tyb" x="38" y="673" width="164" height="32" rx="8"/>
-  <text class="cs mid" style="font-size:10px" x="120" y="686">OIDC IdP (option, untested)</text>
-  <text class="s mid" style="font-size:9px" x="120" y="699">Authentik / Keycloak / your IdP</text>
+  <rect id="identity-options" data-node="identity-options" data-label="Identity (optional): Keycloak + directory" data-type="identity choices" data-group="way-in" data-status="to-do" class="gate" x="24" y="594" width="192" height="120" rx="14"/>
+  <text class="t" style="font-size:13px" x="38" y="614">Identity (optional)</text>
+  <text class="c" x="38" y="632">Keycloak + directory</text>
+  <text class="s" style="font-size:9px" x="38" y="647">Lab pattern; public wiring to do</text>
+  <rect id="oidc-option" data-node="oidc-option" data-label="Your IdP: Entra ID, Okta (option)" data-type="identity provider option" data-group="way-in" data-status="planned" class="tyb" x="38" y="655" width="98" height="32" rx="8"/>
+  <text class="cs mid" style="font-size:9px" x="87" y="667">Your IdP (option)</text>
+  <text class="s mid" style="font-size:9px" x="87" y="680">Entra ID, Okta</text>
+  <rect id="authelia-option" data-node="authelia-option" data-label="Authelia (alternative, no upstream OIDC brokering)" data-type="identity provider option" data-group="way-in" data-status="planned" class="tyb" x="142" y="655" width="60" height="32" rx="8"/>
+  <text class="cs mid" style="font-size:9px" x="172" y="667">Authelia</text>
+  <text class="s mid" style="font-size:9px" x="172" y="680">(option)</text>
+  <text class="s" style="font-size:9px" x="38" y="704">Windmill roles remain manual</text>
   <rect class="pill-wa" x="162" y="586" width="43" height="17" rx="8.5"/><text class="pill-t mid" x="183.5" y="598">TO DO</text>
 
   <!-- The chosen path reaches the apps; optional ingress and identity need adoption work. -->
   <path id="access-metabase" data-edge="access-metabase" data-from="access-path" data-to="metabase" data-label="Browser access" data-protocol="HTTP(S)" data-key-notes="Metabase application login." class="a fg" d="M216,300 H234 Q242,300 242,292 V180 Q242,172 250,172 H268" marker-end="url(#m-fg)"/>
   <path id="access-gate" data-edge="access-gate" data-from="access-path" data-to="signin-gate" data-label="Browser access" data-protocol="HTTP(S)" data-key-notes="Named gate password; starter provisions one operator." class="a fg" d="M242,300 V606 Q242,614 250,614 H282" marker-end="url(#m-fg)"/>
-  <path id="identity-gate" data-edge="identity-gate" data-from="identity-options" data-to="signin-gate" data-label="Optional authenticated identity" data-protocol="OIDC / proxy headers" data-key-notes="Not configured or tested for directory sign-in." class="a opt" d="M216,650 H234 Q242,650 242,642 V614"/>
+  <path id="identity-metabase" data-edge="identity-metabase" data-from="identity-options" data-to="metabase" data-label="Directory login and group mapping" data-protocol="LDAP" data-key-notes="Optional directory bind; group synchronization at login. Public app wiring not included." class="a opt" d="M216,625 H222 V236 H268" marker-end="url(#m-mu)"/>
+  <text class="l mu" style="font-size:9px" x="226" y="231">LDAP</text>
+  <path id="identity-hub" data-edge="identity-hub" data-from="identity-options" data-to="marimohub" data-label="Native OIDC and group claims" data-protocol="OIDC" data-key-notes="Confidential client; existing app credentials and direct grants need separate offboarding." class="a opt" d="M216,693 H262 V280 H268" marker-end="url(#m-mu)"/>
+  <text class="l mu" style="font-size:9px" x="228" y="275">OIDC</text>
   <circle class="dot" cx="242" cy="300" r="3.4"/>
 
   <!-- ============ WORK ============ -->
@@ -531,7 +536,7 @@
   <p><strong>Runtime acceptance on a clean host is pending.</strong> The only custom image piece is a four-line hub Docker CLI add-on. All other application images are stock. TO DO labels retain the adopting deployment's acceptance work.</p>
   <h3>Access path: choose for your environment</h3>
   <p>Analysts use browsers on their own devices. The starter publishes application ports on the deployment host's loopback only; that is a binding default, not a restriction on the architecture. A private LAN, Tailscale or another VPN, or a reverse proxy can provide a network path when an adopter configures and validates it. Home-lab ingress options include Nginx Proxy Manager and Caddy; team options include Traefik or an existing web firewall. These are examples, not exclusive categories. A reverse proxy is not automatically a web application firewall. None of these alternative ingress integrations is configured or tested here.</p>
-  <p>The default gate uses passwords for named people; this starter provisions only one operator. Add individual accounts and test their lifecycle before sharing it. Directory sign-in through OIDC is an untested option, for example Authentik, Keycloak or your existing identity provider. Metabase retains its own application login. The bundled Caddy gate configuration is distinct from adopting Caddy as a remote HTTPS reverse proxy.</p>
+  <p>The default gate uses passwords for named people; this starter provisions only one operator. The <a href="identity.html">optional identity guide</a> covers the lab-tested Keycloak + directory pattern: OIDC for marimohub, LDAP for Metabase, manual Windmill roles. Its public add-on leaves ingress and app wiring to the adopter. Your IdP (Entra ID or Okta) and Authelia are alternatives, not configured integrations. Authelia cannot broker upstream OIDC. The bundled Caddy gate remains distinct from a remote HTTPS reverse proxy.</p>
   <h3>Sample data (included)</h3>
   <p><code>scripts/quickstart --demo</code> checks for <code>casebook.publish_status</code>. If absent, it runs <code>scripts/publish_demo.py</code> locally through uv. DuckDB evaluates <code>fixtures/synthetic/seed.sql</code> in memory, without an extension or storage service. Quickstart sends the resulting transaction and COPY rows to <code>psql -U casebook_publisher -d reporting</code> through <code>compose exec -T postgres</code>. This non-superuser owns only the reporting schema. Sample data is loaded once at setup, not scheduled in Windmill.</p>
   <h3>Your jobs, optional add-ons</h3>

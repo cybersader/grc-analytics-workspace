@@ -1,0 +1,68 @@
+# Synthetic accounts have no password and cannot bind until one is assigned.
+# This bootstrap seed applies only to an empty directory volume.
+dn: ou=people,dc=example,dc=test
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=example,dc=test
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=viewer,ou=people,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: viewer
+cn: Example Viewer
+sn: Viewer
+givenName: Example
+mail: viewer@example.test
+employeeType: active
+
+dn: uid=editor,ou=people,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: editor
+cn: Example Editor
+sn: Editor
+givenName: Example
+mail: editor@example.test
+employeeType: active
+
+dn: uid=administrator,ou=people,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: administrator
+cn: Example Administrator
+sn: Administrator
+givenName: Example
+mail: administrator@example.test
+employeeType: active
+
+dn: uid=outsider,ou=people,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: outsider
+cn: Example Outsider
+sn: Outsider
+givenName: Example
+mail: outsider@example.test
+employeeType: active
+
+dn: cn=grc-analytics-viewer,ou=groups,dc=example,dc=test
+objectClass: groupOfNames
+cn: grc-analytics-viewer
+member: uid=viewer,ou=people,dc=example,dc=test
+member: uid=editor,ou=people,dc=example,dc=test
+member: uid=administrator,ou=people,dc=example,dc=test
+
+dn: cn=grc-analytics-editor,ou=groups,dc=example,dc=test
+objectClass: groupOfNames
+cn: grc-analytics-editor
+member: uid=editor,ou=people,dc=example,dc=test
+member: uid=administrator,ou=people,dc=example,dc=test
+
+dn: cn=grc-analytics-admin,ou=groups,dc=example,dc=test
+objectClass: groupOfNames
+cn: grc-analytics-admin
+member: uid=administrator,ou=people,dc=example,dc=test
+
+dn: cn=grc-windmill-author,ou=groups,dc=example,dc=test
+objectClass: groupOfNames
+cn: grc-windmill-author
+member: uid=administrator,ou=people,dc=example,dc=test

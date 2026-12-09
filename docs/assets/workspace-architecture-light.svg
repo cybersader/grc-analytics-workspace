@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1040" viewBox="0 0 1080 1040" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1210" viewBox="0 0 1080 1210" role="img" aria-labelledby="title description">
 <title id="title">GRC Analytics Workspace overview</title>
-<desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. Both use PostgreSQL. Included sample data loads fake GRC records once at setup. Windmill starts empty for your jobs. The recommended default is DuckLake: a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler. Storage, history and scheduler alternatives are not included or tested. The full architecture explains protocols, credentials and unverified protections.</desc>
+<desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. An optional Keycloak and directory pattern supplies LDAP to Metabase and OIDC to marimohub; public app wiring remains adopter work. Entra ID, Okta and Authelia are alternatives. Both apps use PostgreSQL. Included sample data loads fake GRC records once at setup. Windmill starts empty for your jobs. The recommended default is DuckLake: a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler. Storage, history and scheduler alternatives are not included or tested. The full architecture explains protocols, credentials and unverified protections.</desc>
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path class="arrow" d="M0,0 L10,5 L0,10 Z"/></marker></defs><style>
 text { fill:#18202c; font-family:system-ui,sans-serif; font-size:20px; text-anchor:middle; }
 .title { font-size:28px; font-weight:700; text-anchor:start; }
@@ -11,14 +11,26 @@ text { fill:#18202c; font-family:system-ui,sans-serif; font-size:20px; text-anch
 .line { fill:none; stroke:#536171; stroke-width:2; }
 .future { stroke-dasharray:6 5; }
 .arrow { fill:#536171; }
-</style><rect width="1080" height="1040" fill="#f7f8fa"/>
+</style><rect width="1080" height="1210" fill="#f7f8fa"/>
 <text class="title" x="24" y="42">GRC Analytics Workspace</text>
 <rect class="panel" x="24" y="72" width="1032" height="64" rx="12"/>
 <text class="small" style="font-size:12px" x="540" y="91">person, laptop</text>
 <text class="heading" x="540" y="119">Analysts' browsers</text>
 <text class="small" x="540" y="161">HTTP(S), via loopback, VPN or your reverse proxy</text>
-<path class="line" d="M276,136 V176" marker-end="url(#arrow)"/>
-<path class="line" d="M802,136 V176" marker-end="url(#arrow)"/>
+<path class="line future" d="M276,136 V176" marker-end="url(#arrow)"/>
+<path class="line future" d="M802,136 V176" marker-end="url(#arrow)"/>
+<rect class="panel future" x="24" y="178" width="1032" height="126" rx="12"/>
+<text class="heading" x="540" y="208">Identity (optional): Keycloak + directory</text>
+<text class="small" style="font-size:14px" x="540" y="233">Lab-tested pattern, public app wiring to do. Base logins unchanged.</text>
+<rect class="card" x="180" y="249" width="350" height="38" rx="9"/>
+<text class="small" style="font-size:14px" x="355" y="273">Your IdP (option): Entra ID, Okta</text>
+<rect class="card" x="550" y="249" width="350" height="38" rx="9"/>
+<text class="small" style="font-size:14px" x="725" y="273">Authelia (alternative, LDAP-backed)</text>
+<path class="line future" d="M276,304 V346" marker-end="url(#arrow)"/>
+<path class="line future" d="M802,304 V346" marker-end="url(#arrow)"/>
+<text class="small" style="font-size:14px" x="405" y="331">LDAP, group mapping</text>
+<text class="small" style="font-size:14px" x="913" y="331">OIDC, group claims</text>
+<g transform="translate(0,170)">
 <rect class="card" x="24" y="178" width="504" height="80" rx="12"/>
 <text class="heading" x="276" y="212">Reports and dashboards</text>
 <text class="small" x="276" y="241">Metabase OSS</text>
@@ -44,7 +56,7 @@ text { fill:#18202c; font-family:system-ui,sans-serif; font-size:20px; text-anch
 <text class="small" x="804" y="510">Optional lake example: code you own</text>
 <text class="small" x="804" y="534">Fixtures → DuckLake → reporting</text>
 <text class="small" x="804" y="558">Add-ons: one download, then cached</text>
-<text class="small" style="font-size:14px" x="804" y="593">Trusted job authors only</text>
+<text class="small" style="font-size:14px" x="804" y="593">Trusted authors, manual roles even with OIDC</text>
 <text class="small" x="276" y="545">Vendor assurance, access reviews,</text>
 <text class="small" x="276" y="569">policy attestations</text>
 <text class="small" style="font-size:14px" x="276" y="593">Restricted publisher role, not an administrator</text>
@@ -73,4 +85,5 @@ text { fill:#18202c; font-family:system-ui,sans-serif; font-size:20px; text-anch
 <text class="small" style="font-size:14px" x="540" y="950">GRC tools, ticketing, identity providers, security tools, spreadsheets</text>
 <text class="small" style="font-size:14px" x="540" y="993">Runtime acceptance on a clean host is pending. Synthetic data only.</text>
 <text class="small" style="font-size:14px" x="540" y="1018">Only custom image piece: hub Docker CLI add-on. Full architecture retains protections marked TO DO.</text>
+</g>
 </svg>

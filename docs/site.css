@@ -10,3 +10,7 @@ img { width:100%; height:auto; }
 .muted { color:var(--muted); font-size:14px; }
 code { font-size:.88em; overflow-wrap:anywhere; }
 nav { border-bottom:1px solid var(--line); padding-bottom:12px; }
+.table-scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:15px; line-height:1.5; }
+th, td { text-align:left; vertical-align:top; padding:10px; border-bottom:1px solid var(--line); }
+th { font-weight:650; }

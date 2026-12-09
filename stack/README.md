@@ -100,6 +100,10 @@ PostgreSQL initializes only on an empty volume. If the very first start fails pa
 - **Demo with nothing to keep:** `docker compose --env-file stack/.env -f stack/compose.yaml down --volumes`, then rerun the quickstart.
 - **Anything with real data:** never use `--volumes`. Restore from backup, or have a database administrator apply the missing parts of `init.sql`.
 
+## Optional identity
+
+The [identity guide](../docs/identity.md) covers flat groups, measured synthetic joiner/mover/leaver behavior and the offboarding checklist. The [Keycloak + directory add-on](identity/README.md) is a separate, stock-image Compose override with no new host ports. It does not change this stack's default logins: ingress, app mappings and lifecycle controls are adopter work. The pattern was lab-tested; the public adaptation has static validation only.
+
 ## Data, roles and persistence
 
 `init.sql` runs only on an empty PostgreSQL volume. It creates separate application databases, `reporting.casebook` owned by `casebook_publisher`, and `reporting.analyst_sandbox` owned by `analyst_sandbox_writer`. The reader gets SELECT on new tables. The publisher is not a cluster superuser. The optional sample loader uses that publisher role over the PostgreSQL container's local socket; no database port is published.

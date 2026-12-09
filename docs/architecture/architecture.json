@@ -8,7 +8,7 @@
       "label": "Way in",
       "group": "way-in",
       "type": "group",
-      "details": "WAY IN\nperson, laptop\nAnalysts' browsers\nHTTP(S)\nnetwork choice\nAccess path (you choose)\nLoopback only (default)\npublished on this host only\nTailscale / VPN\n(option)\nLAN\nNetwork options: secure ingress\nnot configured or tested here\ningress options\nProxy / web firewall\nhome lab\nteam\nNginx Proxy\nManager (option)\nTraefik\nCaddy\nExisting WAF\nOptions untested; proxy ≠ WAF\nTO DO\nidentity choices\nGate / directory sign-in\nPer-person gate passwords\ndefault: one operator provisioned\nOIDC IdP (option, untested)\nAuthentik / Keycloak / your IdP",
+      "details": "WAY IN\nperson, laptop\nAnalysts' browsers\nHTTP(S)\nnetwork choice\nAccess path (you choose)\nLoopback only (default)\npublished on this host only\nTailscale / VPN\n(option)\nLAN\nNetwork options: secure ingress\nnot configured or tested here\ningress options\nProxy / web firewall\nhome lab\nteam\nNginx Proxy\nManager (option)\nTraefik\nCaddy\nExisting WAF\nOptions untested; proxy ≠ WAF\nTO DO\nIdentity (optional)\nKeycloak + directory\nLab pattern; public wiring to do\nYour IdP (option)\nEntra ID, Okta\nAuthelia\nWindmill roles remain manual\nLDAP\nOIDC",
       "status": "to-do",
       "bounds": {
         "x": 12.0,
@@ -239,10 +239,10 @@
     },
     {
       "id": "identity-options",
-      "label": "Gate / directory sign-in",
+      "label": "Identity (optional): Keycloak + directory",
       "group": "way-in",
       "type": "identity choices",
-      "details": "identity choices\nGate / directory sign-in\nPer-person gate passwords\ndefault: one operator provisioned\nOIDC IdP (option, untested)\nAuthentik / Keycloak / your IdP\nTO DO",
+      "details": "Identity (optional)\nKeycloak + directory\nLab pattern; public wiring to do\nYour IdP (option)\nEntra ID, Okta\nAuthelia\n(option)\nWindmill roles remain manual\nTO DO",
       "status": "to-do",
       "bounds": {
         "x": 24.0,
@@ -253,31 +253,31 @@
       "parent": "group-way-in"
     },
     {
-      "id": "gate-passwords-default",
-      "label": "Per-person gate passwords (default)",
+      "id": "oidc-option",
+      "label": "Your IdP: Entra ID, Okta (option)",
       "group": "way-in",
-      "type": "password authentication",
-      "details": "Per-person gate passwords\ndefault: one operator provisioned",
-      "status": "to-do",
+      "type": "identity provider option",
+      "details": "Your IdP (option)\nEntra ID, Okta",
+      "status": "planned",
       "bounds": {
         "x": 38.0,
-        "y": 638.0,
-        "width": 164.0,
-        "height": 28.0
+        "y": 655.0,
+        "width": 98.0,
+        "height": 32.0
       },
       "parent": "identity-options"
     },
     {
-      "id": "oidc-option",
-      "label": "OIDC identity provider (option)",
+      "id": "authelia-option",
+      "label": "Authelia (alternative, no upstream OIDC brokering)",
       "group": "way-in",
       "type": "identity provider option",
-      "details": "OIDC IdP (option, untested)\nAuthentik / Keycloak / your IdP",
-      "status": "to-do",
+      "details": "Authelia\n(option)",
+      "status": "planned",
       "bounds": {
-        "x": 38.0,
-        "y": 673.0,
-        "width": 164.0,
+        "x": 142.0,
+        "y": 655.0,
+        "width": 60.0,
         "height": 32.0
       },
       "parent": "identity-options"
@@ -1010,12 +1010,22 @@
       "bidirectional": false
     },
     {
-      "id": "identity-gate",
+      "id": "identity-metabase",
       "from": "identity-options",
-      "to": "signin-gate",
-      "label": "Optional authenticated identity",
-      "protocol": "OIDC / proxy headers",
-      "key_notes": "Not configured or tested for directory sign-in.",
+      "to": "metabase",
+      "label": "Directory login and group mapping",
+      "protocol": "LDAP",
+      "key_notes": "Optional directory bind; group synchronization at login. Public app wiring not included.",
+      "optional": true,
+      "bidirectional": false
+    },
+    {
+      "id": "identity-hub",
+      "from": "identity-options",
+      "to": "marimohub",
+      "label": "Native OIDC and group claims",
+      "protocol": "OIDC",
+      "key_notes": "Confidential client; existing app credentials and direct grants need separate offboarding.",
       "optional": true,
       "bidirectional": false
     },

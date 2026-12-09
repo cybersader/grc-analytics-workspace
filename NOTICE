@@ -38,6 +38,12 @@ Primary components and upstream license references:
 * Psycopg (optional lake example): LGPL-3.0; binary distribution dependencies
   have additional terms.
   https://www.psycopg.org/psycopg3/docs/basic/install.html
+* Keycloak (optional identity example): Apache-2.0.
+  https://github.com/keycloak/keycloak/blob/26.8.2/LICENSE.txt
+* OpenLDAP (optional synthetic directory): OpenLDAP Public License.
+  https://www.openldap.org/software/release/license.html
+  The osixia image and its packaging have additional license/dependency terms:
+  https://github.com/osixia/docker-openldap
 * bcrypt: Apache-2.0.
   https://github.com/pyca/bcrypt/blob/main/LICENSE
 * Python: Python Software Foundation license terms.

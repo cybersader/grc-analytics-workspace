@@ -36,8 +36,16 @@ def main():
     for path, expected in module['render']():
         assert path.read_text() == expected, f'Regenerate {path.name}'
     page_builder = runpy.run_path(str(ROOT / 'docs/build_pages.py'))
-    path, expected = page_builder['render']()
-    assert path.read_text() == expected, f'Regenerate {path.name}'
+    for name in page_builder['PAGES']:
+        path, expected = page_builder['render'](name)
+        assert path.read_text() == expected, f'Regenerate {path.name}'
+    realm = json.loads((ROOT / 'stack/identity/realm.json').read_text())
+    assert realm['realm'] == 'analytics'
+    assert all(not client['directAccessGrantsEnabled'] for client in realm['clients'])
+    assert all(client['secret'].startswith('${IDENTITY_') for client in realm['clients'])
+    identity_compose = (ROOT / 'stack/identity/compose.identity.yaml').read_text()
+    assert 'ports:' not in identity_compose and 'build:' not in identity_compose
+    assert 'userPassword:' not in (ROOT / 'stack/identity/directory.ldif').read_text()
     graph_builder = runpy.run_path(str(ROOT / 'docs/build_architecture.py'))
     graph_path, expected_graph = graph_builder['render']()
     assert graph_path.read_text() == expected_graph, 'Regenerate architecture.json'

@@ -1,0 +1,150 @@
+{
+  "realm": "analytics",
+  "enabled": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "sslRequired": "all",
+  "accessTokenLifespan": 60,
+  "ssoSessionIdleTimeout": 300,
+  "ssoSessionMaxLifespan": 600,
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "clients": [
+    {
+      "clientId": "hub",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${IDENTITY_HUB_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["${IDENTITY_HUB_URL}/api/auth/callback"],
+      "webOrigins": ["${IDENTITY_HUB_URL}"],
+      "defaultClientScopes": ["profile", "email", "groups"]
+    },
+    {
+      "clientId": "windmill",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${IDENTITY_WINDMILL_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["${IDENTITY_WINDMILL_URL}/user/login_callback/keycloak"],
+      "webOrigins": ["${IDENTITY_WINDMILL_URL}"],
+      "defaultClientScopes": ["profile", "email", "groups"]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "profile",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true"},
+      "protocolMappers": [
+        {
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {"user.attribute": "username", "claim.name": "preferred_username", "jsonType.label": "String", "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"}
+        },
+        {
+          "name": "full name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-full-name-mapper",
+          "config": {"id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "email",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true"},
+      "protocolMappers": [
+        {
+          "name": "email",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {"user.attribute": "email", "claim.name": "email", "jsonType.label": "String", "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"}
+        },
+        {
+          "name": "email verified",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {"user.attribute": "emailVerified", "claim.name": "email_verified", "jsonType.label": "boolean", "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "groups",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true"},
+      "protocolMappers": [
+        {
+          "name": "flat application groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {"full.path": "false", "claim.name": "groups", "multivalued": "true", "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"}
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.storage.UserStorageProvider": [
+      {
+        "name": "example-directory",
+        "providerId": "ldap",
+        "config": {
+          "enabled": ["true"],
+          "priority": ["0"],
+          "vendor": ["other"],
+          "connectionUrl": ["ldap://directory"],
+          "authType": ["simple"],
+          "bindDn": ["cn=admin,dc=example,dc=test"],
+          "bindCredential": ["${IDENTITY_LDAP_PASSWORD}"],
+          "usersDn": ["ou=people,dc=example,dc=test"],
+          "usernameLDAPAttribute": ["uid"],
+          "rdnLDAPAttribute": ["uid"],
+          "uuidLDAPAttribute": ["entryUUID"],
+          "userObjectClasses": ["inetOrgPerson"],
+          "customUserSearchFilter": ["(employeeType=active)"],
+          "searchScope": ["1"],
+          "editMode": ["READ_ONLY"],
+          "importEnabled": ["true"],
+          "syncRegistrations": ["false"],
+          "cachePolicy": ["NO_CACHE"],
+          "trustEmail": ["true"]
+        },
+        "subComponents": {
+          "org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+            {"name": "username", "providerId": "user-attribute-ldap-mapper", "config": {"ldap.attribute": ["uid"], "user.model.attribute": ["username"], "read.only": ["true"], "always.read.value.from.ldap": ["true"], "is.mandatory.in.ldap": ["true"]}},
+            {"name": "email", "providerId": "user-attribute-ldap-mapper", "config": {"ldap.attribute": ["mail"], "user.model.attribute": ["email"], "read.only": ["true"], "always.read.value.from.ldap": ["true"], "is.mandatory.in.ldap": ["true"]}},
+            {"name": "firstName", "providerId": "user-attribute-ldap-mapper", "config": {"ldap.attribute": ["givenName"], "user.model.attribute": ["firstName"], "read.only": ["true"], "always.read.value.from.ldap": ["true"], "is.mandatory.in.ldap": ["true"]}},
+            {"name": "lastName", "providerId": "user-attribute-ldap-mapper", "config": {"ldap.attribute": ["sn"], "user.model.attribute": ["lastName"], "read.only": ["true"], "always.read.value.from.ldap": ["true"], "is.mandatory.in.ldap": ["true"]}},
+            {
+              "name": "flat-groups",
+              "providerId": "group-ldap-mapper",
+              "config": {
+                "mode": ["READ_ONLY"],
+                "groups.dn": ["ou=groups,dc=example,dc=test"],
+                "group.name.ldap.attribute": ["cn"],
+                "group.object.classes": ["groupOfNames"],
+                "membership.ldap.attribute": ["member"],
+                "membership.attribute.type": ["DN"],
+                "membership.user.ldap.attribute": ["uid"],
+                "user.roles.retrieve.strategy": ["LOAD_GROUPS_BY_MEMBER_ATTRIBUTE"],
+                "preserve.group.inheritance": ["false"],
+                "ignore.missing.groups": ["false"]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

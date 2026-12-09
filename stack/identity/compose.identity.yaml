@@ -1,0 +1,62 @@
+# Optional services only, not a drop-in SSO switch. See identity/README.md.
+# Merge after stack/compose.yaml; paths resolve relative to stack/.
+# Synthetic evaluation only: development Keycloak and disposable directory.
+x-identity: &identity
+  restart: unless-stopped
+  cpus: 1
+  mem_limit: 512m
+  pids_limit: 256
+  security_opt: [no-new-privileges:true]
+  networks: [identity]
+services:
+  directory:
+    <<: *identity
+    image: docker.io/osixia/openldap:1.5.0@sha256:0de3850635911109f0daf8f5957808ec4f4eb827fbaaa339100b5f1bab925745
+    command: [--copy-service]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, NET_BIND_SERVICE, KILL]
+    environment:
+      LDAP_ORGANISATION: Synthetic example
+      LDAP_DOMAIN: example.test
+      LDAP_ADMIN_PASSWORD: ${IDENTITY_LDAP_PASSWORD:?set a unique directory password}
+      LDAP_CONFIG_PASSWORD: ${IDENTITY_LDAP_CONFIG_PASSWORD:?set a separate config password}
+      LDAP_TLS: 'false'
+    volumes:
+      - ./identity/directory.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-example.ldif:ro,z
+      - identity-directory:/var/lib/ldap
+      - identity-directory-config:/etc/ldap/slapd.d
+    healthcheck:
+      test: [CMD-SHELL, 'ldapsearch -x -H ldap://127.0.0.1 -b dc=example,dc=test -s base >/dev/null']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  keycloak:
+    <<: *identity
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:410dba713cf9941eb26caf66ab3e382d7a5600b478906f476345503432cfaa51
+    command: [start-dev, --import-realm]
+    cap_drop: [ALL]
+    mem_limit: 1536m
+    cpus: 2
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: example-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${IDENTITY_ADMIN_PASSWORD:?set a unique bootstrap password}
+      KC_HOSTNAME: ${IDENTITY_URL:?set your HTTPS identity origin}
+      KC_HTTP_ENABLED: 'true'
+      KC_PROXY_HEADERS: xforwarded
+      IDENTITY_LDAP_PASSWORD: ${IDENTITY_LDAP_PASSWORD:?set a unique directory password}
+      IDENTITY_HUB_SECRET: ${IDENTITY_HUB_SECRET:?set a unique OIDC client secret}
+      IDENTITY_WINDMILL_SECRET: ${IDENTITY_WINDMILL_SECRET:?set a separate OIDC client secret}
+      IDENTITY_HUB_URL: ${IDENTITY_HUB_URL:?set your HTTPS notebook origin}
+      IDENTITY_WINDMILL_URL: ${IDENTITY_WINDMILL_URL:?set your HTTPS Windmill origin}
+    volumes:
+      - ./identity/realm.json:/opt/keycloak/data/import/analytics-realm.json:ro,z
+      - identity-keycloak:/opt/keycloak/data
+    depends_on:
+      directory: {condition: service_healthy}
+networks:
+  identity:
+    internal: true
+volumes:
+  identity-directory: {}
+  identity-directory-config: {}
+  identity-keycloak: {}

@@ -6,7 +6,8 @@
 <p><strong>Experimental, synthetic data only.</strong> These pages describe configuration and intended integrations, not a verified production deployment.</p>
 <section><h2>Explore the architecture</h2>
 <ul><li><a href="architecture.html">Detailed architecture</a>: containers, boundaries, protocols, credential journeys, the recommended lake default, optional example job and alternatives.</li>
-<li><a href="security-status.html">Security notes and adoption checklist</a>: safeguards configured today and evidence still required.</li></ul></section>
+<li><a href="security-status.html">Security notes and adoption checklist</a>: safeguards configured today and evidence still required.</li>
+<li><a href="identity.html">Optional identity and offboarding</a>: flat group governance, measured synthetic observations and a manual checklist.</li></ul></section>
 <p><strong>Recommended default: SeaweedFS + DuckLake</strong>, a PostgreSQL index plus Parquet on SeaweedFS over S3, with Windmill as scheduler. The optional lake job is example code you own; the load-once reporting setup remains. Alternatives: MinIO or any S3 service, plain PostgreSQL history instead of a lake, and n8n or Dagster.</p>
 <p>Runtime acceptance on a clean host is pending. The only custom image piece is the hub Docker CLI add-on.</p>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/workspace-architecture-dark.svg"><img src="assets/workspace-architecture-light.svg" alt="Overview: analysts' browsers reach reports and Python investigations. Included sample data loads into shared reporting tables; DuckLake uses a PostgreSQL index and SeaweedFS Parquet storage. Windmill is the default scheduler, with an optional example job."></picture>
