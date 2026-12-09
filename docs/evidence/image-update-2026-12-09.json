@@ -1,0 +1,375 @@
+{
+  "date": "2026-12-09",
+  "platform": "linux/amd64",
+  "baseline": "container-scan-2026-12-09.json",
+  "scanner": {
+    "version": "Version: 0.77.0",
+    "image_id": "88680d327125f9f581ab267f8a03047ade36124fa9007baee910cab639405c54",
+    "repo_digests": [
+      "docker.io/aquasec/trivy@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c"
+    ]
+  },
+  "recipe_sha256": {
+    "stack/compose.yaml": "0142ac4aecab4ba13fea74abaeb29845ccf5e801e69f044aa915ca84b4bd995a",
+    "stack/hub.Dockerfile": "68af7904710a494888b9be57846b4860d1691207f4782e8780288e400227f969"
+  },
+  "method": {
+    "scan": "Trivy remote image scan by immutable index digest, vuln scanner, JSON output; actually tested final hub exported to an image archive and scanned separately.",
+    "sbom": "CycloneDX SBOM generated for each of the same five artifacts.",
+    "counts": "All reported package/vulnerability occurrences across result targets; not unique CVEs. fixable means FixedVersion is nonempty, not that a patched upstream image is published. No ignore-unfixed filter.",
+    "isolation": "Dedicated rootless container engine with bounded CPU, memory, process count and execution time. Synthetic data and loopback-only application endpoints.",
+    "supply_chain": "New pins were resolved from upstream stable tags and Linux amd64 index entries. Publisher signatures were not reverified for these new digests; prior verification results must not be transferred.",
+    "limitations": [
+      "Only Linux amd64 scanned.",
+      "Package findings are not an exploitability assessment or an approved security baseline.",
+      "Only the Docker CLI binary transfers from its build stage to the hub.",
+      "Unchanged images retain the separate dated baseline findings.",
+      "No full-application rollback, blank-host disaster restore, reboot, scheduled-job or renewed enterprise identity lifecycle test."
+    ]
+  },
+  "upgrade": {
+    "existing_volumes_reused": true,
+    "backup": "Writers stopped and Windmill queue empty; consistent PostgreSQL dump including roles, stopped persistent-volume exports and matching configuration/encryption keys retained privately.",
+    "restore": "Pre-upgrade PostgreSQL dump restored to an isolated disposable volume and application inventories compared. Restore as the original bootstrap superuser, omitting only its expected CREATE ROLE collision, preserves PostgreSQL 17 GRANTED BY authority.",
+    "persistence_checked_before_acceptance_writes": [
+      "reporting_counts",
+      "dashboards",
+      "reporting_connections",
+      "workspace",
+      "scripts",
+      "secret_variables",
+      "lake_snapshot",
+      "hub_projects"
+    ],
+    "dashboard_scope": "A synthetic dashboard canary was added before backup; this is not evidence for every public starter dashboard.",
+    "windmill_added_migrations": [
+      "20261130150846",
+      "20261202124829",
+      "20261203165710",
+      "20261204064252",
+      "20261204105329"
+    ],
+    "acceptance": {
+      "passed": 61,
+      "failed": 0,
+      "known_gates": 1
+    },
+    "known_gate": "Dynamic notebook kernel PID cap and no-new-privileges remain unconfigured; production remains blocked.",
+    "rollback": "Not needed; logical pre-upgrade restore tested, full application rollback not exercised.",
+    "acceptance_sha256": "aae61816b789dc08cb92ae80849cc21e4ec99303b42ba3d8b00581be90c45539"
+  },
+  "release_review": {
+    "caddy": {
+      "from": "2.10.2",
+      "to": "2.11.9",
+      "url": "https://github.com/caddyserver/caddy/releases/tag/v2.11.9",
+      "notes": "Intervening security hardening includes 16 KiB default request headers, idle read/write timeouts and stricter malformed-path/host/config rejection. Local sign-in, forged-header replacement and notebook proxy acceptance passed; enterprise large-token and live WebSocket use still needs validation."
+    },
+    "postgres": {
+      "from": "17.12-alpine (older digest)",
+      "to": "17.12-alpine (refreshed digest)",
+      "url": "https://www.postgresql.org/docs/release/17.12/",
+      "notes": "17.12 remained the newest PostgreSQL 17 patch. This updates the upstream image digest/base packages without a PostgreSQL major or patch-version jump."
+    },
+    "docker": {
+      "from": "28.5.2-cli",
+      "to": "29.10.1-cli",
+      "url": "https://docs.docker.com/engine/release-notes/29/",
+      "notes": "Only the client binary is copied, not the Docker daemon. Real notebook creation through the rootless engine API passed."
+    },
+    "windmill": {
+      "from": "1.896.0",
+      "to": "1.905.0",
+      "url": "https://github.com/windmill-labs/windmill/compare/v1.896.0...v1.905.0",
+      "notes": "Five new forward migrations, no changed prior migration files: app icons, job-token tracking, MCP OAuth admin flags, workspace post-fork script, and instance-group precedence. Same-name instance groups supersede workspace-group memberships except all. Review enterprise group naming and OAuth rights separately. Server and worker updated together; no configuration changes needed for the synthetic fixture."
+    }
+  },
+  "images": [
+    {
+      "name": "caddy",
+      "reference": "docker.io/library/caddy:2.11.9@sha256:05d7be1eb161002c57802c6e55758fb833decec4de0ad085a91306d42c7dba41",
+      "platform_digest": "sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424",
+      "image_id": "sha256:5813f7eb9b94fac4970f9f576695fe1ed1d53d41586fd3eaa350caf7c4627d9c",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 9,
+        "MEDIUM": 18,
+        "LOW": 10,
+        "UNKNOWN": 9
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 8
+      },
+      "before": {
+        "reference": "docker.io/library/caddy:2.10.2@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d",
+        "counts": {
+          "CRITICAL": 6,
+          "HIGH": 106,
+          "MEDIUM": 125,
+          "LOW": 56,
+          "UNKNOWN": 10
+        },
+        "fixable": {
+          "CRITICAL": 6,
+          "HIGH": 105
+        }
+      },
+      "remaining_critical": [],
+      "unique_cves": 28,
+      "scan_sha256": "74cf6294a95052cefe297ea0e9cc6bd49d62f3fad58efb777d70690fb292ff36",
+      "sbom_sha256": "a2392ccee90dd07fea0ff4d8a619b68f3cfa8900e36b0607bdbf77742045c8cb",
+      "sbom_components": 183,
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-10T19:19:53.61263485Z",
+        "UpdatedAt": "2026-12-09T19:19:53.61263495Z",
+        "DownloadedAt": "2026-12-09T23:14:07.023832952Z"
+      }
+    },
+    {
+      "name": "postgres",
+      "reference": "docker.io/library/postgres:17.12-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0",
+      "platform_digest": "sha256:a47ffc115cc828d446c940effea9911ff81d845434449b821e260fbeab6bbf11",
+      "image_id": "sha256:7ca836c067afa3803fd1bdfe759372265d0b1918a1cae475a16f4490034b3408",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.0"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 25,
+        "MEDIUM": 31,
+        "LOW": 3,
+        "UNKNOWN": 6
+      },
+      "fixable": {
+        "CRITICAL": 1,
+        "HIGH": 25
+      },
+      "before": {
+        "reference": "docker.io/library/postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+        "counts": {
+          "CRITICAL": 1,
+          "HIGH": 39,
+          "MEDIUM": 44,
+          "LOW": 16,
+          "UNKNOWN": 6
+        },
+        "fixable": {
+          "CRITICAL": 1,
+          "HIGH": 39
+        }
+      },
+      "remaining_critical": [
+        {
+          "id": "CVE-2025-68121",
+          "package": "stdlib",
+          "installed_version": "v1.24.6",
+          "fixed_version": "1.24.13, 1.25.7, 1.26.0-rc.3",
+          "target": "usr/local/bin/gosu"
+        }
+      ],
+      "unique_cves": 66,
+      "scan_sha256": "8afc7958f93bcc85fb01eca7cb14ffc9dcd99b5e49578345a5afdccf0c8f6b53",
+      "sbom_sha256": "6bf01b903598bae48fefbbcefd6ebc41a5883d1aa095c2941df77c6cb0766a82",
+      "sbom_components": 51,
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-10T19:19:53.61263485Z",
+        "UpdatedAt": "2026-12-09T19:19:53.61263495Z",
+        "DownloadedAt": "2026-12-09T23:14:07.023832952Z"
+      }
+    },
+    {
+      "name": "docker",
+      "reference": "docker.io/library/docker:29.10.1-cli@sha256:f65e9c50deb9606383e317aabf6ea5336a5e81721ff038de7ec988b998a6336c",
+      "platform_digest": "sha256:14a8837a8e1500cc9378a70c99e92bbbef03c78f15d192120fd703e947d1538d",
+      "image_id": "sha256:4fd8b24075923311f98d1b4a102b15761ac116ac2bf16c66467eb633e650af1a",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.0"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 4,
+        "MEDIUM": 6,
+        "LOW": 0,
+        "UNKNOWN": 24
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 2
+      },
+      "before": {
+        "reference": "docker.io/library/docker:28.5.2-cli@sha256:625d9431a9f54c5a2bc90f24f0e1c3d55b1349fd857dd85035f98c2c9acbdd4d",
+        "counts": {
+          "CRITICAL": 10,
+          "HIGH": 204,
+          "MEDIUM": 224,
+          "LOW": 83,
+          "UNKNOWN": 24
+        },
+        "fixable": {
+          "CRITICAL": 10,
+          "HIGH": 200
+        }
+      },
+      "remaining_critical": [],
+      "unique_cves": 16,
+      "scan_sha256": "4dcb78c22b6367ea36a164ce78787618c4f5051dc69e0efbb1e236b8a7ad9042",
+      "sbom_sha256": "ad4b627ad54a5bfbc83d4b317a61591a67c4d6990f2be55c31dabf22149fd58e",
+      "sbom_components": 362,
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-10T19:19:53.61263485Z",
+        "UpdatedAt": "2026-12-09T19:19:53.61263495Z",
+        "DownloadedAt": "2026-12-09T23:14:07.023832952Z"
+      }
+    },
+    {
+      "name": "windmill",
+      "reference": "ghcr.io/windmill-labs/windmill:1.905.0@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae",
+      "platform_digest": "sha256:56136f660bed421768f8ccc000bb4b395499a760c7b29356cfb4bb528cf80846",
+      "image_id": "sha256:07796e9724b23234853f54cd05023984d7c22e4d4a137b6371d5a964e7188dd6",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 5,
+        "HIGH": 341,
+        "MEDIUM": 1518,
+        "LOW": 1140,
+        "UNKNOWN": 153
+      },
+      "fixable": {
+        "CRITICAL": 2,
+        "HIGH": 192
+      },
+      "before": {
+        "reference": "ghcr.io/windmill-labs/windmill:1.896.0@sha256:484593f537d81a10cee2bfda5e9b99679b19848bb3cc6094e5a985d1a17efbee",
+        "counts": {
+          "CRITICAL": 5,
+          "HIGH": 348,
+          "MEDIUM": 1536,
+          "LOW": 1157,
+          "UNKNOWN": 153
+        },
+        "fixable": {
+          "CRITICAL": 2,
+          "HIGH": 199
+        }
+      },
+      "remaining_critical": [
+        {
+          "id": "CVE-2026-6653",
+          "package": "libxml2",
+          "installed_version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+          "fixed_version": "",
+          "target": "ghcr.io/windmill-labs/windmill:1.905.0@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae (debian 13.8)"
+        },
+        {
+          "id": "CVE-2026-139281",
+          "package": "linux-libc-dev",
+          "installed_version": "6.12.118-1",
+          "fixed_version": "6.12.121-1",
+          "target": "ghcr.io/windmill-labs/windmill:1.905.0@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae (debian 13.8)"
+        },
+        {
+          "id": "CVE-2026-143060",
+          "package": "linux-libc-dev",
+          "installed_version": "6.12.118-1",
+          "fixed_version": "",
+          "target": "ghcr.io/windmill-labs/windmill:1.905.0@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae (debian 13.8)"
+        },
+        {
+          "id": "CVE-2026-143150",
+          "package": "linux-libc-dev",
+          "installed_version": "6.12.118-1",
+          "fixed_version": "6.12.121-1",
+          "target": "ghcr.io/windmill-labs/windmill:1.905.0@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae (debian 13.8)"
+        },
+        {
+          "id": "CVE-2026-60002",
+          "package": "openssh-client",
+          "installed_version": "1:10.0p1-7+deb13u4",
+          "fixed_version": "",
+          "target": "ghcr.io/windmill-labs/windmill:1.905.0@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae (debian 13.8)"
+        }
+      ],
+      "unique_cves": 2049,
+      "scan_sha256": "d2b4e09c8d666fa5fdedd2c35a643c5c5b4020b3659f7740e259ef2e418e6336",
+      "sbom_sha256": "4176f764e11dbc79dfd5ee308defadbeeafe319ce13832ef4e0cda87dc3a7f33",
+      "sbom_components": 1959,
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-10T19:19:53.61263485Z",
+        "UpdatedAt": "2026-12-09T19:19:53.61263495Z",
+        "DownloadedAt": "2026-12-09T23:14:07.023832952Z"
+      }
+    },
+    {
+      "name": "hub-built",
+      "reference": "localhost/grc-stack-hub:0.7.3-cli29.10.1",
+      "platform_digest": null,
+      "image_id": "sha256:9310564743216f65d62d0840f3bff159f2fa208f571bb5a5d02bc9f0abaf6a72",
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "default_user": "",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 75,
+        "MEDIUM": 88,
+        "LOW": 83,
+        "UNKNOWN": 23
+      },
+      "fixable": {
+        "CRITICAL": 0,
+        "HIGH": 29
+      },
+      "before": {
+        "reference": "localhost/grc-stack-hub:0.7.3-cli28.5.2",
+        "counts": {
+          "CRITICAL": 1,
+          "HIGH": 100,
+          "MEDIUM": 110,
+          "LOW": 85,
+          "UNKNOWN": 23
+        },
+        "fixable": {
+          "CRITICAL": 1,
+          "HIGH": 54
+        }
+      },
+      "remaining_critical": [],
+      "unique_cves": 146,
+      "scan_sha256": "e08c871e282a555ad9929f4ce7733e093fb457c392787d6ba865843d962c095d",
+      "sbom_sha256": "008dbe52288c3e834e16a52afe42c819f921a27b053fb6eca218b77270542c43",
+      "sbom_components": 227,
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-10T19:19:53.61263485Z",
+        "UpdatedAt": "2026-12-09T19:19:53.61263495Z",
+        "DownloadedAt": "2026-12-09T23:14:07.023832952Z"
+      },
+      "local_repo_digests": [
+        "localhost/grc-stack-hub@sha256:09457c0667adfd8ab899036b93c6bc7efb00899ea879b3d1c275c015b510c520"
+      ],
+      "build_inputs": [
+        "docker.io/library/docker:29.10.1-cli@sha256:f65e9c50deb9606383e317aabf6ea5336a5e81721ff038de7ec988b998a6336c",
+        "ghcr.io/marimo-team/marimohub:0.7.3@sha256:9813b523d10e5ef80055de7283d0f8efaa87038b706e2b466bb31afd88a519c8"
+      ]
+    }
+  ]
+}

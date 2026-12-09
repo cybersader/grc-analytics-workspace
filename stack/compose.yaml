@@ -16,7 +16,7 @@ x-health: &health
 services:
   postgres:
     <<: *service
-    image: docker.io/library/postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    image: docker.io/library/postgres:17.12-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set stack/.env}
@@ -74,7 +74,7 @@ services:
     cap_drop: [ALL]
   marimohub:
     <<: *service
-    image: localhost/grc-stack-hub:0.7.3-cli28.5.2
+    image: localhost/grc-stack-hub:0.7.3-cli29.10.1
     build: {context: ., dockerfile: hub.Dockerfile}
     # Only Caddy is published. Hub and Caddy share a private network namespace.
     network_mode: 'pasta:--map-host-loopback,169.254.1.3'
@@ -126,7 +126,7 @@ services:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:28083/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
   signin:
     <<: *service
-    image: docker.io/library/caddy:2.10.2@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    image: docker.io/library/caddy:2.11.9@sha256:05d7be1eb161002c57802c6e55758fb833decec4de0ad085a91306d42c7dba41
     network_mode: service:marimohub
     environment:
       HUB_ADMIN_USER: ${HUB_ADMIN_USER:-operator}
@@ -166,7 +166,7 @@ services:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8888/']
   windmill-server:
     <<: *service
-    image: &windmill ghcr.io/windmill-labs/windmill:1.896.0@sha256:484593f537d81a10cee2bfda5e9b99679b19848bb3cc6094e5a985d1a17efbee
+    image: &windmill ghcr.io/windmill-labs/windmill:1.905.0@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae
     environment:
       DATABASE_URL: postgres://windmill:${WINDMILL_PASSWORD:?use URL-safe password}@postgres/windmill
       MODE: server

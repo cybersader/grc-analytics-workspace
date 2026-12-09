@@ -28,7 +28,7 @@ Explore the [fully expanded architecture](https://cybersader.github.io/grc-analy
 - **Useful synthetic content:** 29 fictional vendors, 147 quarterly account reviews, 444 policy assignments and a small control-review CSV.
 - **First-start content:** reporting tables, seven saved Metabase questions and a starter dashboard. A vendor-match notebook is included for manual import.
 - **One custom piece:** a four-line hub image recipe adds the Docker CLI required by upstream marimohub. No custom notebook or worker image.
-- **Generic security guidance:** documented limits rather than a claim of hardened isolation. [Enterprise operations](docs/operations.md) covers patch approvals, registry mirrors, image scans/SBOMs and recovery gates.
+- **Generic security guidance:** documented limits rather than a claim of hardened isolation. [Enterprise operations](docs/operations.md) covers patch approvals, registry mirrors, image scans/SBOMs and recovery gates. A synthetic existing-data image upgrade passed 61 checks with zero failures; the kernel production gate remains.
 - **Optional identity:** [group pattern, measured lab cutoffs and offboarding checklist](docs/identity.md), plus a [stock Keycloak + directory add-on](stack/identity/README.md). Public app wiring remains adopter-owned; default logins are unchanged.
 
 This is an analysis pattern, not compliance certification, an evidence-approval system or a case-management product. Authorization, data separation and attribution requirements must be assessed by each adopter.

@@ -106,7 +106,7 @@ The [identity guide](../docs/identity.md) covers flat groups, measured synthetic
 
 ## Enterprise patching
 
-Follow the [enterprise operations guide](../docs/operations.md) for backup → reviewed tag/digest update → isolated upgrade test → promotion or coordinated restore. It includes measured image findings, SBOM/signature limits, enterprise registry and host-patching integration. No automatic updater or new security service is bundled.
+Follow the [enterprise operations guide](../docs/operations.md) for backup → reviewed tag/digest update → isolated upgrade test → promotion or coordinated restore. It includes measured image findings, SBOM/signature limits, enterprise registry and host-patching integration. The 2026-12-09 synthetic existing-data update to Caddy 2.11.9, Docker CLI 29.10.1, Windmill 1.905.0 and a refreshed PostgreSQL 17.12 image passed 61 checks, zero failures and one unchanged kernel production gate. A PostgreSQL dump restore passed before the upgrade; full application rollback was not needed or exercised. No automatic updater or new security service is bundled.
 
 ## Data, roles and persistence
 
@@ -114,7 +114,7 @@ Follow the [enterprise operations guide](../docs/operations.md) for backup → r
 
 The sample generator uses in-memory DuckDB and emits one transaction with COPY rows, keys, count checks and a fixture manifest. It requires no database extension or custom image. Quickstart loads it only if the manifest is absent. Manually running its SQL replaces its managed reporting tables: never target real records.
 
-Named volumes hold PostgreSQL, SeaweedFS objects, notebook projects and replaceable worker cache. Back up the lake index and its object files consistently, plus reporting, projects and encryption keys. Restoration is not tested. Changing `.env` alone does not change passwords stored in an existing database or application.
+Named volumes hold PostgreSQL, SeaweedFS objects, notebook projects and replaceable worker cache. Back up the lake index and its object files consistently, plus reporting, projects and encryption keys. An isolated PostgreSQL dump restore has passed with synthetic data; complete coordinated object/project/identity restoration and blank-host recovery remain untested. Changing `.env` alone does not change passwords stored in an existing database or application.
 
 ### Recommended lake path and alternatives
 
@@ -135,6 +135,6 @@ The stock notebook image includes ConnectorX for reads from PostgreSQL without d
 - Kernels join an internal network whose only infrastructure member is PostgreSQL. `pg_hba.conf` admits that subnet only to the reporting database as reader or sandbox writer. Change the subnet in both it and Compose together. Kernels can still reach one another.
 - **Production remains blocked on dynamic kernel PID caps and no-new-privileges.** Service limits do not constrain child kernels. Verify each running kernel's process maximum and privilege protections; engine defaults are not proof.
 - The hub's engine socket is powerful. The upstream proxy mode assumes trusted authors, not hostile-code isolation. Offboarding requires session termination as well as account suspension.
-- Remote HTTPS, web firewall, directory sign-in, real sources, upgrades and restore require separate validation.
+- Remote HTTPS, web firewall, directory sign-in, real sources, future upgrades and complete restore require separate validation; the bounded synthetic patch drill is not blanket compatibility evidence.
 
 Run `./scripts/quickstart --check` for parsing, graph/export consistency, source syntax and links without starting containers. CI also checks synthetic fixture relationships. See [security status](../docs/security-status.md) and [third-party terms](../NOTICE).

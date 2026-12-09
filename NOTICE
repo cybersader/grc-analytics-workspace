@@ -18,7 +18,7 @@ Primary components and upstream license references:
   https://github.com/marimo-team/marimohub/blob/v0.7.3/LICENSE
   https://github.com/marimo-team/marimo/blob/0.26.1/LICENSE
 * Docker CLI: Apache-2.0. Docker Desktop has separate terms.
-  https://github.com/docker/cli/blob/v28.5.2/LICENSE
+  https://github.com/docker/cli/blob/v29.10.1/LICENSE
 * Caddy: Apache-2.0.
   https://github.com/caddyserver/caddy/blob/master/LICENSE
 * Windmill: the published Community Edition image has mixed AGPL, Apache and

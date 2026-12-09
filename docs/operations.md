@@ -6,7 +6,7 @@ draft: true
 
 # Enterprise patching and container security
 
-**This blueprint can fit an enterprise change process, but its current images are not an approved security baseline.** Keep the existing host-management and registry tools; no new management service is required. The scan below found fixable critical/high package findings. OpenLDAP is only a disposable test fixture, not a production component; its findings do not describe an enterprise deployment that uses its own directory/IdP. Restore, upgrade and reboot drills remain adoption gates, not completed tests.
+**This blueprint can fit an enterprise change process, but its current images are not an approved security baseline.** Keep the existing host-management and registry tools; no new management service is required. The scan below found fixable critical/high package findings. OpenLDAP is only a disposable test fixture, not a production component; its findings do not describe an enterprise deployment that uses its own directory/IdP. A synthetic existing-data upgrade and isolated PostgreSQL restore have passed; full-application rollback, blank-host recovery and reboot drills remain adoption gates.
 
 ## One controlled update path
 
@@ -15,6 +15,36 @@ draft: true
 - **Propose:** update the human-readable tag and immutable digest together, including shared notebook/Windmill aliases and hub build-stage pins. Rebuild and scan the final hub, not only its bases. Export an SBOM; apply the adopter's vulnerability, license and signature policies. A package's reported fixed version is not proof that a patched upstream image exists. Prefer an upstream fixed image over installing packages inside running containers; exceptions need an owner and expiry.
 - **Test, approve, promote:** upgrade the restored copy; check migrations, sign-in/revocation, reports, notebook creation and actual kernel limits, scheduled jobs, S3/lake reads and writes, and persistence. Use an approved change to recreate affected services with the reviewed digests. Health checks alone are insufficient. This single-host recipe has a maintenance outage, not a zero-downtime upgrade guarantee.
 - **Rollback:** stop upgraded writers and restore the old images/configuration **and the matching pre-upgrade data/keys** when migrations changed state. An image downgrade alone is not a database rollback. Account for writes since the backup and coordinate lake objects/catalog restoration. Recheck service and security acceptance before reopening access.
+
+## Tested synthetic upgrade, 2026-12-09
+
+**The update kept existing data: 61 checks passed, zero failed, one unchanged notebook-kernel production gate.** This was an upgrade of populated volumes, not a fresh install. First-boot account/setup checks do not apply, so its count differs from fresh-install acceptance. Caddy moved **2.10.2 → 2.11.9**, Docker CLI **28.5.2 → 29.10.1**, and Windmill server/worker **1.896.0 → 1.905.0**. PostgreSQL stayed on the latest major-17 patch, **17.12**, with a refreshed Alpine-image digest. The [patch evidence](evidence/image-update-2026-12-09.json) records exact index/platform digests, scan/SBOM hashes and limitations; the earlier scan below remains a historical baseline.
+
+**Rescan of the updated artifacts**
+
+Trivy **0.77.0**, Linux amd64, using the **same vulnerability DB timestamp as the baseline: 2026-12-09 19:19 UTC**. Counts are package/vulnerability occurrences, not unique CVEs. The final hub is the actual image used in acceptance, not merely a scan of its bases.
+
+| Updated artifact | Before critical / high | After critical / high | After fixable critical / high |
+|---|---|---|---|
+| Caddy 2.11.9 | 6 / 106 | 0 / 9 | 0 / 8 |
+| PostgreSQL 17.12-alpine, refreshed digest | 1 / 39 | 1 / 25 | 1 / 25 |
+| Docker CLI 29.10.1, build stage only | 10 / 204 | 0 / 4 | 0 / 2 |
+| Windmill 1.905.0, server and worker | 5 / 348 | 5 / 341 | 2 / 192 |
+| Built hub 0.7.3 + CLI 29.10.1 | 1 / 100 | 0 / 75 | 0 / 29 |
+
+**Latest upstream does not mean fully patched.** PostgreSQL's remaining critical is CVE-2025-68121 in the Go standard library embedded in `gosu`, not the PostgreSQL server itself. Windmill still reports five critical package findings in libxml2, linux-libc-dev and openssh-client, two with package fixes reported. Caddy, the CLI build stage and the final hub lost their critical findings, but retain highs. These are not exploitability conclusions; an adopter still needs triage, upstream fixed images or time-bounded exceptions. No packages were patched inside running containers, and no new custom image recipe was added.
+
+**Upgrade and recovery evidence**
+
+Writers were stopped with an empty Windmill queue and no active notebooks. All PostgreSQL databases and roles, stopped persistent volumes, configuration and encryption keys were backed up. The SQL dump was restored into an isolated disposable PostgreSQL volume **before** upgrading the existing deployment. For PostgreSQL 17, restoring as the original bootstrap superuser and omitting only that role's expected `CREATE ROLE` collision preserved `GRANTED BY` role authority; a different restore superuser failed this check. This is an operator-reviewed restore detail, not permission to ignore SQL errors.
+
+Before acceptance wrote any new data, comparisons confirmed all 16 reporting counts, the reporting connection, a dashboard canary created before backup, the existing Windmill workspace/script/encrypted variables, the lake snapshot and notebook projects. Both example-job executions, S3 reads/writes, reporting through Metabase and a real notebook kernel then passed. This does not cover every public starter dashboard, scheduled jobs or a renewed enterprise identity lifecycle test.
+
+**Windmill applied five forward migrations successfully:** app icons, job-token tracking, MCP OAuth admin flags, workspace post-fork scripts and instance-group precedence. The last changes authorization semantics: an instance group supersedes same-name workspace-group memberships, except `all`. Review group naming and OAuth rights before enterprise promotion. No extra configuration was needed for this synthetic workspace. [Intervening changes](https://github.com/windmill-labs/windmill/compare/v1.896.0...v1.905.0).
+
+Caddy's intervening releases introduce a 16 KiB default header limit, idle read/write timeouts and stricter malformed-request/configuration rejection. The basic sign-in and authenticated notebook proxy passed, but large enterprise identity tokens and live WebSocket behavior still need their own validation. [Release notes](https://github.com/caddyserver/caddy/releases/tag/v2.11.9). The new Docker client launched a real notebook through the engine API; this does not update the host daemon. [Docker 29 notes](https://docs.docker.com/engine/release-notes/29/).
+
+**Rollback result:** not needed, so a full application rollback was **not exercised**. The isolated pre-upgrade PostgreSQL restore passed; coordinated object/project/identity restoration and restarting the complete old application stack remain unproven. Backups and old digests were retained. Dynamic kernels still lack an enforced PID cap and no-new-privileges; these remain production blockers.
 
 ## Application-specific cautions
 
@@ -47,9 +77,9 @@ Keep **Tenable Nessus Agent or Rapid7 Insight Agent on the VM** for supported ho
 
 Prefer an approved **Harbor/Artifactory/Nexus registry workflow**, using a supported Tenable/Rapid7 registry integration or Trivy against the retained image digests. Match the running platform digest to the scanned artifact, including the built hub and dynamically launched notebooks. Digest pins tie image bytes to the scan, **not mutable volumes, installed job packages or runtime changes**. The Trivy/SBOM inventory below is a dated baseline, not continuous enterprise-agent coverage.
 
-## Measured image inventory
+## Historical image baseline, before this update
 
-Scan date **2026-12-09**, Linux amd64, Trivy **0.77.0**, vulnerability DB updated **2026-12-09 19:19 UTC**. Every pinned upstream image and the locally built four-line hub were scanned; CycloneDX SBOMs were generated for all eleven. Counts are package/vulnerability occurrences across detected OS and application dependencies, not unique CVEs or proof of exploitability. Medium/low/unknown counts, exact digests, scan/SBOM hashes and method are in the [evidence summary](evidence/container-scan-2026-12-09.json). A clean count is not a safety certification; rescan before adoption.
+Scan date **2026-12-09**, Linux amd64, Trivy **0.77.0**, vulnerability DB updated **2026-12-09 19:19 UTC**. Every image pinned at baseline and the locally built four-line hub were scanned; CycloneDX SBOMs were generated for all eleven. The tested update above supersedes five artifacts; unchanged images retain these dated findings. Signature results below describe the old digests only; signatures were not reverified for the new pins. Counts are package/vulnerability occurrences across detected OS and application dependencies, not unique CVEs or proof of exploitability. Medium/low/unknown counts, exact digests, scan/SBOM hashes and method are in the [evidence summary](evidence/container-scan-2026-12-09.json). A clean count is not a safety certification; rescan before adoption.
 
 | Image | Critical / high | Fixable critical / high | Cosign | Default user |
 |---|---|---|---|---|
