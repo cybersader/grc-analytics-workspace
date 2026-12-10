@@ -10,36 +10,26 @@ tags:
 
 # Security status and adoption checklist
 
-**Use only synthetic data on a trusted local machine.** This is a learning blueprint, not a hardened shared service. Runtime acceptance on a clean host is pending.
+**Experimental blueprint for synthetic data on a trusted Linux host.** Clean-VM runtime acceptance and dynamic-kernel hardening remain open before shared or sensitive use.
 
 ## Configured safeguards
 
-- Published ports bind to loopback. PostgreSQL and the raw notebook hub are not directly published.
-- Database credentials are generated locally. Metabase uses a restricted reporting login; notebook writes have a separate schema and role.
-- Static Compose services have CPU, memory and process limits plus `no-new-privileges`. Capability exceptions are limited to image startup needs.
-- Notebook kernels use an internal network. Apply the supplied capability-drop configuration to the dedicated engine before launch. PostgreSQL access rules restrict the kernel subnet to the reporting database and analyst roles.
-- Only marimohub receives the dedicated engine socket. No general-purpose system engine socket or host project directory is mounted into kernels.
-- The notebook entry proxy authenticates requests and replaces forwarded identity headers. The default is one local administrator, not a complete identity solution.
-- The optional quickstart rotates Windmill's published default password before reporting success. Plain Compose requires immediate manual password rotation. Windmill jobs remain trusted administrator-authored code; job sandboxing is disabled.
-- **Recommended default: SeaweedFS + DuckLake.** The lake index has its own PostgreSQL database and login; Parquet objects use a bucket-scoped S3 access key. The worker alone joins SeaweedFS's internal network, and the object store has no published ports. Lake credentials are not injected into notebooks.
-- The worker has internet egress for package and DuckDB extension downloads; they happen on the first run and are then reused from the worker cache volume (lab-tested), so egress can be tightened after first use. The optional lake example is code you own, accepts trusted executable SQL and is not installed or scheduled automatically. Its internal S3 connection is HTTP, not TLS; it is not a remote-storage recipe.
+- **Loopback & DB isolation:** Published ports bind to `127.0.0.1`; PostgreSQL and raw `marimohub` are unexposed. Metabase uses read-only `casebook_reader`, and notebooks use `analyst_sandbox_writer` in a separate schema.
+- **Static container limits:** Declared Compose services apply CPU, memory, `pids_limit`, and `no-new-privileges` (capability exceptions are limited to startup needs).
+- **Kernel boundary & engine socket:** Dynamic notebook kernels attach to an internal network whose PostgreSQL `pg_hba.conf` rules restrict them to `reporting`. Apply `stack/containers.conf` before launching the dedicated rootless Podman socket. Only `marimohub` mounts that socket (never mount a host/system engine socket or host project directory into kernels).
+- **Entry proxies & Windmill:** Bundled Caddy authenticates notebook requests and replaces forwarded identity headers. Quickstart rotates Windmill's default password (`changeme`); Windmill jobs run without job sandboxing and must stay administrator-authored.
+- **Lake isolation:** SeaweedFS + DuckLake uses its own `lake_index` PostgreSQL login and bucket-scoped S3 key on an internal `lake` network joined only by the Windmill worker (internal HTTP S3, not for remote storage). Worker egress is needed on first run for Python packages and DuckDB extensions, then cached on `worker-cache`.
 
-These settings require live inspection on the adopting machine. In particular, a rootless container is not a security boundary equivalent to a separate machine.
+Rootless containers reduce host blast radius but are **not** a security boundary equivalent to separate VMs.
 
-## Not established
+## Open adoption gates
 
-- **Dynamic notebook process cap and privilege protection:** Verify process limits and privilege protections on actual running kernels; engine API creation can replace configured defaults. A configured hub `pids_limit` does not limit its child kernels. Verify each kernel's cgroup process maximum and `NoNewPrivs` status; do not treat the engine defaults as proof.
-- **Notebook separation:** editors execute arbitrary code and can read credentials injected into their kernels. The internal network is not evidence of kernel-to-kernel isolation. Shared sandbox tables are not private per-user storage.
-- **Complete sign-in and revocation:** choose a suitable sign-in/identity provider, named accounts and role model. Test logout, access removal, existing sessions, WebSockets and force-stopping sessions. Suspension alone may not terminate running computation.
-- **Remote edge protection:** before any remote access, put an appropriate HTTPS reverse proxy or web firewall and sign-in layer in front. Validate uploads, long queries, notebook connections and reconnects through it. Never publish the engine socket. HTTP Basic authentication must not be carried over an unencrypted remote link.
-- **Lake acceptance:** verify authenticated S3 read/write/delete, anonymous access denial, notebook-to-object-store denial, restricted lake-index access, worker extension downloads, repeated snapshots and reporting refreshes. The filer health endpoint is not proof of working S3 or DuckLake. SeaweedFS mini mode is not highly available. Alternatives (MinIO or any S3 service, plain PostgreSQL history, n8n or Dagster) require separate acceptance.
-- **Restore and upgrades:** back up the PostgreSQL lake index and SeaweedFS object volume consistently, plus reporting, notebook projects and encryption keys. Test a restore onto a blank machine. Lake and reporting commits are separate; test failed publication and retry. Review pinned image updates, runtime extension supply chains and image licenses before use.
-- **Operational limits:** establish quotas, trusted job authors, audit retention and an incident-response process appropriate to the adopting environment. This starter implements no assurance program.
+- **Dynamic kernel `pids_limit` and `NoNewPrivs`:** Static Compose limits on `marimohub` do **not** apply to dynamically spawned notebook containers. Inspect live running kernels' cgroups and `NoNewPrivs` status rather than trusting engine defaults.
+- **Kernel-to-kernel & credential scope:** Notebook editors run arbitrary code, can read credentials injected into their own kernel, share `analyst_sandbox`, and can reach peer kernels on the internal network.
+- **Identity revocation & remote edge:** Configure named accounts/IdP, put an HTTPS reverse proxy/WAF in front before remote access (never expose HTTP Basic auth or the engine socket), and test session termination, PATs, active kernels, and open WebSockets.
+- **Lake & backup drills:** Verify anonymous S3 denial, kernel-to-SeaweedFS denial, separate lake/reporting commit failure recovery, and a full coordinated restore onto a blank VM.
+- **Image baseline & operational controls:** [Enterprise operations](/docs/operations.md) documents the 2026-12-09 Trivy scan, SBOMs, Cosign verification, and upgrade drill. Current pinned upstream images still carry critical/high package findings and only SeaweedFS is Cosign-verified; apply your organization's registry, vulnerability-exception, quota, and audit policies.
 
-## Image and patch acceptance
+## Minimum acceptance evidence to collect
 
-The [enterprise operations guide](/docs/operations.md) records the 2026-12-09 image scan, SBOM/signature evidence and backup/upgrade/rollback procedure. Current runtime images have fixable critical/high package findings; immutable pins are not a clean security baseline. OpenLDAP findings concern only the disposable test fixture, not an enterprise directory. No automatic updating, signature enforcement or read-only-root guarantee is configured. Apply the adopting organization's registry, vulnerability, signing and exception policies before use.
-
-## Acceptance evidence an adopter should collect
-
-Record the runtime version, synthetic fixture revision, commands, expected result and observed result. Check unauthorized requests, restricted database writes, actual kernel CPU/memory/process settings, privilege flags, network reachability, session termination and restart persistence. Test backup restoration separately. Do not include credentials, private endpoints or real records in public reports.
+Record the runtime/image versions, exact commands, and observed results for: unauthorized/anonymous denial checks, restricted DB write checks, live kernel `pids.max` and `NoNewPrivs` inspection, network reachability from inside a kernel, logout/offboarding cutoff, reboot recovery, and isolated backup restoration (keeping secrets and real data out of public issues).

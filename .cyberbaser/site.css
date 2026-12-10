@@ -32,3 +32,25 @@ article picture img {
 .table-container {
   overflow-x: auto;
 }
+
+/* Style collapsible reference sections cleanly. */
+article details {
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  margin: 1rem 0;
+}
+
+article details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+article details[open] > summary {
+  margin-bottom: 0.65rem;
+}
+
+article details > *:last-child {
+  margin-bottom: 0;
+}

@@ -1,6 +1,7 @@
 ---
 title: Diagram validation
 description: Reproducible static checks and browser-layout evidence for the documentation.
+cb-publish: false
 tags:
   - architecture
   - validation
