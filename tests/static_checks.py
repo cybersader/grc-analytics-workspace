@@ -111,7 +111,8 @@ def main():
             'caddy-proxy-option', 'existing-waf-option', 'oidc-option', 'docker-engine-option',
             'kubernetes-option', 'storage-option', 'history-option', 'scheduler-option',
             'analysis-option'} <= {n['id'] for n in data['nodes']}
-    assert len((ROOT / 'stack/hub.Dockerfile').read_text().splitlines()) == 4
+    hub_lines = [l for l in (ROOT / 'stack/hub.Dockerfile').read_text().splitlines() if l.strip() and not l.lstrip().startswith('#')]
+    assert len(hub_lines) == 4 and 'target.origin' in hub_lines[-1]
     assert not (ROOT / 'stack/kernel.Dockerfile').exists()
     quickstart = (ROOT / 'scripts/quickstart').read_text()
     assert '-U casebook_publisher -d reporting' in quickstart and '-U postgres' not in quickstart

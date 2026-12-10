@@ -8,7 +8,7 @@ tags:
 
 # Setup and operations
 
-Single-Compose blueprint running PostgreSQL, SeaweedFS (Mini + DuckLake S3 default), Metabase OSS, `marimohub` + Caddy sign-in proxy, and Windmill server/worker. The only custom piece is the four-line [hub.Dockerfile](hub.Dockerfile) adding the Docker CLI; all other images are stock and pinned by digest. Windmill starts empty — see [the optional DuckLake example job](examples/windmill/README.md).
+Single-Compose blueprint running PostgreSQL, SeaweedFS (Mini + DuckLake S3 default), Metabase OSS, `marimohub` + Caddy sign-in proxy, and Windmill server/worker. The only custom piece is [hub.Dockerfile](hub.Dockerfile) (adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`); all other images are stock and pinned by digest. Windmill starts empty — see [the optional DuckLake example job](examples/windmill/README.md).
 
 ## Prerequisites
 
