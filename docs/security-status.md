@@ -1,7 +1,11 @@
 ---
 title: Security status and adoption checklist
 description: Configured safeguards and acceptance evidence required before shared or sensitive use.
-draft: true
+aliases:
+  - security-status
+tags:
+  - security
+  - checklist
 ---
 
 # Security status and adoption checklist
@@ -34,7 +38,7 @@ These settings require live inspection on the adopting machine. In particular, a
 
 ## Image and patch acceptance
 
-The [enterprise operations guide](operations.md) records the 2026-12-09 image scan, SBOM/signature evidence and backup/upgrade/rollback procedure. Current runtime images have fixable critical/high package findings; immutable pins are not a clean security baseline. OpenLDAP findings concern only the disposable test fixture, not an enterprise directory. No automatic updating, signature enforcement or read-only-root guarantee is configured. Apply the adopting organization's registry, vulnerability, signing and exception policies before use.
+The [enterprise operations guide](/docs/operations.md) records the 2026-12-09 image scan, SBOM/signature evidence and backup/upgrade/rollback procedure. Current runtime images have fixable critical/high package findings; immutable pins are not a clean security baseline. OpenLDAP findings concern only the disposable test fixture, not an enterprise directory. No automatic updating, signature enforcement or read-only-root guarantee is configured. Apply the adopting organization's registry, vulnerability, signing and exception policies before use.
 
 ## Acceptance evidence an adopter should collect
 

@@ -1,6 +1,9 @@
 ---
 title: Diagram validation
 description: Reproducible static checks and browser-layout evidence for the documentation.
+tags:
+  - architecture
+  - validation
 ---
 
 # Diagram validation
@@ -13,7 +16,7 @@ Checked 2026-12-08. This record concerns static documentation, not application r
 - `assets/workspace-architecture.html` is the intentionally simplified README overview.
 - `assets/export_svg.py` exports both diagrams in light and dark themes. Static checks compare committed SVGs with regenerated content.
 - `build_architecture.py` generates `architecture/architecture.json` from the detailed SVG's stable semantic IDs and annotations. Static checks require identical node/edge sets, valid endpoints and exact regenerated JSON.
-- `build_pages.py` generates the security and identity pages from their Markdown sources, omitting frontmatter. Static checks compare both outputs too.
+- The Cyberbaser knowledge-base build projects allowed Markdown and reachable SVG assets via `publish.yml` and `.cyberbaser/site.yml`, then renders the documentation site with the pinned Quartz renderer and publishes `architecture.html` alongside it.
 
 ## Observed browser results
 
@@ -27,4 +30,4 @@ Checked 2026-12-09: rendered the exported overview SVG at 1100 CSS pixels in lig
 
 ## Publication boundaries
 
-The Pages workflow uploads `docs/` and deploys the artifact with official GitHub actions. All diagram assets use relative paths under `docs/assets/`; no site build or application runtime is needed. Pages enablement, workflow execution and deployed routing have not been tested here. An administrator must select **GitHub Actions** as the Pages source.
+The GitHub Pages workflow runs the pinned Cyberbaser projection (`publish.yml`) and Quartz renderer (`.cyberbaser/site.yml`), copying `docs/architecture.html` to `/architecture.html` without starting any workspace services or exposing non-allowed repository files. Static checks validate SVG exports, graph JSON parity, frontmatter, Cyberbaser configuration and internal links on every push.

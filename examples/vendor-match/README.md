@@ -1,3 +1,11 @@
+---
+title: Vendor-name matching notebook
+description: Example marimo Python notebook connecting to PostgreSQL reporting tables via ConnectorX to match and pivot synthetic supplier names.
+tags:
+  - notebooks
+  - examples
+---
+
 # Vendor-name matching notebook
 
 This example invents a messy supplier list from the synthetic reporting tables, matches it back to fictional vendors and pivots the result. It needs no uploaded procurement file. It is a teaching exercise, not an automated vendor-approval rule.

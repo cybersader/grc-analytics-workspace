@@ -1,3 +1,11 @@
+---
+title: Synthetic practice data
+description: Deterministic fictional dataset covering vendor assurance, quarterly access reviews and policy attestations.
+tags:
+  - data
+  - synthetic
+---
+
 # Synthetic practice data
 
 All entities, relationships, dates, review states and rules in this folder are invented for learning. They do not represent any real deployment or its controls. Small arithmetic sequences, rather than sampled operational records, generate the casebook.

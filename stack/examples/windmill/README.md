@@ -1,3 +1,12 @@
+---
+title: Optional DuckLake Windmill job
+description: Manual Windmill Python job demonstrating synthetic fixture ingestion into DuckLake on SeaweedFS and PostgreSQL reporting publication.
+tags:
+  - windmill
+  - ducklake
+  - examples
+---
+
 # Optional DuckLake example job
 
 **Example code you own, not a maintained ingestion service.** SeaweedFS + DuckLake is the recommended default for lake history. DuckLake is a DuckDB extension, not another server: its index lives in PostgreSQL (`lake_index`) and its Parquet files live on SeaweedFS over S3. Runtime acceptance on a clean host is pending.
@@ -15,7 +24,7 @@ The existing **load once at setup** quickstart is retained. It publishes directl
 | `u/admin/lake_pg` | `{"host":"postgres","dbname":"lake_index","user":"lake_writer","password":"REPLACE_WITH_LAKE_PASSWORD"}` |
 | `u/admin/reporting_pg` | `{"host":"postgres","dbname":"reporting","user":"casebook_publisher","password":"REPLACE_WITH_PUBLISHER_PASSWORD"}` |
 
-3. Create a Python script from [lake_snapshot.py](lake_snapshot.py), preserving its dependency header. Pass the entire contents of [the public fixture](../../../fixtures/synthetic/seed.sql) as `fixture_sql`. Use only this fixture: vendor assurance, access reviews and policy attestations. The job expects its fixed table contract and fixture cutoff.
+3. Create a Python script from [lake_snapshot.py](lake_snapshot.py), preserving its dependency header. Pass the entire contents of [the public fixture](/fixtures/synthetic/seed.sql) as `fixture_sql`. Use only this fixture: vendor assurance, access reviews and policy attestations. The job expects its fixed table contract and fixture cutoff.
 4. Run manually, without a schedule. The worker downloads pinned Python packages and DuckDB's `httpfs`, `postgres` and `ducklake` extensions over HTTPS at runtime. The first run needs network access to package and extension hosts; both are then cached on the worker's `worker-cache` volume, so later runs reuse them without downloading again (lab-tested). Extension versions follow the pinned `duckdb` package.
 5. Check the returned table counts against the public fixture, inspect a DuckLake snapshot, and query reporting as `casebook_reader`. Repeat the job and verify stable reporting counts and an additional lake snapshot. Independently verify anonymous S3 denial, kernel-to-storage denial, restricted database roles and persistence before trusting the recipe.
 

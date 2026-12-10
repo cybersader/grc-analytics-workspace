@@ -1,6 +1,14 @@
+---
+title: Optional Keycloak and directory add-on
+description: Stock-image Keycloak and OpenLDAP evaluation override, plus Active Directory, Entra ID and Okta integration guidance.
+tags:
+  - identity
+  - setup
+---
+
 # Optional Keycloak + directory example
 
-**A lab-tested identity pattern, not a turnkey SSO deployment.** This public adaptation passed a fresh-clone run wired from these docs (roles, outsider rejection, demotion, Windmill sign-in). It adds stock Keycloak and a disposable OpenLDAP fixture without changing `../compose.yaml`, app authentication, app data or host ports. See the [identity guide and offboarding checklist](../../docs/identity.md) for measured results and limits.
+**A lab-tested identity pattern, not a turnkey SSO deployment.** This public adaptation passed a fresh-clone run wired from these docs (roles, outsider rejection, demotion, Windmill sign-in). It adds stock Keycloak and a disposable OpenLDAP fixture without changing `../compose.yaml`, app authentication, app data or host ports. See the [identity guide and offboarding checklist](/docs/identity.md) for measured results and limits.
 
 ## Included and deliberately absent
 
@@ -19,7 +27,7 @@ Illustrative Metabase AD user filter (replace the admission-group DN): `(&(objec
 
 ## Prepare a disposable evaluation
 
-Use the existing dedicated rootless engine and base environment described in [setup](../README.md). Add these values to your ignored `stack/.env` (mode 0600), without sharing the file:
+Use the existing dedicated rootless engine and base environment described in [setup](/stack/README.md). Add these values to your ignored `stack/.env` (mode 0600), without sharing the file:
 
 | Variable | Value you supply |
 |---|---|
@@ -59,7 +67,7 @@ Bootstrap LDIF and realm import apply only to empty stores; import skips an exis
    ```
 5. **Optional admission gate:** Keycloak is not a forward-auth endpoint. For a group-restricted gate in front of Metabase/Windmill, configure a stock gateway such as oauth2-proxy separately. Protect APIs as well as pages, prevent direct backend bypass and retain native app login. The guide's gateway timings do not describe this add-on alone.
 
-Test an allowed user, an outsider, group removal, upstream disable, every old app cookie/PAT, individual grants, running kernels/jobs and open WebSockets. Repeat the [offboarding checklist](../../docs/identity.md#offboarding-checklist) and confirm the same issuer/callback behavior through your real ingress before sharing access.
+Test an allowed user, an outsider, group removal, upstream disable, every old app cookie/PAT, individual grants, running kernels/jobs and open WebSockets. Repeat the [offboarding checklist](/docs/identity.md#offboarding-checklist) and confirm the same issuer/callback behavior through your real ingress before sharing access.
 
 ## Limits and ownership
 

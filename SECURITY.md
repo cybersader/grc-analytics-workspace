@@ -1,3 +1,11 @@
+---
+title: Security policy
+description: Synthetic-data scope, vulnerability reporting guidance and local credential rotation steps.
+tags:
+  - security
+  - project
+---
+
 # Security
 
 This experimental starter is for synthetic local data. See [security status](docs/security-status.md) before adoption. No supported hardened release or guaranteed vulnerability-response service is offered.

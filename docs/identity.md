@@ -1,6 +1,11 @@
 ---
 title: Optional identity and offboarding
 description: Flat group governance, synthetic lifecycle observations and a manual offboarding checklist.
+aliases:
+  - identity
+tags:
+  - identity
+  - security
 ---
 
 # Optional identity and offboarding
@@ -54,7 +59,7 @@ The gateway measurement used a separately configured oauth2-proxy gate. The publ
 
 ## Optional add-on and acceptance
 
-[Keycloak + directory add-on](../stack/identity/README.md): stock pinned images, a realm import and passwordless synthetic directory seed. It adds no host ports and changes no default app authentication. You supply ingress, app mappings and credentials. A fresh-clone run of this public add-on, wired by following these docs, passed on new volumes: viewer/editor/admin roles in Metabase and notebooks, outsider rejected in both, editor→viewer demotion, and Windmill sign-in with manual roles. Leaver timings come from the earlier lab run.
+[Keycloak + directory add-on](/stack/identity/README.md): stock pinned images, a realm import and passwordless synthetic directory seed. It adds no host ports and changes no default app authentication. You supply ingress, app mappings and credentials. A fresh-clone run of this public add-on, wired by following these docs, passed on new volumes: viewer/editor/admin roles in Metabase and notebooks, outsider rejected in both, editor→viewer demotion, and Windmill sign-in with manual roles. Leaver timings come from the earlier lab run.
 
 Keycloak development mode/H2 and the old OpenLDAP fixture image are for disposable synthetic evaluation only. Production requires a supported directory, TLS, a production Keycloak database, backup/restore and independent lifecycle tests. Identity work does not resolve the existing notebook isolation gates or provide complete per-person audit.
 

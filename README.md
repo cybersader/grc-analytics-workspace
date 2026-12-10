@@ -1,3 +1,10 @@
+---
+title: GRC Analytics Workspace
+description: A single-host blueprint for shared GRC analysis using Metabase, marimohub, PostgreSQL, SeaweedFS + DuckLake and Windmill.
+cb-publish: true
+slug: index
+---
+
 # GRC Analytics Workspace
 
 A **blueprint for teams** that want a shared place to explore GRC data, investigate exceptions and write findings instead of passing around disconnected spreadsheets. Start on one Linux machine with synthetic data, then evaluate the pattern before adapting it.
@@ -19,7 +26,14 @@ Metabase provides visual questions, pivots, dashboards and written findings. mar
 
 **Sample data is included:** fake GRC records still load directly into reporting tables once at setup. **Windmill starts empty:** the [optional example job](stack/examples/windmill/README.md) demonstrates fixture → DuckLake → reporting, downloading its DuckDB extensions once, then reusing them from the worker cache. It is example code you own, not a maintained pipeline. Alternatives are MinIO or any S3 service for storage, plain PostgreSQL tables instead of a lake, and n8n or Dagster instead of Windmill; those integrations are not included or tested.
 
-Explore the [fully expanded architecture](https://cybersader.github.io/grc-analytics-workspace/architecture.html), including access-path options for home labs and teams. The Pages site is static: no workspace or services need to run. [Architecture notes](docs/architecture.md) remain available in the repository.
+Explore the [documentation site](https://cybersader.github.io/grc-analytics-workspace/) or open the [standalone full-screen architecture diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html). The Pages knowledge base is built with Cyberbaser (`publish.yml`, `.cyberbaser/site.yml` and the pinned Quartz renderer) and stays static in production. [Architecture notes](docs/architecture.md) cover containers, data paths and access choices in detail.
+
+## Documentation map
+
+- **Architecture & sizing:** [Architecture overview](docs/architecture.md) | [Deployment targets and VM sizing](docs/deployment-targets.md) | [Diagram validation](docs/diagram-validation.md)
+- **Setup & data:** [Setup and operations](stack/README.md) | [Synthetic practice data](fixtures/synthetic/README.md) | [Optional DuckLake Windmill job](stack/examples/windmill/README.md) | [Vendor-name matching notebook](examples/vendor-match/README.md)
+- **Identity & governance:** [Optional identity and offboarding](docs/identity.md) | [Keycloak and directory add-on](stack/identity/README.md)
+- **Security & operations:** [Security status and adoption checklist](docs/security-status.md) | [Enterprise patching and container security](docs/operations.md)
 
 ## What's included
 

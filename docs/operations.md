@@ -1,7 +1,12 @@
 ---
 title: Enterprise patching and container security
 description: Reviewed image updates, host maintenance and measured supply-chain limits.
-draft: true
+aliases:
+  - operations
+tags:
+  - operations
+  - security
+  - patching
 ---
 
 # Enterprise patching and container security
@@ -118,10 +123,10 @@ The image user above comes from inspected image configuration, not a process tra
 
 Use the [CIS Docker Benchmark](https://www.cisecurity.org/benchmark/docker) for a Docker adaptation and applicable host controls; document rootless/Podman applicability rather than claiming certification. [Podman Security Bench](https://github.com/containers/podman-security-bench) is an assessment aid, not evidence that this recipe passes a CIS-published Podman benchmark. Check socket access, non-root users, capabilities, seccomp, mounts, logging, resource limits and image provenance against actual containers.
 
-Keep SELinux enforcing on a suitable host and preserve volume labels. The hub explicitly uses `label=disable` for engine-socket access: record that exception rather than claiming full SELinux confinement. Do not disable SELinux globally to clear denials. Rootless execution, no-new-privileges and capability drops are complementary controls; the [dynamic-kernel production gates](security-status.md) remain open. [Falco](https://falco.org/docs/setup/container/) or an enterprise runtime sensor is optional host-managed tooling, with its own kernel/privilege requirements, not another application Compose service.
+Keep SELinux enforcing on a suitable host and preserve volume labels. The hub explicitly uses `label=disable` for engine-socket access: record that exception rather than claiming full SELinux confinement. Do not disable SELinux globally to clear denials. Rootless execution, no-new-privileges and capability drops are complementary controls; the [dynamic-kernel production gates](/docs/security-status.md) remain open. [Falco](https://falco.org/docs/setup/container/) or an enterprise runtime sensor is optional host-managed tooling, with its own kernel/privilege requirements, not another application Compose service.
 
 ## Host patching and recovery
 
 Use the organization's existing Satellite/Landscape-style management, supported distribution repositories or [dnf-automatic](https://dnf.readthedocs.io/en/latest/automatic.html) on appropriate DNF hosts. These manage OS/kernel/engine updates, not the packages inside pinned images. Coordinate reboot policy and maintenance windows; a security-only OS timer is not a complete application patch program. Check the recipe's Podman version and cgroup/pasta requirements against the supported OS before adoption.
 
-**Linger plus `podman.socket` starts an API, not proof that the stack recovers after reboot.** Configure and test the dedicated user's boot-restart path, service dependencies, volume mounts and real notebook recovery after an unattended reboot. [Podman's restart documentation](https://docs.podman.io/en/v5.8.0/markdown/podman-run.1.html#restart-policy) describes `podman-restart.service`; do not assume Compose restart policies alone complete the deployment. Hypervisor HA only restarts the VM. The blank-host restore and reboot drill is still pending.
+**Linger plus `podman.socket` starts an API, not proof that the stack recovers after reboot.** Configure and test the dedicated user's boot-restart path, service dependencies, volume mounts and real notebook recovery after an unattended reboot. [Podman's restart documentation](https://docs.podman.io/en/v5.8.0/markdown/podman-run.1.html#restart-policy) describes `podman-restart.service`; do not assume Compose restart policies alone complete the deployment. Hypervisor HA only restarts the VM. The blank-host restore and reboot drill is still pending. See [deployment targets and VM sizing](deployment-targets.md) for hypervisor, guest OS and VM-level reboot guidance.

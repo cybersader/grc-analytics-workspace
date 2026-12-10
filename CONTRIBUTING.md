@@ -1,3 +1,10 @@
+---
+title: Contributing
+description: Contribution standards, static check requirements and synthetic-data rules for GRC Analytics Workspace.
+tags:
+  - project
+---
+
 # Contributing
 
 Keep the starter focused: one stack, useful synthetic examples, clear boundaries and reproducible tests. Discuss extra services before adding them.

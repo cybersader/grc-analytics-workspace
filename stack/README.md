@@ -1,3 +1,11 @@
+---
+title: Setup and operations
+description: Provisioning a dedicated rootless Podman engine, starting the Compose stack, managing persistence and checking production gates.
+tags:
+  - setup
+  - operations
+---
+
 # Setup and operations
 
 A **Compose example, not a maintained data platform**: PostgreSQL, SeaweedFS, Metabase OSS, marimohub with Caddy sign-in, and Windmill server/worker. **SeaweedFS + DuckLake is the recommended default**: DuckLake keeps its index in PostgreSQL and its Parquet files on SeaweedFS over S3. Windmill is the default scheduler and starts empty. The [optional example job](examples/windmill/README.md) is code you own, not a bundled ingestion service. There is no custom notebook or worker image.
@@ -102,11 +110,11 @@ PostgreSQL initializes only on an empty volume. If the very first start fails pa
 
 ## Optional identity
 
-The [identity guide](../docs/identity.md) covers flat groups, measured synthetic joiner/mover/leaver behavior and the offboarding checklist. The [Keycloak + directory add-on](identity/README.md) is a separate, stock-image Compose override with no new host ports. It does not change this stack's default logins: ingress, app mappings and lifecycle controls are adopter work. A fresh-clone run of the public add-on passed sign-in, role, outsider and demotion checks.
+The [identity guide](/docs/identity.md) covers flat groups, measured synthetic joiner/mover/leaver behavior and the offboarding checklist. The [Keycloak + directory add-on](identity/README.md) is a separate, stock-image Compose override with no new host ports. It does not change this stack's default logins: ingress, app mappings and lifecycle controls are adopter work. A fresh-clone run of the public add-on passed sign-in, role, outsider and demotion checks.
 
 ## Enterprise patching
 
-Follow the [enterprise operations guide](../docs/operations.md) for backup → reviewed tag/digest update → isolated upgrade test → promotion or coordinated restore. It includes measured image findings, SBOM/signature limits, enterprise registry and host-patching integration. The 2026-12-09 synthetic existing-data update to Caddy 2.11.9, Docker CLI 29.10.1, Windmill 1.905.0 and a refreshed PostgreSQL 17.12 image passed 61 checks, zero failures and one unchanged kernel production gate. A PostgreSQL dump restore passed before the upgrade; full application rollback was not needed or exercised. No automatic updater or new security service is bundled.
+Follow the [enterprise operations guide](/docs/operations.md) for backup → reviewed tag/digest update → isolated upgrade test → promotion or coordinated restore. It includes measured image findings, SBOM/signature limits, enterprise registry and host-patching integration. The 2026-12-09 synthetic existing-data update to Caddy 2.11.9, Docker CLI 29.10.1, Windmill 1.905.0 and a refreshed PostgreSQL 17.12 image passed 61 checks, zero failures and one unchanged kernel production gate. A PostgreSQL dump restore passed before the upgrade; full application rollback was not needed or exercised. No automatic updater or new security service is bundled.
 
 ## Data, roles and persistence
 
@@ -126,7 +134,7 @@ Storage alternatives are **MinIO or any S3 service**; history can use **plain Po
 
 For an existing deployment, do not delete volumes: add new unique `LAKE_PASSWORD`, `S3_ACCESS_KEY` and `S3_SECRET_KEY` values to the private environment and have the database administrator create `lake_writer` and `lake_index` with the restrictions in `init.sql`. Initialization SQL runs only on an empty volume; there is no automatic migration.
 
-The stock notebook image includes ConnectorX for reads from PostgreSQL without downloads. The [vendor-match notebook](../examples/vendor-match/README.md) uses that path. Database-writing libraries are an adopter choice, not baked into a custom image here. The sandbox writer role permits derived tables, but a ready-made offline write workflow is not included.
+The stock notebook image includes ConnectorX for reads from PostgreSQL without downloads. The [vendor-match notebook](/examples/vendor-match/README.md) uses that path. Database-writing libraries are an adopter choice, not baked into a custom image here. The sandbox writer role permits derived tables, but a ready-made offline write workflow is not included.
 
 ## Verification and production gates
 
@@ -137,4 +145,4 @@ The stock notebook image includes ConnectorX for reads from PostgreSQL without d
 - The hub's engine socket is powerful. The upstream proxy mode assumes trusted authors, not hostile-code isolation. Offboarding requires session termination as well as account suspension.
 - Remote HTTPS, web firewall, directory sign-in, real sources, future upgrades and complete restore require separate validation; the bounded synthetic patch drill is not blanket compatibility evidence.
 
-Run `./scripts/quickstart --check` for parsing, graph/export consistency, source syntax and links without starting containers. CI also checks synthetic fixture relationships. See [security status](../docs/security-status.md) and [third-party terms](../NOTICE).
+Run `./scripts/quickstart --check` for parsing, graph/export consistency, source syntax and links without starting containers. CI also checks synthetic fixture relationships. See [security status](/docs/security-status.md) and [third-party terms](/NOTICE).

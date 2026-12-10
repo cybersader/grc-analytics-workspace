@@ -1,0 +1,10 @@
+# Publish boundary for the GRC Analytics Workspace knowledge base.
+# Default-deny: only explicitly listed Markdown documentation and assets
+# referenced by published pages leave the repository for GitHub Pages.
+allow:
+  - "docs/**"
+  - "stack/**/*.md"
+  - "examples/**/*.md"
+  - "fixtures/**/*.md"
+  - "SECURITY.md"
+  - "CONTRIBUTING.md"

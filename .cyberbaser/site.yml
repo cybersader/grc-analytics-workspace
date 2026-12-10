@@ -1,0 +1,14 @@
+# Cyberbaser site settings for the GRC Analytics Workspace knowledge base.
+# Reference: https://cybersader.github.io/cyberbaser/development/site-settings/
+site:
+  title: GRC Analytics Workspace
+  baseUrl: cybersader.github.io/grc-analytics-workspace
+
+source:
+  provider: github
+  repository: cybersader/grc-analytics-workspace
+  branch: main
+
+appearance:
+  stylesheet: site.css
+  colorScheme: system

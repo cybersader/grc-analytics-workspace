@@ -1,0 +1,34 @@
+/* Cyberbaser site look for GRC Analytics Workspace (loaded via appearance.stylesheet in site.yml). */
+
+/* Quartz renders the page title from frontmatter `title:`; hide a duplicate leading Markdown H1. */
+article.popover-hint > h1:first-child {
+  display: none;
+}
+
+/* Switch light/dark embedded architecture SVGs with Quartz's theme toggle. */
+.kb-diagram-dark {
+  display: none;
+}
+
+:root[saved-theme="dark"] .kb-diagram-light {
+  display: none;
+}
+
+:root[saved-theme="dark"] .kb-diagram-dark {
+  display: block;
+}
+
+.kb-diagram-light img,
+.kb-diagram-dark img,
+article picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+}
+
+/* Keep wide comparison tables readable inside the prose column without horizontal overflow. */
+.table-container {
+  overflow-x: auto;
+}

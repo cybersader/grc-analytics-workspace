@@ -1,30 +1,217 @@
-name: Publish static documentation
+name: Publish documentation site
 on:
   push:
     branches: [main]
-    paths: ['docs/**', '.github/workflows/pages.yml']
+    paths:
+      - '**/*.md'
+      - 'publish.yml'
+      - '.cyberbaser/**'
+      - 'docs/architecture.html'
+      - 'docs/assets/*.svg'
+      - 'docs/architecture/architecture.json'
+      - 'docs/evidence/*.json'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: pages
   cancel-in-progress: false
+
+env:
+  CYBERBASER_SITE_CONFIG: ${{ github.workspace }}/vault/.cyberbaser/site.yml
+  CYBERBASER_SOURCE_CHECKOUT: ${{ github.workspace }}/vault
+  QUARTZ_DIR: quartz
+  SITE_DIR: quartz/public
+  PAGES_CAP_BYTES: '1000000000'
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    timeout-minutes: 20
+    steps:
+      - name: Check out documentation source
+        uses: actions/checkout@v4
+        with:
+          path: vault
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out Cyberbaser pipeline
+        uses: actions/checkout@v4
+        with:
+          repository: cybersader/cyberbaser
+          ref: 92184b0763c3a4a108f565cb4f87941d5b0ee660
+          path: cyberbaser
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.11
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Cyberbaser projection dependencies
+        run: |
+          set -euo pipefail
+          bun install --cwd cyberbaser/packages/publish --frozen-lockfile
+          bun install --cwd cyberbaser/packages/projection --frozen-lockfile
+
+      - name: Project knowledge base
+        run: |
+          set -euo pipefail
+          BIN_REL="$(node -p "
+            const b = require('./cyberbaser/packages/projection/package.json').bin;
+            typeof b === 'string' ? b : b['cb-project'];
+          ")"
+          bun "cyberbaser/packages/projection/${BIN_REL}" \
+            vault \
+            content-projected \
+            --report projection-report.json
+          echo "Projected files: $(find content-projected -type f | wc -l)"
+
+      - name: Upload projection report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: projection-report
+          path: projection-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Set up pinned Quartz renderer
+        run: |
+          set -euo pipefail
+          bash cyberbaser/renderers/quartz-cyberbase/setup.sh "${QUARTZ_DIR}"
+
+      - name: Render projected knowledge base
+        run: |
+          set -euo pipefail
+          bash cyberbaser/renderers/quartz-cyberbase/build.sh \
+            content-projected \
+            "${QUARTZ_DIR}"
+          test -f "${SITE_DIR}/index.html"
+
+      - name: Include standalone architecture diagram
+        run: |
+          set -euo pipefail
+          if [ -e "${SITE_DIR}/architecture.html" ]; then
+            echo "::error::Unexpected collision: ${SITE_DIR}/architecture.html already exists."
+            exit 1
+          fi
+          cp vault/docs/architecture.html "${SITE_DIR}/architecture.html"
+
+      - name: Validate emitted paths and required pages
+        run: |
+          set -euo pipefail
+          mapfile -t OFFENDERS < <(cd "${SITE_DIR}" && find . -path '*:*' -print)
+          if [ "${#OFFENDERS[@]}" -gt 0 ]; then
+            printf 'colon in emitted path: %s\n' "${OFFENDERS[@]}" >&2
+            echo "::error::${#OFFENDERS[@]} emitted path(s) contain ':'."
+            exit 1
+          fi
+          for req in \
+            index.html \
+            architecture.html \
+            docs/architecture.html \
+            docs/deployment-targets.html \
+            docs/identity.html \
+            docs/operations.html \
+            docs/security-status.html \
+            stack/README.html \
+            identity.html \
+            operations.html \
+            security-status.html; do
+            if [ ! -f "${SITE_DIR}/${req}" ]; then
+              echo "::error::Missing expected page: ${req}"
+              exit 1
+            fi
+          done
+          python3 - <<'PY'
+          import os, posixpath, re
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          site = Path(os.environ['SITE_DIR'])
+          broken = []
+          for html in sorted(site.rglob('*.html')):
+              rel_html = html.relative_to(site).as_posix()
+              text = html.read_text()
+              urls = re.findall(r'(?:href|src)="([^"]+)"', text)
+              for ss in re.findall(r'srcset="([^"]+)"', text):
+                  for part in ss.split(','):
+                      u = part.strip().split()[0] if part.strip() else ''
+                      if u:
+                          urls.append(u)
+              for raw in urls:
+                  if raw.startswith(('http://', 'https://', 'mailto:', 'data:', 'javascript:', '#')):
+                      continue
+                  target = unquote(raw.split('#')[0].split('?')[0])
+                  if not target:
+                      continue
+                  if target.startswith('/'):
+                      candidate = target.lstrip('/')
+                      if candidate == 'grc-analytics-workspace':
+                          candidate = ''
+                      elif candidate.startswith('grc-analytics-workspace/'):
+                          candidate = candidate[len('grc-analytics-workspace/'):]
+                  else:
+                      parent = '' if '/' not in rel_html else rel_html.rsplit('/', 1)[0]
+                      candidate = posixpath.normpath(posixpath.join(parent, target)) if parent else posixpath.normpath(target)
+                  candidates = [site / 'index.html'] if candidate in ('', '.') else [
+                      site / candidate,
+                      site / f'{candidate}.html',
+                      site / candidate / 'index.html',
+                  ]
+                  if not any(c.is_file() for c in candidates):
+                      broken.append((rel_html, raw, candidate))
+          if broken:
+              for rel_html, raw, candidate in broken[:25]:
+                  print(f'::error file={rel_html}::Broken internal link {raw} -> {candidate}')
+              raise SystemExit(f'{len(broken)} broken emitted link(s)')
+          print(f'Emitted link check passed across {len(list(site.rglob("*.html")))} HTML files.')
+          PY
+          BYTES="$(du -sb "${SITE_DIR}" | cut -f1)"
+          FILES="$(find "${SITE_DIR}" -type f | wc -l)"
+          PCT="$(( BYTES * 100 / PAGES_CAP_BYTES ))"
+          echo "Artifact: ${BYTES} bytes across ${FILES} files (${PCT}% of 1 GB cap)."
+          if [ "${BYTES}" -ge "${PAGES_CAP_BYTES}" ]; then
+            echo "::error::Artifact exceeds the 1 GB GitHub Pages cap."
+            exit 1
+          fi
+
+      - name: Disable Jekyll processing
+        run: touch "${SITE_DIR}/.nojekyll"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_DIR }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - name: Deploy
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
