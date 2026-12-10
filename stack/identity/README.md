@@ -12,9 +12,9 @@ A lab-tested Compose override (`compose.identity.yaml`) adding stock Keycloak an
 
 **Evaluation only:** OpenLDAP `1.5.0` and Keycloak `start-dev` (H2) are disposable test fixtures, not production components; their vulnerability scan findings do not apply when wired to an enterprise directory.
 
-## Use your enterprise directory
+## Use your enterprise directory and identity provider
 
-Point Metabase OSS at **Active Directory over LDAPS** (port 636, trusted CA, least-privilege bind) and use Keycloak LDAP federation to AD for OIDC apps. Alternatively, broker **Entra ID or Okta** via Keycloak (or direct app OIDC where supported; Metabase OSS lacks generic OIDC). [Metabase LDAP docs](https://github.com/metabase/metabase/blob/v0.65.8.1/docs/people-and-groups/ldap.md), [Keycloak docs](https://www.keycloak.org/docs/latest/server_admin/index.html).
+Point Metabase OSS at your **enterprise directory over LDAPS** (for example, Active Directory on port 636 with a trusted corporate CA and least-privilege read-only bind account). For OIDC apps (`marimohub` and `Windmill CE`), either connect **directly to your enterprise OIDC identity provider** (such as Microsoft Entra ID or Okta) or broker through Keycloak with **`syncMode: FORCE`** on both the upstream provider and group mappers (Keycloak's default `IMPORT` mode leaves stale group memberships after upstream removal). See [identity and offboarding](/docs/identity.md) for verified LDAPS, custom-CA, OIDC claim-quirk, and `marimohub 0.7.3` WebSocket origin (`MARIMOHUB_COMPUTE_DOCKER_HOST=127.0.0.1`) details. [Metabase LDAP docs](https://github.com/metabase/metabase/blob/v0.65.8.1/docs/people-and-groups/ldap.md), [Keycloak docs](https://www.keycloak.org/docs/latest/server_admin/index.html).
 
 Illustrative AD Metabase user filter (uses [Microsoft matching-rule-in-chain](https://learn.microsoft.com/en-us/windows/win32/adsi/search-filter-syntax) for nested groups; **not lab-tested against real AD, Entra ID, or Okta**):
 

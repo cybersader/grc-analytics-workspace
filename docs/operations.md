@@ -35,7 +35,7 @@ tags:
 
 - **Remaining upstream findings:** PostgreSQL's remaining critical is CVE-2025-68121 in the Go stdlib inside `gosu` (not PostgreSQL itself); Windmill retains five critical package findings (`libxml2`, `linux-libc-dev`, `openssh-client`). Adopters need triage or time-bounded exceptions until upstream images update.
 - **PostgreSQL 17 restore trap:** Pre-upgrade SQL dump restore passed only when restored as the **original bootstrap superuser** (omitting only that role's expected `CREATE ROLE` collision); a different superuser failed `GRANTED BY` role authority checks.
-- **Migration & proxy notes:** Windmill ran five forward migrations cleanly, including **instance-group precedence** (instance groups now supersede same-name workspace-group memberships except `all`; audit group names and OAuth rights before promoting). Caddy 2.11.9 introduces a **16 KiB default header limit** and stricter idle timeouts; test large enterprise IdP tokens and live WebSockets through your ingress.
+- **Migration & proxy notes:** Windmill ran five forward migrations cleanly, including **instance-group precedence** (instance groups now supersede same-name workspace-group memberships except `all`; audit group names and OAuth rights before promoting). Caddy 2.11.9's **16 KiB default header limit** was lab-verified (`200 OK` at 15.5 KB `Cookie:`, `431 Request Header Fields Too Large` at 17 KB); filter noisy enterprise group claims or raise `max_header_bytes` if corporate headers exceed 16 KiB.
 - **Rollback status:** Not exercised in this run because the upgrade succeeded; coordinated full-stack rollback (DB + SeaweedFS + projects + identity) remains an adoption gate.
 
 <details>
@@ -81,12 +81,34 @@ Only **SeaweedFS** passed Cosign verification against its exact GitHub release w
 - **Internal registries:** On Podman, configure [prefix/location rewrites](https://github.com/containers/image/blob/main/docs/containers-registries.conf.5.md) in the dedicated user's `~/.config/containers/registries.conf` to mirror Docker Hub, GHCR, and Quay through Harbor/Artifactory/Nexus while keeping Compose digests intact (set mandatory rewrites or block egress if mirror bypass is prohibited). Docker's [Hub pull-through mirror](https://docs.docker.com/docker-hub/image-library/mirror/) does not cover GHCR or Quay, so Docker adaptations need explicit registry paths.
 - **Air-gapped environments:** Pre-stage all platform digests (including both hub build bases, final hub, and dynamic notebook image), attestations/signatures, Python/job dependencies, DuckDB extensions, and Trivy DBs, then test a cold start and job/notebook run with egress blocked.
 
-## Vulnerability management agents (Tenable / Rapid7)
+## Enterprise CA trust and corporate egress proxies
 
-Keep **Tenable Nessus Agent or Rapid7 Insight Agent on the VM** for host OS/runtime package inventory.
+Lab-verified on pinned images against an internal corporate root CA and an `internal: true` proxy-only `windmill-worker` behind a forward HTTP/CONNECT proxy:
 
-- **Rootless container visibility caveat:** Host agents typically inspect system Docker or root Podman sockets; whether an ordinary VM agent discovers the dedicated `grcstack` user's `~/.local/share/containers/storage` and user socket is **unverified** by reviewed vendor docs (even though Tenable Cloud Exposure / Container Security CLI and Rapid7 container assessment document Podman/storage support separately). Confirm exact licensed support with your vendor and test against the `grcstack` account.
-- **Recommended enterprise pattern:** Pull pinned digests through **Harbor, Artifactory, or Nexus** and run Tenable/Rapid7 registry integrations or Trivy there. Because images are pinned by digest, what passed registry scanning matches the running container bytes (though not mutable volumes or runtime-installed job packages).
+- **Worker egress proxy isolation works:** Attaching `windmill-worker` strictly to `internal: true` networks blocked direct internet egress while routing external calls through `HTTP_PROXY`/`HTTPS_PROXY` and keeping `postgres`, `seaweedfs`, and `windmill-server` direct via `NO_PROXY` (avoid bare `localhost` in `NO_PROXY` if testing `*.localhost` targets, as Python `urllib` treats it as a suffix match).
+- **DuckDB ignores proxy environment variables:** `INSTALL httpfs` failed under `HTTP_PROXY`/`HTTPS_PROXY` alone and succeeded only after explicit `SET http_proxy='http://<proxy>:<port>'` (fetching `extensions.duckdb.org` over HTTP port 80 unless pre-staged offline).
+- **Windmill strips `SSL_CERT_FILE` in Python jobs:** `windmill-server` and the worker container shell verified custom-CA HTTPS via `SSL_CERT_FILE`, but Windmill Python job subprocesses received `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` without `SSL_CERT_FILE` — and `uv`-managed standalone Python did not read `/etc/ssl/certs/ca-certificates.crt` automatically. Jobs calling internal corporate-CA endpoints need an explicit CA file passed into the job environment or TLS client context.
+- **TLS-intercepting proxies remain untested:** Validate corporate MITM HTTPS inspection on PyPI, DuckDB extensions, and container registries in your own environment.
+
+<details>
+<summary>Lab-verified custom CA trust configuration by runtime</summary>
+
+| Service / runtime | Custom CA trust setting verified | Scope / caveat |
+|---|---|---|
+| Metabase OSS (JVM) | `JAVA_TOOL_OPTIONS` with `-Djavax.net.ssl.trustStore=/path/truststore.jks` (system `cacerts` + corporate root CA) | Verified for LDAPS 636 against corporate CA. |
+| Keycloak (JVM) | `KC_TRUSTSTORE_PATHS=/path/ca.crt` with `useTruststoreSpi=always` | Verified for LDAPS 636 federation and HTTPS OIDC brokering. |
+| marimohub (Node.js) | `NODE_EXTRA_CA_CERTS=/path/ca.crt` | Verified for direct HTTPS OIDC discovery and token exchange. |
+| Windmill server (Rust) | `SSL_CERT_FILE=/path/ca-bundle.crt` (system roots + corporate CA) | Verified for direct HTTPS OIDC callback. |
+| Windmill worker Python jobs | Explicit CA path inside job (`SSL_CERT_FILE` allowlisted or `cafile=`) | Worker strips `SSL_CERT_FILE` from Python job subprocesses; mounting `/etc/ssl/certs/ca-certificates.crt` alone did not cover `uv` Python jobs. |
+
+</details>
+
+## Vulnerability management agents (e.g., Tenable, Rapid7)
+
+Keep your standard **host vulnerability management agent** (such as Tenable Nessus Agent or Rapid7 Insight Agent) on the VM for host OS and runtime package inventory.
+
+- **Rootless container visibility caveat:** Host agents typically inspect system Docker or root Podman sockets; whether an ordinary VM agent discovers the dedicated `grcstack` user's `~/.local/share/containers/storage` and user socket is **unverified** by reviewed vendor docs (even though some vendor container CLIs/scanners document Podman/storage support separately). Confirm exact licensed support with your vendor and test against the `grcstack` account.
+- **Recommended enterprise pattern:** Pull pinned digests through an **internal artifact or container registry mirror** (such as Harbor, Artifactory, or Nexus) and run your registry scanner (or Trivy) there. Because images are pinned by digest, what passed registry scanning matches the running container bytes (though not mutable volumes or runtime-installed job packages).
 
 ## Hardening and host recovery
 
