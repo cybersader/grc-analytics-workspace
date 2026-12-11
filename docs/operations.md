@@ -110,27 +110,10 @@ Keep your standard **host vulnerability management agent** (such as Tenable Ness
 - **Rootless container visibility caveat:** Host agents typically inspect system Docker or root Podman sockets; whether an ordinary VM agent discovers the dedicated `grcstack` user's `~/.local/share/containers/storage` and user socket is **unverified** by reviewed vendor docs (even though some vendor container CLIs/scanners document Podman/storage support separately). Confirm exact licensed support with your vendor and test against the `grcstack` account.
 - **Recommended enterprise pattern:** Pull pinned digests through an **internal artifact or container registry mirror** (such as Harbor, Artifactory, or Nexus) and run your registry scanner (or Trivy) there. Because images are pinned by digest, what passed registry scanning matches the running container bytes (though not mutable volumes or runtime-installed job packages).
 
-## Hardening and host recovery
+## Practical host controls and recovery
 
-- **Users & SELinux:** Most upstream images default to UID `0` (Compose overrides Metabase to `2000:2000`; `notebook` uses `appuser`, Keycloak `1000`). Keep SELinux enforcing and preserve volume labels; `marimohub` explicitly sets `label=disable` to reach the engine socket (record as an accepted exception). Use the [CIS Docker Benchmark](https://www.cisecurity.org/benchmark/docker) / [Podman Security Bench](https://github.com/containers/podman-security-bench) to validate host controls; dynamic kernel `pids_limit` and `NoNewPrivs` remain [open gates](/docs/security-status.md).
-- **Host patching & reboot recovery:** Patch the host OS via Satellite, Landscape, or `dnf-automatic` on normal maintenance windows. **`loginctl enable-linger` + `podman.socket` only starts the API socket — it does not restart Compose containers after reboot.** Configure and test `podman-restart.service` or a user systemd unit, then run an unattended reboot test; see [deployment targets and VM sizing](deployment-targets.md).
+Focus on the controls that stop real failures and breaches rather than checkbox benchmark theater (such as forcing `read_only: true` root filesystems on stateful apps or chasing unexploitable package findings inside internal-only containers):
 
-<details>
-<summary>Untested read-only-root writable paths to validate</summary>
-
-`read_only: true` is not configured or runtime-tested on any service. Validate these write paths (tmpfs or volumes) before applying read-only root filesystems:
-
-| Image / service | Writable paths or blocker to validate |
-|---|---|
-| PostgreSQL | Data volume, runtime socket dir, and temp files across init and restarts. |
-| Metabase | Writable `/plugins` for extracted drivers and Java temp files ([Docker guide](https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker)). |
-| marimohub (built hub) | `/var/lib/marimohub` project volume plus runtime/temp files; engine socket remains privileged. |
-| marimo-sandbox | User workspace, runtime temp files, and package installs (not governed by Compose service flags). |
-| Caddy | `/data` and `/config` already use `tmpfs`; validate startup/runtime temp paths. |
-| SeaweedFS | `/data` volume; check mini-mode logs and temp writes. |
-| Windmill | Cache under `/tmp/windmill/cache` plus job scratch and dependency install paths (server and worker separately). |
-| Keycloak | `/opt/keycloak/data` plus build/temp writes in production mode. |
-| OpenLDAP | Mutates config/service files outside data volumes at init (test fixture only). |
-| Docker CLI build stage | Copy-only build stage; assess the final hub image instead. |
-
-</details>
+- **Reachability, identity, and blast radius first:** Keep PostgreSQL, SeaweedFS, raw `marimohub`, and the Podman socket off the LAN; require corporate SSO/LDAPS and offboarding; keep Metabase read-only (`casebook_reader`) and Windmill authoring admin-only.
+- **Dedicated user, SELinux, and stability caps:** Run everything under the non-root `grcstack` user with SELinux enforcing (`marimohub` explicitly sets `label=disable` to reach the user socket — expected). Most upstream images run as UID `0` inside the rootless user namespace (Metabase uses `2000:2000`, notebook kernels `appuser`). Keep CPU, memory, and `pids_limit` caps in place so a runaway notebook loop cannot freeze the VM; dynamic kernel `pids_limit` and `NoNewPrivs` remain [open gates](/docs/security-status.md).
+- **Host patching & reboot recovery:** Patch the host OS via Satellite, Ansible, Azure Arc, or `dnf-automatic` on normal maintenance windows. **`loginctl enable-linger` + `podman.socket` only starts the API socket — it does not restart Compose containers after reboot.** Install `stack/systemd/grc-analytics.service` (or `podman-restart.service`) and run an unattended reboot test; see [deployment targets and VM sizing](deployment-targets.md).

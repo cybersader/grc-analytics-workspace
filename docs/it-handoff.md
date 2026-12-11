@@ -36,6 +36,28 @@ These standard Linux/Podman files work identically across VMware, Hyper-V, Proxm
 | [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) and [stack/Caddyfile.ingress](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/Caddyfile.ingress) | Optional on-VM Caddy 2.11.9 HTTPS ingress (32 KiB header limit, header stripping, WebSockets) for your internal PKI cert/key. |
 | [stack/compose.enterprise.example.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.enterprise.example.yaml) | Commented override template for corporate CA truststores, LDAPS 636, direct enterprise OIDC, and `HTTPS_PROXY`/`NO_PROXY`. |
 
+## Certificate handling (three realistic paths)
+
+Certificate management is one of the most common Day-2 failure points for internal Linux VMs. Pick the pattern that matches how your organization already runs certs:
+
+1. **Terminate TLS at your existing LB, WAF, or zero-trust edge (lowest toil, most common):** Let F5, NetScaler, ALB, Application Gateway, Cloudflare, or Zscaler own certificate issuance and renewal. Forward over a private VLAN or outbound tunnel to the VM so the Linux host never tracks manual server-cert expirations (if policy requires LB-to-VM re-encryption, use a long-lived internal cert or automated ACME on the VM).
+2. **Automated on-VM TLS (internal ACME or DNS-01):** If the VM terminates TLS directly via Caddy, point Caddy's native ACME client at an internal ACME CA (Step-CA, Vault PKI, ADCS ACME) or Let's Encrypt DNS-01 on internal split-horizon DNS so renewals happen automatically without calendar reminders.
+3. **Manual corporate PKI cert drop (`compose.ingress.yaml`):** If your PKI team issues `.pfx`/`.p12` bundles (typical with Windows ADCS), convert to PEM and **include the full intermediate chain** in `server.crt` (missing intermediates break Linux clients even when Windows browsers cache them), keep `server.key` restricted, and reload Caddy after every renewal without restarting the data stack:
+
+```sh
+# Convert an ADCS/corporate PKI .pfx bundle into PEM key + cert/chain
+openssl pkcs12 -in bundle.pfx -nocerts -nodes -out server.key
+openssl pkcs12 -in bundle.pfx -clcerts -nokeys -out leaf.crt
+openssl pkcs12 -in bundle.pfx -cacerts -nokeys -out chain.crt
+cat leaf.crt chain.crt > server.crt && chmod 600 server.key && chmod 644 server.crt
+
+# Reload on-VM Caddy ingress cleanly after swapping certs
+docker compose --env-file stack/.env -f stack/compose.yaml -f stack/compose.ingress.yaml \
+  exec ingress caddy reload --config /etc/caddy/Caddyfile
+```
+
+**Outbound Root CA and SSL inspection:** Remember server certs are only half the story. If your network uses an internal Root CA for LDAPS/IdP endpoints or an outbound TLS-inspecting proxy, also wire your corporate Root CA into the host and container runtimes ([custom CA trust matrix](/docs/operations.md#enterprise-ca-trust-and-corporate-egress-proxies)).
+
 ## Edge, reverse-proxy, and WAF rules (every platform)
 
 Whichever load balancer, reverse proxy, or WAF fronts this VM, configure these four rules on the three application routes:
