@@ -5,6 +5,10 @@ cb-publish: true
 slug: index
 ---
 
+<p class="kb-repo-logo">
+  <img src="docs/assets/grcpp-logo.svg" alt="GRC++" width="76" height="76">
+</p>
+
 # GRC Analytics Workspace
 
 A single-host Compose blueprint for shared GRC analysis using Metabase OSS, marimohub Python notebooks, PostgreSQL, SeaweedFS + DuckLake, and Windmill. All application images are stock except a small `hub.Dockerfile` adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`.

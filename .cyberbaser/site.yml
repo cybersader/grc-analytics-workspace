@@ -11,4 +11,5 @@ source:
 
 appearance:
   stylesheet: site.css
+  favicon: favicon.png
   colorScheme: system
