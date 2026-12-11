@@ -1,89 +1,192 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1210" viewBox="0 0 1080 1210" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1236" viewBox="0 0 1080 1236" role="img" aria-labelledby="title description">
 <title id="title">GRC Analytics Workspace overview</title>
 <desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. An optional Keycloak and directory pattern supplies LDAP to Metabase and OIDC to marimohub; public app wiring remains adopter work. Entra ID, Okta and Authelia are alternatives. Both apps use PostgreSQL. Included sample data loads fake GRC records once at setup. Windmill starts empty for your jobs. The recommended default is DuckLake: a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler. Storage, history and scheduler alternatives are not included or tested. The full architecture explains protocols, credentials and unverified protections.</desc>
-<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path class="arrow" d="M0,0 L10,5 L0,10 Z"/></marker></defs><style>
-text { fill:#edf1f6; font-family:system-ui,sans-serif; font-size:20px; text-anchor:middle; }
-.title { font-size:28px; font-weight:700; text-anchor:start; }
-.heading { font-size:22px; font-weight:650; }
-.small { font-size:16px; fill:#adb9c9; }
-.card { fill:#1b2532; stroke:#526174; stroke-width:1.5; }
-.panel { fill:#151e29; stroke:#526174; }
-.line { fill:none; stroke:#adb9c9; stroke-width:2; }
+<defs>
+  <marker id="arrow-mu" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path class="arrow-mu" d="M0,1 L9.5,5 L0,9 Z"/></marker>
+  <marker id="arrow-in" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto"><path class="arrow-in" d="M0,1 L10,5.5 L0,10 Z"/></marker>
+  <marker id="arrow-ok" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto"><path class="arrow-ok" d="M0,1 L10,5.5 L0,10 Z"/></marker>
+  <symbol id="lg-grcpp" viewBox="186 52.5 652 652">
+    <path fill="#FEFEFE" d="M 479.000000 71.349657 A 66 66 0 0 1 545.000000 71.349657 L 761.500000 196.345990 A 66 66 0 0 1 794.500000 253.503667 L 794.500000 503.496333 A 66 66 0 0 1 761.500000 560.654010 L 545.000000 685.650343 A 66 66 0 0 1 479.000000 685.650343 L 262.500000 560.654010 A 66 66 0 0 1 229.500000 503.496333 L 229.500000 253.503667 A 66 66 0 0 1 262.500000 196.345990 Z"/>
+    <path fill="#055296" d="M 486.000000 83.474012 A 52 52 0 0 1 538.000000 83.474012 L 754.500000 208.470346 A 52 52 0 0 1 780.500000 253.503667 L 780.500000 503.496333 A 52 52 0 0 1 754.500000 548.529654 L 538.000000 673.525988 A 52 52 0 0 1 486.000000 673.525988 L 269.500000 548.529654 A 52 52 0 0 1 243.500000 503.496333 L 243.500000 253.503667 A 52 52 0 0 1 269.500000 208.470346 Z"/>
+    <path fill="#599BD9" d="M 486.000000 83.474012 A 52 52 0 0 1 538.000000 83.474012 L 754.500000 208.470346 A 52 52 0 0 1 776.498106 233.499122 L 249.003159 526.778166 A 52 52 0 0 1 243.500000 503.496333 L 243.500000 253.503667 A 52 52 0 0 1 269.500000 208.470346 Z"/>
+    <g fill="#FEFEFE">
+      <path d="M 384 406 C 370 421 352 429 331 429 C 292 429 262 402 262 364.5 C 262 327 292 300 331 300 C 351 300 369 307 381 317 L 358 340 C 350 333 342 331 332 331 C 311 331 296 345 296 364.5 C 296 384 309 398 329 398 C 338 398 345 396 352 391 V 381 H 327 V 354 H 384 Z"/>
+      <path fill-rule="evenodd" d="M 394 300 H 445 C 475 300 494 317 494 342 C 494 361 483 376 467 383 L 503 429 H 461 L 430 388 H 426 V 429 H 394 Z M 426 328 V 361 H 442 C 455 361 462 354 462 345 C 462 335 455 328 443 328 Z"/>
+      <path fill-rule="evenodd" d="M 567 300 C 606 300 635 327 635 364.5 C 635 402 606 429 567 429 C 528 429 499 402 499 364.5 C 499 327 528 300 567 300 Z M 567 331 C 548 331 533 345 533 364.5 C 533 384 548 398 567 398 C 586 398 601 384 601 364.5 C 601 345 586 331 567 331 Z"/>
+      <path fill="#0865A5" d="M 533 368.880309 L 776.498106 233.499122 A 52 52 0 0 1 780.500000 253.503667 L 780.500000 503.496333 Z"/>
+      <path transform="translate(631.5 337.5)" d="M 20 0 H 40 V 20 H 60 V 40 H 40 V 60 H 20 V 40 H 0 V 20 H 20 Z"/>
+      <path transform="translate(701.5 337.5)" d="M 20 0 H 40 V 20 H 60 V 40 H 40 V 60 H 20 V 40 H 0 V 20 H 20 Z"/>
+    </g>
+  </symbol>
+  <!-- Product marks: Simple Icons (CC0) for Metabase, PostgreSQL, Caddy, DuckDB, Python; neutral geometry for browser, shield, scheduler, storage. -->
+  <symbol id="lg-metabase" viewBox="0 0 24 24"><path d="M5.385 6.136c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-1.438 2.63c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zm5.465-2.63c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.499-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm-1.088 5.592c.794 0 1.438-.654 1.438-1.461s-.644-1.461-1.438-1.461-1.438.654-1.438 1.461.643 1.461 1.438 1.461zm5.464-5.592c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111S11.4 7.247 12 7.247s1.088-.498 1.088-1.111zm.35-4.675c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461S11.206 0 12 0s1.438.654 1.438 1.461zm-.35 0C13.088.848 12.6.35 12 .35s-1.088.498-1.088 1.111S11.4 2.572 12 2.572s1.088-.498 1.088-1.111zm.35 8.806c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.499 1.088-1.111zm4.376-4.131c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm2.939 1.461c.794 0 1.438-.654 1.438-1.461s-.644-1.461-1.438-1.461-1.438.654-1.438 1.461.644 1.461 1.438 1.461zm-4.027 1.209c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.643-1.461-1.438-1.461zm4.027 0c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zM3.947 12.857a1.45 1.45 0 0 0-1.438 1.461c0 .807.644 1.461 1.438 1.461s1.438-.654 1.438-1.461a1.45 1.45 0 0 0-1.438-1.461zm5.465 1.5c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.655 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zM12 12.896c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zm5.464 1.461c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.655 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm2.939-1.461c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zM3.947 16.948c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461zm5.465 1.5c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm4.376 0c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm.35 4.091c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111S11.4 23.65 12 23.65s1.088-.498 1.088-1.111zm4.376-4.091c0 .807-.644 1.461-1.438 1.461s-1.438-.654-1.438-1.461.644-1.461 1.438-1.461 1.438.654 1.438 1.461zm-.35 0c0-.613-.488-1.111-1.088-1.111s-1.088.498-1.088 1.111.488 1.111 1.088 1.111 1.088-.498 1.088-1.111zm2.939-1.461c-.794 0-1.438.654-1.438 1.461s.644 1.461 1.438 1.461 1.438-.654 1.438-1.461-.644-1.461-1.438-1.461z"/></symbol>
+  <symbol id="lg-postgresql" viewBox="0 0 24 24"><path d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z"/></symbol>
+  <symbol id="lg-python" viewBox="0 0 24 24"><path d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
+  <symbol id="lg-caddy" viewBox="0 0 24 24"><path d="M11.094.47c-.842 0-1.696.092-2.552.288a11.37 11.37 0 0 0-4.87 2.423 10.632 10.632 0 0 0-2.36 2.826A10.132 10.132 0 0 0 .305 8.582c-.398 1.62-.4 3.336-.043 5.048.085.405.183.809.31 1.212a11.85 11.85 0 0 0 1.662 3.729 3.273 3.273 0 0 0-.086.427 3.323 3.323 0 0 0 2.848 3.71 3.279 3.279 0 0 0 1.947-.346c1.045.51 2.17.864 3.339 1.04a11.66 11.66 0 0 0 4.285-.155 11.566 11.566 0 0 0 4.936-2.485 10.643 10.643 0 0 0 2.352-2.894 11.164 11.164 0 0 0 1.356-4.424 11.214 11.214 0 0 0-.498-4.335c.175-.077.338-.175.486-.293a.444.444 89.992 0 0 .001 0c.402-.322.693-.794.777-1.342a2.146 2.146 0 0 0-1.79-2.434 2.115 2.115 0 0 0-1.205.171c-.038-.043-.078-.086-.113-.13a11.693 11.693 0 0 0-3.476-2.93 13.348 13.348 0 0 0-1.76-.81 13.55 13.55 0 0 0-2.06-.613A12.121 12.121 0 0 0 11.093.47Zm.714.328c.345-.004.688.01 1.028.042a9.892 9.892 0 0 1 2.743.639c.984.39 1.89.958 2.707 1.632.803.662 1.502 1.45 2.091 2.328.026.039.048.08.07.12a2.12 2.12 0 0 0-.435 2.646c-.158.114-.97.692-1.634 1.183-.414.308-.733.557-.733.557l.581.68s.296-.276.665-.638c.572-.562 1.229-1.233 1.395-1.403a2.122 2.122 0 0 0 1.907.677 11.229 11.229 0 0 1-.013 4.046 11.41 11.41 0 0 1-1.475 3.897 12.343 12.343 0 0 1-2.079 2.587c-1.19 1.125-2.633 2.022-4.306 2.531a10.826 10.826 0 0 1-3.973.484 11.04 11.04 0 0 1-3.057-.652 3.304 3.304 0 0 0 1.417-2.294 3.275 3.275 0 0 0-.294-1.842c.18-.162.403-.363.656-.6 1.015-.955 2.353-2.303 2.353-2.303l-.47-.599s-1.63.972-2.801 1.728c-.307.198-.573.378-.777.517a3.273 3.273 0 0 0-1.516-.611c-1.507-.198-2.927.672-3.487 2.017a10.323 10.323 0 0 1-.695-1.078A10.92 10.92 0 0 1 .728 14.8a10.35 10.35 0 0 1-.2-1.212c-.164-1.653.103-3.258.629-4.754a12.95 12.95 0 0 1 1.087-2.288c.57-.968 1.248-1.872 2.069-2.656A11.013 11.013 0 0 1 11.808.797Zm-.147 3.257a3.838 3.838 0 0 0-3.82 3.82v2.36h-.94c-.751 0-1.377.625-1.377 1.377v3.8h1.46v-3.718h9.354v6.264H10.02v1.46h6.4c.751 0 1.377-.625 1.377-1.377v-6.43c0-.751-.626-1.377-1.377-1.377h-.94v-2.36a3.838 3.838 0 0 0-3.82-3.819zm0 1.46a2.371 2.371 0 0 1 2.36 2.36v2.36H9.3v-2.36a2.372 2.372 0 0 1 2.36-2.36zm10.141.392a1.253 1.253 0 0 1 1.296 1.434c-.049.319-.217.59-.453.78-.266.213-.61.318-.968.264a1.253 1.253 0 0 1-1.045-1.42 1.255 1.255 0 0 1 1.17-1.058zM5.384 17.425a2.02 2.02 0 0 1 1.917 1.298c.116.3.159.628.114.967a2.015 2.015 0 0 1-2.249 1.728 2.016 2.016 0 0 1-1.727-2.25 2.017 2.017 0 0 1 1.945-1.743z"/></symbol>
+  <symbol id="lg-duckdb" viewBox="0 0 24 24"><path d="M12 0C5.363 0 0 5.363 0 12s5.363 12 12 12 12-5.363 12-12S18.637 0 12 0zM9.502 7.03a4.974 4.974 0 0 1 4.97 4.97 4.974 4.974 0 0 1-4.97 4.97A4.974 4.974 0 0 1 4.532 12a4.974 4.974 0 0 1 4.97-4.97zm6.563 3.183h2.351c.98 0 1.787.782 1.787 1.762s-.807 1.789-1.787 1.789h-2.351v-3.551z"/></symbol>
+  <symbol id="lg-store" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 7.5h16a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2zm0 5.5h16a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2zM5 5.2v1.6h1.6V5.2zm0 12.5v1.6h1.6v-1.6z" fill-rule="evenodd"/></symbol>
+  <symbol id="lg-browser" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4v8h16V8H4zm-2 12h20v1.8H2V20z" fill-rule="evenodd"/></symbol>
+  <symbol id="lg-shield" viewBox="0 0 24 24"><path d="M12 2L4 5.5v6.2c0 5 3.4 9.6 8 10.8 4.6-1.2 8-5.8 8-10.8V5.5L12 2zm0 2.2l6 2.6v4.9c0 3.9-2.5 7.5-6 8.6-3.5-1.1-6-4.7-6-8.6V6.8l6-2.6zm-1 5.3v4.5h2V9.5h-2zm0-2.5v1.6h2V7h-2z"/></symbol>
+  <symbol id="lg-table" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 5v4h6V8H4zm8 0v4h8V8h-8zm-8 6v5h6v-5H4zm8 0v5h8v-5h-8z" fill-rule="evenodd"/></symbol>
+  <symbol id="lg-scheduler" viewBox="0 0 24 24"><path d="M12 2c2.2 0 4 1.8 4 4 0 1.4-.7 2.6-1.8 3.3L12 12V2zm10 10c0 2.2-1.8 4-4 4-1.4 0-2.6-.7-3.3-1.8L12 12h10zM12 22c-2.2 0-4-1.8-4-4 0-1.4.7-2.6 1.8-3.3L12 12v10zM2 12c0-2.2 1.8-4 4-4 1.4 0 2.6.7 3.3 1.8L12 12H2z"/></symbol>
+</defs><style>
+text { fill:#edf2f8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:20px; text-anchor:middle; }
+.title { font-size:27px; font-weight:750; text-anchor:start; letter-spacing:-0.015em; }
+.subtitle { font-size:14px; fill:#9aa8bc; text-anchor:start; }
+.heading { font-size:21px; font-weight:700; }
+.small { font-size:15.5px; fill:#9aa8bc; }
+.micro { font-size:12.5px; fill:#9aa8bc; font-weight:550; }
+.label-in { font-size:13px; fill:#74b2eb; font-weight:650; }
+.label-ok { font-size:13px; fill:#3ecf9a; font-weight:650; }
+.label-mu { font-size:13px; fill:#9aa8bc; font-weight:600; }
+.card { fill:#161f2d; stroke:#324259; stroke-width:1.6; }
+.card-brand { fill:#161f2d; stroke:#599bd9; stroke-width:2; }
+.card-lake { fill:#13253a; stroke:#599bd9; stroke-width:2; }
+.panel { fill:#131a26; stroke:#324259; stroke-width:1.4; }
+.panel-opt { fill:#241c10; stroke:#f0b03f; stroke-width:1.5; stroke-dasharray:6 5; }
+.chip { fill:#161f2d; stroke:#324259; stroke-width:1.3; }
+.pill-brand { fill:#599bd9; }
+.pill-wa { fill:#f0b03f; }
+.pill-text { fill:#0e131c; font-size:11px; font-weight:750; letter-spacing:0.06em; }
+.line-mu { fill:none; stroke:#9aa8bc; stroke-width:1.9; stroke-linecap:round; }
+.line-in { fill:none; stroke:#74b2eb; stroke-width:2.3; stroke-linecap:round; }
+.line-ok { fill:none; stroke:#3ecf9a; stroke-width:2.3; stroke-linecap:round; }
 .future { stroke-dasharray:6 5; }
-.arrow { fill:#adb9c9; }
-</style><rect width="1080" height="1210" fill="#111720"/>
-<text class="title" x="24" y="42">GRC Analytics Workspace</text>
-<rect class="panel" x="24" y="72" width="1032" height="64" rx="12"/>
-<text class="small" style="font-size:12px" x="540" y="91">person, laptop</text>
-<text class="heading" x="540" y="119">Analysts' browsers</text>
-<text class="small" x="540" y="161">HTTP(S), via loopback, VPN or your reverse proxy</text>
-<path class="line future" d="M276,136 V176" marker-end="url(#arrow)"/>
-<path class="line future" d="M802,136 V176" marker-end="url(#arrow)"/>
-<rect class="panel future" x="24" y="178" width="1032" height="126" rx="12"/>
-<text class="heading" x="540" y="208">Identity (optional): Keycloak + directory</text>
-<text class="small" style="font-size:14px" x="540" y="233">Tested from the docs; you wire the apps. Base logins unchanged.</text>
-<rect class="card" x="180" y="249" width="350" height="38" rx="9"/>
-<text class="small" style="font-size:14px" x="355" y="273">Your IdP (option): Entra ID, Okta</text>
-<rect class="card" x="550" y="249" width="350" height="38" rx="9"/>
-<text class="small" style="font-size:14px" x="725" y="273">Authelia (alternative, LDAP-backed)</text>
-<path class="line future" d="M276,304 V346" marker-end="url(#arrow)"/>
-<path class="line future" d="M802,304 V346" marker-end="url(#arrow)"/>
-<text class="small" style="font-size:14px" x="405" y="331">LDAP, group mapping</text>
-<text class="small" style="font-size:14px" x="913" y="331">OIDC, group claims</text>
-<g transform="translate(0,170)">
-<rect class="card" x="24" y="178" width="504" height="80" rx="12"/>
-<text class="heading" x="276" y="212">Reports and dashboards</text>
-<text class="small" x="276" y="241">Metabase OSS</text>
-<rect class="card" x="552" y="178" width="504" height="80" rx="12"/>
-<text class="heading" x="804" y="212">Python investigations</text>
-<text class="small" x="804" y="241">marimohub + Caddy sign-in</text>
-<text class="small" style="font-size:12px" x="196" y="285">PostgreSQL</text>
-<text class="small" style="font-size:12px" x="891" y="285">PostgreSQL</text>
-<path class="line" d="M276,258 V301" marker-end="url(#arrow)"/>
-<path class="line" d="M802,258 V301" marker-end="url(#arrow)"/>
-<rect class="card" x="24" y="304" width="1032" height="84" rx="12"/>
-<text class="heading" x="540" y="339">Shared data: PostgreSQL</text>
-<text class="small" x="540" y="369">reporting tables, shared results, app storage</text>
-<path class="line" d="M276,438 V390" marker-end="url(#arrow)"/>
-<text class="small" x="390" y="420">COPY, PostgreSQL</text>
-<path class="line future" d="M802,438 V390" marker-end="url(#arrow)"/>
-<text class="small" style="font-size:12px" x="922" y="420">COPY/INSERT, publisher login</text>
-<rect class="card" x="24" y="440" width="504" height="174" rx="12"/>
-<text class="heading" x="276" y="478">Sample data (included)</text>
-<text class="small" x="276" y="510">fake GRC records, loaded once at setup</text>
-<rect class="card" x="552" y="440" width="504" height="174" rx="12"/>
-<text class="heading" x="804" y="478">Windmill (default scheduler)</text>
-<text class="small" x="804" y="510">Optional lake example: code you own</text>
-<text class="small" x="804" y="534">Fixtures → DuckLake → reporting</text>
-<text class="small" x="804" y="558">Add-ons: one download, then cached</text>
-<text class="small" style="font-size:14px" x="804" y="593">Trusted authors, manual roles even with OIDC</text>
-<text class="small" x="276" y="545">Vendor assurance, access reviews,</text>
-<text class="small" x="276" y="569">policy attestations</text>
-<text class="small" style="font-size:14px" x="276" y="593">Restricted publisher role, not an administrator</text>
-<path class="line" d="M804,614 V658" marker-end="url(#arrow)"/>
-<text class="small" style="font-size:12px" x="527" y="642">PostgreSQL, lake index login; S3 API, access key</text>
-<rect class="card" x="24" y="660" width="1032" height="100" rx="12"/>
-<text class="small" style="font-size:14px" x="540" y="684">RECOMMENDED DEFAULT</text>
-<text class="heading" x="540" y="713">DuckLake = PostgreSQL index + Parquet on SeaweedFS over S3</text>
-<text class="small" style="font-size:14px" x="540" y="740">No separate lake server. Stock SeaweedFS image. Optional job, no installed schedule.</text>
-<rect class="panel" x="24" y="790" width="1032" height="98" rx="12"/>
-<text class="small" style="font-size:14px" x="540" y="813">ALTERNATIVES: not included or tested</text>
-<rect class="card" x="40" y="828" width="240" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="160" y="846">Storage: MinIO or any S3 service</text>
-<text class="small" style="font-size:12px" x="160" y="863">instead of SeaweedFS</text>
-<rect class="card" x="292" y="828" width="240" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="412" y="846">History: plain PostgreSQL tables</text>
-<text class="small" style="font-size:12px" x="412" y="863">instead of a lake</text>
-<rect class="card" x="544" y="828" width="240" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="664" y="846">Scheduler alternatives (option)</text>
-<text class="small" style="font-size:12px" x="664" y="863">n8n or Dagster</text>
-<rect class="card" x="796" y="828" width="244" height="44" rx="9"/>
-<text class="small" style="font-size:12px" x="918" y="846">Analysis tools (option)</text>
-<text class="small" style="font-size:12px" x="918" y="863">Extra notebooks or BI tools</text>
-<rect class="panel future" x="24" y="906" width="1032" height="58" rx="12"/>
-<text class="small" style="font-size:14px" x="540" y="928">Your jobs could pull from these (optional, no sources connected):</text>
-<text class="small" style="font-size:14px" x="540" y="950">GRC tools, ticketing, identity providers, security tools, spreadsheets</text>
-<text class="small" style="font-size:14px" x="540" y="993">Runtime acceptance on a clean host is pending. Synthetic data only.</text>
-<text class="small" style="font-size:14px" x="540" y="1018">Only custom image piece: hub Docker CLI add-on. Full architecture retains protections marked TO DO.</text>
+.arrow-mu { fill:#9aa8bc; }
+.arrow-in { fill:#74b2eb; }
+.arrow-ok { fill:#3ecf9a; }
+.icon-brand { fill:#74b2eb; }
+.icon-ok { fill:#3ecf9a; }
+.icon-mu { fill:#9aa8bc; }
+.icon-wa { fill:#f0b03f; }
+.leg-text { font-size:12.5px; fill:#9aa8bc; text-anchor:start; font-weight:600; }
+</style><rect width="1080" height="1236" fill="#0e131c"/>
+
+<!-- Branded Header -->
+<use href="#lg-grcpp" x="24" y="16" width="52" height="52"/>
+<text class="title" x="88" y="40">GRC Analytics Workspace</text>
+<text class="subtitle" x="88" y="62">Single-host Compose blueprint for shared GRC analysis</text>
+
+<!-- Compact top-right legend -->
+<path class="line-in" d="M756,42 H788" marker-end="url(#arrow-in)"/>
+<text class="leg-text" x="798" y="46">Read</text>
+<path class="line-ok" d="M848,42 H880" marker-end="url(#arrow-ok)"/>
+<text class="leg-text" x="890" y="46">Publish</text>
+<path class="line-mu future" d="M954,42 H986" marker-end="url(#arrow-mu)"/>
+<text class="leg-text" x="996" y="46">Optional</text>
+
+<!-- Analysts' browsers -->
+<g transform="translate(0,18)">
+<rect class="panel" x="24" y="72" width="1032" height="66" rx="14"/>
+<text class="micro" x="540" y="92">person, laptop</text>
+<use class="icon-mu" href="#lg-browser" x="434" y="102" width="21" height="21"/>
+<text class="heading" x="554" y="121">Analysts' browsers</text>
+<text class="label-mu" x="540" y="162">HTTP(S), via loopback, VPN or your reverse proxy</text>
+<path class="line-mu future" d="M276,138 V178" marker-end="url(#arrow-mu)"/>
+<path class="line-mu future" d="M802,138 V178" marker-end="url(#arrow-mu)"/>
+
+<!-- Optional identity -->
+<rect class="panel-opt" x="24" y="180" width="1032" height="128" rx="14"/>
+<rect class="pill-wa" x="954" y="192" width="86" height="20" rx="10"/><text class="pill-text" x="997" y="206">OPTIONAL</text>
+<use class="icon-wa" href="#lg-shield" x="326" y="191" width="22" height="22"/>
+<text class="heading" x="552" y="210">Identity (optional): Keycloak + directory</text>
+<text class="small" style="font-size:14px" x="540" y="235">Tested from the docs; you wire the apps. Base logins unchanged.</text>
+<rect class="chip" x="180" y="251" width="350" height="38" rx="9"/>
+<text class="small" style="font-size:14px" x="355" y="275">Your IdP (option): Entra ID, Okta</text>
+<rect class="chip" x="550" y="251" width="350" height="38" rx="9"/>
+<text class="small" style="font-size:14px" x="725" y="275">Authelia (alternative, LDAP-backed)</text>
+<path class="line-mu future" d="M276,308 V348" marker-end="url(#arrow-mu)"/>
+<path class="line-mu future" d="M802,308 V348" marker-end="url(#arrow-mu)"/>
+<text class="label-mu" x="394" y="334">LDAP, group mapping</text>
+<text class="label-mu" x="902" y="334">OIDC, group claims</text>
+
+<!-- Core apps + data -->
+<g transform="translate(0,172)">
+  <!-- Metabase -->
+  <rect class="card" x="24" y="178" width="504" height="84" rx="14"/>
+  <use class="icon-brand" href="#lg-metabase" x="140" y="196" width="23" height="23"/>
+  <text class="heading" x="290" y="215">Reports and dashboards</text>
+  <text class="small" x="276" y="244">Metabase OSS</text>
+
+  <!-- marimohub -->
+  <rect class="card" x="552" y="178" width="504" height="84" rx="14"/>
+  <use class="icon-brand" href="#lg-python" x="676" y="196" width="22" height="22"/>
+  <text class="heading" x="816" y="215">Python investigations</text>
+  <use class="icon-mu" href="#lg-caddy" x="694" y="230" width="16" height="16"/>
+  <text class="small" x="814" y="244">marimohub + Caddy sign-in</text>
+
+  <text class="label-in" x="218" y="290">SQL read</text>
+  <text class="label-in" x="874" y="290">SQL read / write</text>
+  <path class="line-in" d="M276,262 V306" marker-end="url(#arrow-in)"/>
+  <path class="line-in" d="M802,262 V306" marker-end="url(#arrow-in)"/>
+
+  <!-- Shared PostgreSQL -->
+  <rect class="card-brand" x="24" y="308" width="1032" height="86" rx="14"/>
+  <use class="icon-brand" href="#lg-postgresql" x="400" y="325" width="24" height="24"/>
+  <text class="heading" x="552" y="344">Shared data: PostgreSQL</text>
+  <text class="small" x="540" y="374">reporting tables, shared results, app storage</text>
+
+  <!-- Publish arrows -->
+  <path class="line-ok" d="M276,442 V396" marker-end="url(#arrow-ok)"/>
+  <text class="label-ok" x="376" y="424">COPY, PostgreSQL</text>
+  <path class="line-ok future" d="M802,442 V396" marker-end="url(#arrow-ok)"/>
+  <text class="label-ok" x="916" y="424">COPY/INSERT, publisher login</text>
+
+  <!-- Sample data -->
+  <rect class="card" x="24" y="444" width="504" height="176" rx="14"/>
+  <use class="icon-ok" href="#lg-table" x="142" y="464" width="21" height="21"/>
+  <text class="heading" x="288" y="482">Sample data (included)</text>
+  <text class="small" x="276" y="514">fake GRC records, loaded once at setup</text>
+  <text class="small" x="276" y="548">Vendor assurance, access reviews,</text>
+  <text class="small" x="276" y="572">policy attestations</text>
+  <text class="micro" x="276" y="598">Restricted publisher role, not an administrator</text>
+
+  <!-- Windmill -->
+  <rect class="card" x="552" y="444" width="504" height="176" rx="14"/>
+  <use class="icon-ok" href="#lg-scheduler" x="646" y="464" width="21" height="21"/>
+  <text class="heading" x="816" y="482">Windmill (default scheduler)</text>
+  <text class="small" x="804" y="514">Optional lake example: code you own</text>
+  <text class="small" x="804" y="538">Fixtures → DuckLake → reporting</text>
+  <text class="small" x="804" y="562">Add-ons: one download, then cached</text>
+  <text class="micro" x="804" y="598">Trusted authors, manual roles even with OIDC</text>
+
+  <!-- Lake arrow -->
+  <path class="line-ok" d="M804,620 V664" marker-end="url(#arrow-ok)"/>
+  <text class="label-ok" x="614" y="647">PostgreSQL, lake index login; S3 API, access key</text>
+
+  <!-- DuckLake recommended default -->
+  <rect class="card-lake" x="24" y="666" width="1032" height="104" rx="14"/>
+  <rect class="pill-brand" x="436" y="677" width="208" height="20" rx="10"/>
+  <text class="pill-text" x="540" y="691">RECOMMENDED DEFAULT</text>
+  <use class="icon-brand" href="#lg-duckdb" x="210" y="704" width="22" height="22"/>
+  <text class="heading" x="540" y="723">DuckLake = PostgreSQL index + Parquet on SeaweedFS over S3</text>
+  <use class="icon-brand" href="#lg-store" x="848" y="704" width="22" height="22"/>
+  <text class="small" style="font-size:14px" x="540" y="751">No separate lake server. Stock SeaweedFS image. Optional job, no installed schedule.</text>
+
+  <!-- Alternatives -->
+  <rect class="panel" x="24" y="796" width="1032" height="98" rx="14"/>
+  <text class="micro" style="letter-spacing:0.05em" x="540" y="819">ALTERNATIVES: NOT INCLUDED OR TESTED</text>
+  <rect class="chip" x="40" y="834" width="240" height="44" rx="9"/>
+  <text class="micro" x="160" y="852">Storage: MinIO or any S3 service</text>
+  <text class="micro" x="160" y="869">instead of SeaweedFS</text>
+  <rect class="chip" x="292" y="834" width="240" height="44" rx="9"/>
+  <text class="micro" x="412" y="852">History: plain PostgreSQL tables</text>
+  <text class="micro" x="412" y="869">instead of a lake</text>
+  <rect class="chip" x="544" y="834" width="240" height="44" rx="9"/>
+  <text class="micro" x="664" y="852">Scheduler alternatives (option)</text>
+  <text class="micro" x="664" y="869">n8n or Dagster</text>
+  <rect class="chip" x="796" y="834" width="244" height="44" rx="9"/>
+  <text class="micro" x="918" y="852">Analysis tools (option)</text>
+  <text class="micro" x="918" y="869">Extra notebooks or BI tools</text>
+
+  <!-- Optional sources -->
+  <rect class="panel future" x="24" y="912" width="1032" height="58" rx="14"/>
+  <text class="small" style="font-size:14px" x="540" y="934">Your jobs could pull from these (optional, no sources connected):</text>
+  <text class="small" style="font-size:14px" x="540" y="956">GRC tools, ticketing, identity providers, security tools, spreadsheets</text>
+
+  <!-- Footnote -->
+  <text class="small" style="font-size:13.5px" x="540" y="998">Runtime acceptance on a clean host is pending. Synthetic data only.</text>
+  <text class="small" style="font-size:13.5px" x="540" y="1022">Only custom image piece: hub Docker CLI + WebSocket Origin fix. Full architecture retains protections marked TO DO.</text>
+</g>
 </g>
 </svg>

@@ -1,9 +1,63 @@
 /* Cyberbaser site look for GRC Analytics Workspace (loaded via appearance.stylesheet in site.yml). */
 
-/* Quartz renders the page title from frontmatter `title:`; hide a duplicate leading Markdown H1 and the GitHub-only README logo block. */
+:root {
+  --grc-brand: #055296;
+  --grc-brand-mid: #0865a5;
+  --grc-brand-light: #599bd9;
+  --secondary: #0865a5;
+  --tertiary: #599bd9;
+}
+
+:root[saved-theme="dark"] {
+  --grc-brand: #599bd9;
+  --grc-brand-mid: #74b2eb;
+  --grc-brand-light: #93c5fd;
+  --secondary: #74b2eb;
+  --tertiary: #93c5fd;
+}
+
+/* Quartz renders the page title from frontmatter `title:`; hide duplicate leading Markdown H1s and the GitHub-only hero logo/title. */
 article.popover-hint > h1:first-of-type,
-article.popover-hint > .kb-repo-logo {
+article.popover-hint > .kb-repo-logo,
+article.popover-hint .kb-repo-hero > img,
+article.popover-hint .kb-repo-hero > h1 {
   display: none;
+}
+
+/* Style the landing hero copy and badges cleanly on Quartz (left-aligned, compact). */
+article.popover-hint .kb-repo-hero {
+  text-align: left;
+  padding: 0.9rem 1.1rem;
+  margin: 0.25rem 0 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--lightgray);
+  border-left: 4px solid var(--grc-brand);
+  background: color-mix(in srgb, var(--grc-brand-light) 7%, transparent);
+}
+
+article.popover-hint .kb-repo-hero p {
+  margin: 0.35rem 0;
+}
+
+article.popover-hint .kb-repo-hero p:first-of-type {
+  margin-top: 0;
+}
+
+article.popover-hint .kb-repo-hero p:last-of-type {
+  margin-bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+article.popover-hint .kb-repo-hero p img {
+  margin: 0;
+  border: none;
+  border-radius: 4px;
+  width: auto;
+  height: 20px;
+  display: inline-block;
 }
 
 /* Display the GRC++ badge alongside the site title in the sidebar/header. */
@@ -17,8 +71,9 @@ article.popover-hint > .kb-repo-logo {
   content: "";
   display: inline-block;
   flex: 0 0 auto;
-  width: 2rem;
-  height: 2rem;
+  width: 2.15rem;
+  height: 2.15rem;
+  filter: drop-shadow(0 1px 2px rgba(5, 82, 150, 0.22));
   background: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NTIiIGhlaWdodD0iNjUyIiB2aWV3Qm94PSIxODYgNTIuNSA2NTIgNjUyIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0ibG9nby10aXRsZSBsb2dvLWRlc2NyaXB0aW9uIj4KICA8dGl0bGUgaWQ9ImxvZ28tdGl0bGUiPkdSQysrPC90aXRsZT4KICA8ZGVzYyBpZD0ibG9nby1kZXNjcmlwdGlvbiI+Q2xlYW4gdmVjdG9yIHJlbmRlcmluZyBvZiB0aGUgdGhyZWUtYmx1ZSByb3VuZGVkIGhleGFnb25hbCBiYWRnZSB3aXRoIGEgQysrLXN0eWxlIHJpZ2h0LWhhbmQgdHJpYW5ndWxhciBmYWNldCB3aXRoIHdoaXRlIEdSQysrIGxldHRlcmluZy48L2Rlc2M+CiAgPHBhdGggaWQ9IndoaXRlLWJvcmRlciIgZmlsbD0iI0ZFRkVGRSIgZD0iTSA0NzkuMDAwMDAwIDcxLjM0OTY1NyBBIDY2IDY2IDAgMCAxIDU0NS4wMDAwMDAgNzEuMzQ5NjU3IEwgNzYxLjUwMDAwMCAxOTYuMzQ1OTkwIEEgNjYgNjYgMCAwIDEgNzk0LjUwMDAwMCAyNTMuNTAzNjY3IEwgNzk0LjUwMDAwMCA1MDMuNDk2MzMzIEEgNjYgNjYgMCAwIDEgNzYxLjUwMDAwMCA1NjAuNjU0MDEwIEwgNTQ1LjAwMDAwMCA2ODUuNjUwMzQzIEEgNjYgNjYgMCAwIDEgNDc5LjAwMDAwMCA2ODUuNjUwMzQzIEwgMjYyLjUwMDAwMCA1NjAuNjU0MDEwIEEgNjYgNjYgMCAwIDEgMjI5LjUwMDAwMCA1MDMuNDk2MzMzIEwgMjI5LjUwMDAwMCAyNTMuNTAzNjY3IEEgNjYgNjYgMCAwIDEgMjYyLjUwMDAwMCAxOTYuMzQ1OTkwIFoiLz4KICA8cGF0aCBpZD0iZGFyay1ibHVlIiBmaWxsPSIjMDU1Mjk2IiBkPSJNIDQ4Ni4wMDAwMDAgODMuNDc0MDEyIEEgNTIgNTIgMCAwIDEgNTM4LjAwMDAwMCA4My40NzQwMTIgTCA3NTQuNTAwMDAwIDIwOC40NzAzNDYgQSA1MiA1MiAwIDAgMSA3ODAuNTAwMDAwIDI1My41MDM2NjcgTCA3ODAuNTAwMDAwIDUwMy40OTYzMzMgQSA1MiA1MiAwIDAgMSA3NTQuNTAwMDAwIDU0OC41Mjk2NTQgTCA1MzguMDAwMDAwIDY3My41MjU5ODggQSA1MiA1MiAwIDAgMSA0ODYuMDAwMDAwIDY3My41MjU5ODggTCAyNjkuNTAwMDAwIDU0OC41Mjk2NTQgQSA1MiA1MiAwIDAgMSAyNDMuNTAwMDAwIDUwMy40OTYzMzMgTCAyNDMuNTAwMDAwIDI1My41MDM2NjcgQSA1MiA1MiAwIDAgMSAyNjkuNTAwMDAwIDIwOC40NzAzNDYgWiIvPgogIDxwYXRoIGlkPSJsaWdodC1ibHVlIiBmaWxsPSIjNTk5QkQ5IiBkPSJNIDQ4Ni4wMDAwMDAgODMuNDc0MDEyIEEgNTIgNTIgMCAwIDEgNTM4LjAwMDAwMCA4My40NzQwMTIgTCA3NTQuNTAwMDAwIDIwOC40NzAzNDYgQSA1MiA1MiAwIDAgMSA3NzYuNDk4MTA2IDIzMy40OTkxMjIgTCAyNDkuMDAzMTU5IDUyNi43NzgxNjYgQSA1MiA1MiAwIDAgMSAyNDMuNTAwMDAwIDUwMy40OTYzMzMgTCAyNDMuNTAwMDAwIDI1My41MDM2NjcgQSA1MiA1MiAwIDAgMSAyNjkuNTAwMDAwIDIwOC40NzAzNDYgWiIvPgogIDxnIGZpbGw9IiNGRUZFRkUiPgogICAgPHBhdGggaWQ9ImxldHRlci1HIiBkPSJNIDM4NCA0MDYgQyAzNzAgNDIxIDM1MiA0MjkgMzMxIDQyOSBDIDI5MiA0MjkgMjYyIDQwMiAyNjIgMzY0LjUgQyAyNjIgMzI3IDI5MiAzMDAgMzMxIDMwMCBDIDM1MSAzMDAgMzY5IDMwNyAzODEgMzE3IEwgMzU4IDM0MCBDIDM1MCAzMzMgMzQyIDMzMSAzMzIgMzMxIEMgMzExIDMzMSAyOTYgMzQ1IDI5NiAzNjQuNSBDIDI5NiAzODQgMzA5IDM5OCAzMjkgMzk4IEMgMzM4IDM5OCAzNDUgMzk2IDM1MiAzOTEgViAzODEgSCAzMjcgViAzNTQgSCAzODQgWiIvPgogICAgPHBhdGggaWQ9ImxldHRlci1SIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0gMzk0IDMwMCBIIDQ0NSBDIDQ3NSAzMDAgNDk0IDMxNyA0OTQgMzQyIEMgNDk0IDM2MSA0ODMgMzc2IDQ2NyAzODMgTCA1MDMgNDI5IEggNDYxIEwgNDMwIDM4OCBIIDQyNiBWIDQyOSBIIDM5NCBaIE0gNDI2IDMyOCBWIDM2MSBIIDQ0MiBDIDQ1NSAzNjEgNDYyIDM1NCA0NjIgMzQ1IEMgNDYyIDMzNSA0NTUgMzI4IDQ0MyAzMjggWiIvPgogICAgPHBhdGggaWQ9ImxldHRlci1DIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0gNTY3IDMwMCBDIDYwNiAzMDAgNjM1IDMyNyA2MzUgMzY0LjUgQyA2MzUgNDAyIDYwNiA0MjkgNTY3IDQyOSBDIDUyOCA0MjkgNDk5IDQwMiA0OTkgMzY0LjUgQyA0OTkgMzI3IDUyOCAzMDAgNTY3IDMwMCBaIE0gNTY3IDMzMSBDIDU0OCAzMzEgNTMzIDM0NSA1MzMgMzY0LjUgQyA1MzMgMzg0IDU0OCAzOTggNTY3IDM5OCBDIDU4NiAzOTggNjAxIDM4NCA2MDEgMzY0LjUgQyA2MDEgMzQ1IDU4NiAzMzEgNTY3IDMzMSBaIi8+CiAgICA8cGF0aCBpZD0icGx1c3BsdXMtZmFjZXQiIGZpbGw9IiMwODY1QTUiIGQ9Ik0gNTMzIDM2OC44ODAzMDkgTCA3NzYuNDk4MTA2IDIzMy40OTkxMjIgQSA1MiA1MiAwIDAgMSA3ODAuNTAwMDAwIDI1My41MDM2NjcgTCA3ODAuNTAwMDAwIDUwMy40OTYzMzMgWiIvPgogICAgPHBhdGggaWQ9InBsdXMtbGVmdCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjMxLjUgMzM3LjUpIiBkPSJNIDIwIDAgSCA0MCBWIDIwIEggNjAgViA0MCBIIDQwIFYgNjAgSCAyMCBWIDQwIEggMCBWIDIwIEggMjAgWiIvPgogICAgPHBhdGggaWQ9InBsdXMtcmlnaHQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcwMS41IDMzNy41KSIgZD0iTSAyMCAwIEggNDAgViAyMCBIIDYwIFYgNDAgSCA0MCBWIDYwIEggMjAgViA0MCBIIDAgViAyMCBIIDIwIFoiLz4KICA8L2c+Cjwvc3ZnPgo=") center / contain no-repeat;
 }
 
@@ -42,7 +97,13 @@ article picture img {
   width: 100%;
   height: auto;
   border: 1px solid var(--lightgray);
-  border-radius: 8px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+:root[saved-theme="dark"] .kb-diagram-dark img,
+:root[saved-theme="dark"] article picture img {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 /* Keep wide comparison tables readable inside the prose column without horizontal overflow. */
@@ -50,12 +111,29 @@ article picture img {
   overflow-x: auto;
 }
 
+article table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+article table th {
+  background: color-mix(in srgb, var(--grc-brand-light) 10%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--grc-brand) 35%, var(--lightgray));
+  font-weight: 650;
+}
+
+article table td,
+article table th {
+  padding: 0.55rem 0.75rem;
+}
+
 /* Style collapsible reference sections cleanly. */
 article details {
   border: 1px solid var(--lightgray);
-  border-radius: 6px;
-  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  padding: 0.65rem 0.95rem;
   margin: 1rem 0;
+  background: color-mix(in srgb, var(--lightgray) 22%, transparent);
 }
 
 article details > summary {

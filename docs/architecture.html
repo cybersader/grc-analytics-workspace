@@ -98,7 +98,9 @@
   .compose .tr { color: var(--ok); }
   .compose .pl { color: var(--wa); }
   @media (max-width: 900px) { .compose pre { font-size: 11px; padding: 12px; } }
-  nav { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin: 4px 14px 10px; font-size:14px; }
+  nav { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin: 4px 14px 12px; padding: 8px 12px; font-size:13.5px; background: var(--cd); border: 1px solid var(--bd); border-radius: 10px; }
+  nav a { color: var(--in); text-decoration: none; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+  nav a:hover { background: var(--pn); text-decoration: underline; }
   a { color: var(--in); }
   .status-note { font-size:13px; color:var(--mu); margin: 0 14px 14px; }
   .compose p { line-height:1.65; font-size:14px; }
@@ -108,7 +110,7 @@
 </head>
 <body>
 <main>
-<nav aria-label="Documentation"><a href="index.html">Documentation</a><a href="security-status.html">Security notes</a></nav>
+<nav aria-label="Documentation"><a href="index.html">Documentation</a><a href="security-status.html">Security notes</a><a href="https://github.com/cybersader/grc-analytics-workspace">GitHub repository</a></nav>
 <p class="status-note">Synthetic data only. Runtime acceptance on a clean host is pending.</p>
 <svg viewBox="0 0 1180 1836" role="img" aria-label="GRC analyst workspace architecture: way in, work tools, data, recommended lake default and jobs, source protocols and credentials">
   <defs>
@@ -131,10 +133,24 @@
     <symbol id="lg-duckdb" viewBox="0 0 24 24"><path d="M12 0C5.363 0 0 5.363 0 12s5.363 12 12 12 12-5.363 12-12S18.637 0 12 0zM9.502 7.03a4.974 4.974 0 0 1 4.97 4.97 4.974 4.974 0 0 1-4.97 4.97A4.974 4.974 0 0 1 4.532 12a4.974 4.974 0 0 1 4.97-4.97zm6.563 3.183h2.351c.98 0 1.787.782 1.787 1.762s-.807 1.789-1.787 1.789h-2.351v-3.551z"/></symbol>
     <symbol id="lg-python" viewBox="0 0 24 24"><path d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
     <symbol id="lg-store" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 7.5h16a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2zm0 0M4 16h16a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2zM5 5.2v1.6h1.6V5.2zm0 12.5v1.6h1.6v-1.6z" fill-rule="evenodd"/></symbol>
+    <symbol id="lg-grcpp" viewBox="186 52.5 652 652">
+      <path fill="#FEFEFE" d="M 479.000000 71.349657 A 66 66 0 0 1 545.000000 71.349657 L 761.500000 196.345990 A 66 66 0 0 1 794.500000 253.503667 L 794.500000 503.496333 A 66 66 0 0 1 761.500000 560.654010 L 545.000000 685.650343 A 66 66 0 0 1 479.000000 685.650343 L 262.500000 560.654010 A 66 66 0 0 1 229.500000 503.496333 L 229.500000 253.503667 A 66 66 0 0 1 262.500000 196.345990 Z"/>
+      <path fill="#055296" d="M 486.000000 83.474012 A 52 52 0 0 1 538.000000 83.474012 L 754.500000 208.470346 A 52 52 0 0 1 780.500000 253.503667 L 780.500000 503.496333 A 52 52 0 0 1 754.500000 548.529654 L 538.000000 673.525988 A 52 52 0 0 1 486.000000 673.525988 L 269.500000 548.529654 A 52 52 0 0 1 243.500000 503.496333 L 243.500000 253.503667 A 52 52 0 0 1 269.500000 208.470346 Z"/>
+      <path fill="#599BD9" d="M 486.000000 83.474012 A 52 52 0 0 1 538.000000 83.474012 L 754.500000 208.470346 A 52 52 0 0 1 776.498106 233.499122 L 249.003159 526.778166 A 52 52 0 0 1 243.500000 503.496333 L 243.500000 253.503667 A 52 52 0 0 1 269.500000 208.470346 Z"/>
+      <g fill="#FEFEFE">
+        <path d="M 384 406 C 370 421 352 429 331 429 C 292 429 262 402 262 364.5 C 262 327 292 300 331 300 C 351 300 369 307 381 317 L 358 340 C 350 333 342 331 332 331 C 311 331 296 345 296 364.5 C 296 384 309 398 329 398 C 338 398 345 396 352 391 V 381 H 327 V 354 H 384 Z"/>
+        <path fill-rule="evenodd" d="M 394 300 H 445 C 475 300 494 317 494 342 C 494 361 483 376 467 383 L 503 429 H 461 L 430 388 H 426 V 429 H 394 Z M 426 328 V 361 H 442 C 455 361 462 354 462 345 C 462 335 455 328 443 328 Z"/>
+        <path fill-rule="evenodd" d="M 567 300 C 606 300 635 327 635 364.5 C 635 402 606 429 567 429 C 528 429 499 402 499 364.5 C 499 327 528 300 567 300 Z M 567 331 C 548 331 533 345 533 364.5 C 533 384 548 398 567 398 C 586 398 601 384 601 364.5 C 601 345 586 331 567 331 Z"/>
+        <path fill="#0865A5" d="M 533 368.880309 L 776.498106 233.499122 A 52 52 0 0 1 780.500000 253.503667 L 780.500000 503.496333 Z"/>
+        <path transform="translate(631.5 337.5)" d="M 20 0 H 40 V 20 H 60 V 40 H 40 V 60 H 20 V 40 H 0 V 20 H 20 Z"/>
+        <path transform="translate(701.5 337.5)" d="M 20 0 H 40 V 20 H 60 V 40 H 40 V 60 H 20 V 40 H 0 V 20 H 20 Z"/>
+      </g>
+    </symbol>
   </defs>
 
   <!-- Title -->
-  <text class="h1" x="14" y="42">GRC analyst workspace</text>
+  <use href="#lg-grcpp" x="14" y="12" width="38" height="38"/>
+  <text class="h1" x="60" y="42">GRC analyst workspace</text>
   <text class="h1s end" x="1166" y="40">Architecture, interfaces, integrations</text>
 
   <!-- Zones -->
@@ -406,14 +422,16 @@
 
   <rect id="data-lake" data-node="data-lake" data-label="DuckLake, recommended default" data-type="lake format" data-group="jobs" data-status="to-do" class="panel" x="760" y="780" width="376" height="316" rx="14"/>
   <text class="ty" x="774" y="802">recommended default, not a separate server</text>
-  <text class="t" x="774" y="827">DuckLake = index + Parquet</text>
+  <use class="lg" href="#lg-duckdb" x="774" y="813" width="18" height="18"/>
+  <text class="t" x="798" y="827">DuckLake = index + Parquet</text>
   <rect id="lake-index" data-node="lake-index" data-label="Lake index in PostgreSQL" data-type="database" data-group="jobs" data-status="to-do" class="inner" x="774" y="854" width="348" height="76" rx="8"/>
   <text class="ty" x="788" y="873">database in the PostgreSQL service above</text>
   <text class="c" x="788" y="896">Lake index: lake_index</text>
   <text class="s" x="788" y="916">Separate lake_writer login; no reporting grants</text>
   <rect id="seaweedfs" data-node="seaweedfs" data-label="SeaweedFS, recommended S3 storage" data-type="container" data-group="jobs" data-status="to-do" class="ctr" x="774" y="984" width="348" height="94" rx="8"/>
   <text class="tyc" x="788" y="1005">container, stock image, internal lake network</text>
-  <text class="c" x="788" y="1028">SeaweedFS: Parquet files</text>
+  <use class="lg" href="#lg-store" x="788" y="1015" width="16" height="16"/>
+  <text class="c" x="810" y="1028">SeaweedFS: Parquet files</text>
   <text class="s" x="788" y="1049">S3 bucket: lake; no host-published port</text>
   <text class="s" x="788" y="1067">Named object volume; notebooks cannot join</text>
   <path id="worker-lake-index" data-edge="worker-lake-index" data-from="windmill-worker" data-to="lake-index" data-label="DuckLake index access" data-protocol="PostgreSQL" data-key-notes="Lake index login, lake_writer; secret variable in Windmill." class="a fg" d="M680,948 H730 V890 H772" marker-end="url(#m-fg)"/>
