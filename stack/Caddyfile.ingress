@@ -1,0 +1,40 @@
+# Optional internal HTTPS ingress for Metabase, marimohub, and Windmill.
+# Raises max_header_bytes above Caddy 2.11.9's 16 KiB default so large corporate
+# IdP cookies/headers do not trigger HTTP 431, strips spoofable identity headers,
+# and preserves WebSocket upgrades for marimohub kernels and Windmill live logs.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers :8443 {
+		max_header_bytes 32KB
+	}
+}
+
+(enterprise_tls) {
+	tls /certs/server.crt /certs/server.key
+	request_header -X-Forwarded-Email
+	request_header -X-Forwarded-User
+	request_header -Remote-User
+	request_header -Remote-Groups
+}
+
+https://{$MB_HOST}:8443 {
+	import enterprise_tls
+	reverse_proxy 169.254.1.3:28080
+}
+
+https://{$HUB_HOST}:8443 {
+	import enterprise_tls
+	reverse_proxy 169.254.1.3:28082
+}
+
+https://{$WM_HOST}:8443 {
+	import enterprise_tls
+	reverse_proxy 169.254.1.3:28084
+}
+
+http://127.0.0.1:28089 {
+	bind 127.0.0.1
+	respond /health "ok"
+}

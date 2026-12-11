@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# Read-only host preflight check for GRC Analytics Workspace.
+# Verifies Podman 5.8+, cgroup v2, pasta, Compose v2, rootless socket, linger,
+# kernel defaults, disk space, and optional enterprise proxy/registry settings.
+set -euo pipefail
+
+PASS=0
+WARN=0
+FAIL=0
+
+ok()   { PASS=$((PASS + 1)); printf '[PASS] %s\n' "$1"; }
+warn() { WARN=$((WARN + 1)); printf '[WARN] %s\n' "$1"; }
+fail() { FAIL=$((FAIL + 1)); printf '[FAIL] %s\n' "$1"; }
+info() { printf '[INFO] %s\n' "$1"; }
+
+version_ge() {
+  # Returns 0 if $1 >= $2 (numeric dot-separated versions)
+  printf '%s\n%s\n' "$2" "$1" | sort -V -C
+}
+
+printf 'GRC Analytics Workspace host preflight (%s)\n' "$(hostname -s 2>/dev/null || echo unknown)"
+printf '============================================================\n'
+
+# 1. OS & non-root account
+if [[ -r /etc/os-release ]]; then
+  os_pretty="$(. /etc/os-release && printf '%s' "${PRETTY_NAME:-unknown}")"
+  info "OS: ${os_pretty}"
+fi
+if [[ ${EUID} -eq 0 ]]; then
+  fail "Running as root; run this blueprint under a dedicated non-root user (for example, grcstack)."
+else
+  ok "Running as non-root user (${USER}, uid=${EUID})."
+fi
+
+# 2. cgroup v2
+if [[ $(stat -fc %T /sys/fs/cgroup 2>/dev/null || true) == "cgroup2fs" ]]; then
+  ok "cgroup v2 unified hierarchy is active."
+else
+  fail "cgroup v2 not detected at /sys/fs/cgroup (required for rootless resource limits)."
+fi
+
+# 3. Podman >= 5.8.0 and pasta
+if command -v podman >/dev/null 2>&1; then
+  podman_ver="$(podman --version | awk '{print $3}')"
+  if version_ge "${podman_ver%%-*}" "5.8.0"; then
+    ok "Podman ${podman_ver} meets the 5.8.0+ floor."
+  else
+    fail "Podman ${podman_ver} is below the 5.8.0 floor (RHEL/AlmaLinux/Rocky 10.2 or Fedora 44 recommended)."
+  fi
+else
+  fail "podman not found in PATH."
+fi
+
+if command -v pasta >/dev/null 2>&1; then
+  ok "pasta rootless networking binary found ($(command -v pasta))."
+else
+  fail "pasta not found in PATH (install the passt package)."
+fi
+
+# 4. Compose v2 client
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  ok "Docker Compose v2 client available ($(docker compose version --short 2>/dev/null || echo ok))."
+elif command -v podman >/dev/null 2>&1 && podman compose version >/dev/null 2>&1; then
+  warn "Only podman compose detected; Docker Compose v2 client is the validated default."
+else
+  fail "No Compose v2 client found (install docker-compose-plugin or compatible Compose v2)."
+fi
+
+# 5. Subuid / subgid & linger
+if grep -q "^${USER}:" /etc/subuid 2>/dev/null && grep -q "^${USER}:" /etc/subgid 2>/dev/null; then
+  ok "Rootless /etc/subuid and /etc/subgid mappings exist for ${USER}."
+else
+  fail "Missing /etc/subuid or /etc/subgid entry for ${USER}."
+fi
+
+if command -v loginctl >/dev/null 2>&1; then
+  linger="$(loginctl show-user "${USER}" -p Linger --value 2>/dev/null || true)"
+  if [[ ${linger} == "yes" ]]; then
+    ok "systemd linger is enabled for ${USER}."
+  else
+    warn "systemd linger is not enabled (run: sudo loginctl enable-linger ${USER})."
+  fi
+fi
+
+# 6. User podman.socket & STACK_ENGINE_SOCKET
+default_sock="${XDG_RUNTIME_DIR:-/run/user/${EUID}}/podman/podman.sock"
+target_sock="${STACK_ENGINE_SOCKET:-${default_sock}}"
+if [[ -S ${target_sock} ]]; then
+  ok "Rootless Podman socket present at ${target_sock}."
+else
+  warn "Podman socket not found at ${target_sock} (run: systemctl --user enable --now podman.socket)."
+fi
+if [[ -z ${STACK_ENGINE_SOCKET:-} ]]; then
+  warn "STACK_ENGINE_SOCKET is not exported yet (export STACK_ENGINE_SOCKET=${default_sock})."
+else
+  ok "STACK_ENGINE_SOCKET is set (${STACK_ENGINE_SOCKET})."
+fi
+
+# 7. Rootless container defaults (containers.conf)
+cconf="${HOME}/.config/containers/containers.conf"
+if [[ -f ${cconf} ]]; then
+  if grep -q 'default_capabilities *= *\[\]' "${cconf}" && grep -q 'pids_limit' "${cconf}"; then
+    ok "User containers.conf sets default_capabilities = [] and pids_limit (${cconf})."
+  else
+    warn "${cconf} exists but is missing default_capabilities = [] or pids_limit (see stack/containers.conf)."
+  fi
+else
+  warn "${cconf} not found (copy stack/containers.conf to harden dynamic notebook kernels)."
+fi
+
+# 8. Home filesystem type & free space (avoid NFS/SMB for rootless Podman storage)
+home_fs="$(df -PT "${HOME}" 2>/dev/null | awk 'NR==2 {print $2}')"
+home_avail_gb="$(df -BG "${HOME}" 2>/dev/null | awk 'NR==2 {gsub(/G/, "", $4); print $4}')"
+if [[ ${home_fs} =~ ^(nfs|nfs4|cifs|smb3)$ ]]; then
+  fail "Home directory (${HOME}) is on ${home_fs}; rootless Podman storage requires a guest-local Linux filesystem."
+elif [[ -n ${home_fs} ]]; then
+  ok "Home filesystem is local (${home_fs})."
+fi
+if [[ -n ${home_avail_gb} && ${home_avail_gb} =~ ^[0-9]+$ ]]; then
+  if (( home_avail_gb >= 40 )); then
+    ok "Free space under ${HOME}: ${home_avail_gb} GiB (40+ GiB planning floor met)."
+  else
+    warn "Free space under ${HOME}: ${home_avail_gb} GiB (below the 40 GiB planning floor)."
+  fi
+fi
+
+# 9. Reboot persistence unit & unprivileged HTTPS port 443
+unit_path="${HOME}/.config/systemd/user/grc-analytics.service"
+if [[ -f ${unit_path} ]]; then
+  ok "User systemd unit installed at ${unit_path}."
+else
+  warn "No reboot-recovery systemd unit installed yet (see stack/systemd/grc-analytics.service)."
+fi
+
+unpriv_port="$(sysctl -n net.ipv4.ip_unprivileged_port_start 2>/dev/null || echo 1024)"
+if [[ ${unpriv_port} =~ ^[0-9]+$ ]] && (( unpriv_port <= 443 )); then
+  ok "Rootless containers can bind TCP 443 directly (ip_unprivileged_port_start=${unpriv_port})."
+else
+  info "ip_unprivileged_port_start=${unpriv_port} (rootless HTTPS ingress needs <=443 or port 8443 behind an external proxy/WAF)."
+fi
+
+# 10. Optional enterprise context (SELinux, proxy, registry mirror, Python/uv)
+if command -v getenforce >/dev/null 2>&1; then
+  info "SELinux mode: $(getenforce)"
+fi
+if [[ -n ${HTTPS_PROXY:-${https_proxy:-}} ]]; then
+  info "HTTPS_PROXY detected (${HTTPS_PROXY:-${https_proxy}}); verify NO_PROXY excludes internal service names."
+fi
+if [[ -f "${HOME}/.config/containers/registries.conf" || -f /etc/containers/registries.conf ]]; then
+  info "Podman registries.conf present (confirm corporate mirror prefixes if direct internet pulls are blocked)."
+fi
+if command -v uv >/dev/null 2>&1; then
+  ok "uv found ($(uv --version 2>/dev/null || echo ok))."
+else
+  warn "uv not found (required for ./scripts/quickstart --demo; optional for manual Compose)."
+fi
+
+printf '============================================================\n'
+printf 'Summary: %d passed, %d warnings, %d failed\n' "${PASS}" "${WARN}" "${FAIL}"
+if (( FAIL > 0 )); then
+  exit 1
+fi

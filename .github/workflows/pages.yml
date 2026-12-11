@@ -129,10 +129,12 @@ jobs:
             docs/architecture.html \
             docs/deployment-targets.html \
             docs/identity.html \
+            docs/it-handoff.html \
             docs/operations.html \
             docs/security-status.html \
             stack/README.html \
             identity.html \
+            it-handoff.html \
             operations.html \
             security-status.html; do
             if [ ! -f "${SITE_DIR}/${req}" ]; then

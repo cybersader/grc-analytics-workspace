@@ -1,0 +1,45 @@
+# Optional LAN/internal HTTPS ingress override (Caddy 2.11.9, stock pinned digest).
+# Terminates TLS using your corporate PKI cert/key (or internal ACME) and forwards
+# to the base stack's loopback-published services through pasta's host-loopback alias.
+# Leaves PostgreSQL, SeaweedFS, marimohub:28083, and kernel networks completely unexposed.
+#
+# Required variables in stack/.env (or environment):
+#   MB_HOST=metabase.grc.example.internal
+#   HUB_HOST=notebooks.grc.example.internal
+#   WM_HOST=windmill.grc.example.internal
+#   INGRESS_CERTS_DIR=/home/grcstack/certs   # contains server.crt and server.key (0644/0600, container-readable)
+# Optional:
+#   INGRESS_BIND_IP=0.0.0.0
+#   INGRESS_HTTPS_PORT=443                   # set 8443 if behind an external WAF/LB or without unprivileged port 443
+#
+# Run:
+#   docker compose --env-file stack/.env -f stack/compose.yaml -f stack/compose.ingress.yaml up -d
+# Also update MB_SITE_URL, MARIMOHUB_APP_BASE_URL, and BASE_URL to match your https:// hostnames.
+
+services:
+  ingress:
+    image: docker.io/library/caddy:2.11.9@sha256:05d7be1eb161002c57802c6e55758fb833decec4de0ad085a91306d42c7dba41
+    restart: unless-stopped
+    network_mode: 'pasta:--map-host-loopback,169.254.1.3'
+    ports:
+      - '${INGRESS_BIND_IP:-0.0.0.0}:${INGRESS_HTTPS_PORT:-443}:8443'
+    environment:
+      MB_HOST: ${MB_HOST:-metabase.grc.example.test}
+      HUB_HOST: ${HUB_HOST:-notebooks.grc.example.test}
+      WM_HOST: ${WM_HOST:-windmill.grc.example.test}
+    volumes:
+      - ./Caddyfile.ingress:/etc/caddy/Caddyfile:ro,z
+      - ${INGRESS_CERTS_DIR:-./certs}:/certs:ro,z
+    tmpfs: [/data, /config]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 256
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:28089/health']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 15s

@@ -10,6 +10,8 @@ tags:
 
 Single-Compose blueprint running PostgreSQL, SeaweedFS (Mini + DuckLake S3 default), Metabase OSS, `marimohub` + Caddy sign-in proxy, and Windmill server/worker. The only custom piece is [hub.Dockerfile](hub.Dockerfile) (adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`); all other images are stock and pinned by digest. Windmill starts empty — see [the optional DuckLake example job](examples/windmill/README.md).
 
+For enterprise VM rollout (cloud-init bootstrap, `./scripts/doctor` preflight, systemd reboot recovery, internal HTTPS ingress override, and WAF/IT intake sheets), see [Enterprise IT and InfoSec handoff](/docs/it-handoff.md).
+
 ## Prerequisites
 
 - Native Linux, rootless **Podman 5.8+**, delegated cgroup v2, `pasta`, Compose v2 (`docker compose` or compatible `podman compose`), Python 3, `uv`, and `flock`.

@@ -1,0 +1,78 @@
+# Commented enterprise integration template (copy to stack/compose.enterprise.yaml
+# and uncomment only the blocks your environment needs).
+#
+# Covers lab-verified patterns for:
+#   - Corporate Root CA trust across JVM (Metabase), Node (marimohub), and Rust (Windmill)
+#   - LDAPS (636) with a least-privilege read-only bind account on Metabase OSS
+#   - Direct enterprise OIDC (e.g., Entra ID, Okta, Ping, or Keycloak) on marimohub and Windmill CE
+#   - Corporate forward egress proxy (HTTP_PROXY / HTTPS_PROXY / NO_PROXY) on windmill-worker
+#
+# Validate before starting:
+#   docker compose --env-file stack/.env -f stack/compose.yaml -f stack/compose.enterprise.yaml config --quiet
+
+services:
+  metabase:
+    environment:
+      MB_SITE_URL: ${MB_SITE_URL:-https://metabase.grc.example.test}
+      # --- Enterprise directory over LDAPS (port 636) ---
+      # MB_LDAP_ENABLED: 'true'
+      # MB_LDAP_HOST: ${LDAP_HOST:-ldaps.corp.example.test}
+      # MB_LDAP_PORT: '636'
+      # MB_LDAP_SECURITY: ssl
+      # MB_LDAP_BIND_DN: ${LDAP_BIND_DN:-cn=svc-grc-readonly,ou=services,dc=example,dc=test}
+      # MB_LDAP_PASSWORD: ${LDAP_BIND_PASSWORD:?set in stack/.env}
+      # MB_LDAP_USER_BASE: ${LDAP_USER_BASE:-ou=people,dc=example,dc=test}
+      # MB_LDAP_USER_FILTER: '(&(objectCategory=person)(objectClass=user)(sAMAccountName={login})(!(userAccountControl:1.2.840.113556.1.4.803:=2))(memberOf:1.2.840.113556.1.4.1941:=CN=grc-analytics-access,OU=Groups,DC=example,DC=test))'
+      # MB_LDAP_GROUP_SYNC: 'true'
+      # MB_LDAP_GROUP_BASE: ${LDAP_GROUP_BASE:-ou=groups,dc=example,dc=test}
+      # --- Corporate Root CA (Java truststore cloned from system cacerts + corp CA) ---
+      # JAVA_TOOL_OPTIONS: -Xms128m -Xmx768m -XX:ActiveProcessorCount=2 -Djavax.net.ssl.trustStore=/enterprise/truststore.jks -Djavax.net.ssl.trustStorePassword=changeit
+    # volumes:
+    #   - ./enterprise/truststore.jks:/enterprise/truststore.jks:ro,z
+
+  marimohub:
+    environment:
+      MARIMOHUB_APP_BASE_URL: ${HUB_APP_BASE_URL:-https://notebooks.grc.example.test}
+      # --- Direct OIDC (Entra ID, Okta, Ping, Keycloak, etc.) ---
+      # When switching off proxy-header mode, stop/remove the old signin container first.
+      # MARIMOHUB_AUTH_BACKEND: oidc
+      # MARIMOHUB_AUTH_OIDC_ISSUER: ${OIDC_ISSUER:-https://idp.example.test}
+      # MARIMOHUB_AUTH_OIDC_CLIENT_ID: ${HUB_OIDC_CLIENT_ID:-grc-notebooks}
+      # MARIMOHUB_AUTH_OIDC_CLIENT_SECRET: ${HUB_OIDC_CLIENT_SECRET:?set in stack/.env}
+      # MARIMOHUB_AUTH_OIDC_REDIRECT_URI: ${HUB_APP_BASE_URL:-https://notebooks.grc.example.test}/api/auth/callback
+      # MARIMOHUB_AUTH_OIDC_EMAIL_VERIFICATION: trusted-issuer
+      # MARIMOHUB_AUTH_OIDC_GROUPS_CLAIM: /groups
+      # MARIMOHUB_AUTH_OIDC_ALLOWED_GROUPS: grc-analytics-viewer,grc-analytics-editor,grc-analytics-admin
+      # MARIMOHUB_AUTH_OIDC_SUPER_ADMIN_GROUPS: grc-analytics-admin
+      # MARIMOHUB_AUTH_OIDC_DEFAULT_VIEWER_GROUPS: grc-analytics-viewer
+      # MARIMOHUB_AUTH_OIDC_DEFAULT_EDITOR_GROUPS: grc-analytics-editor
+      # Filter noisy corporate group tokens (use your analytics group prefix or GUID prefix):
+      # MARIMOHUB_AUTH_OIDC_MEMBERSHIP_GROUP_PREFIXES: grc-
+      # MARIMOHUB_SUPER_ADMINS: ''
+      # --- Corporate Root CA (Node.js) ---
+      # NODE_EXTRA_CA_CERTS: /enterprise/corp-ca.crt
+    # volumes:
+    #   - ./enterprise/corp-ca.crt:/enterprise/corp-ca.crt:ro,z
+
+  windmill-server:
+    environment:
+      BASE_URL: ${WM_BASE_URL:-https://windmill.grc.example.test}
+      # --- Corporate Root CA (combined system roots + corporate root CA) ---
+      # SSL_CERT_FILE: /enterprise/ca-bundle.crt
+    # volumes:
+    #   - ./enterprise/ca-bundle.crt:/enterprise/ca-bundle.crt:ro,z
+    #   - ./enterprise/oauth.json:/usr/src/app/oauth.json:ro,z
+
+  windmill-worker:
+    environment:
+      # --- Corporate forward egress proxy ---
+      # Note: DuckDB INSTALL httpfs ignores env proxy vars; set `SET http_proxy='...'` inside SQL
+      # or pre-stage extensions offline. Windmill strips SSL_CERT_FILE from Python job subprocesses;
+      # pass explicit CA paths for jobs calling internal corporate-CA endpoints.
+      # HTTP_PROXY: ${CORP_HTTP_PROXY:-http://proxy.corp.example.test:3128}
+      # HTTPS_PROXY: ${CORP_HTTPS_PROXY:-http://proxy.corp.example.test:3128}
+      # NO_PROXY: 127.0.0.1,postgres,seaweedfs,windmill-server,169.254.1.3
+      # SSL_CERT_FILE: /enterprise/ca-bundle.crt
+      # REQUESTS_CA_BUNDLE: /enterprise/ca-bundle.crt
+    # volumes:
+    #   - ./enterprise/ca-bundle.crt:/enterprise/ca-bundle.crt:ro,z

@@ -24,6 +24,7 @@ def main():
         if path.suffix in ('.md', '.html', '.svg'):
             assert chr(183) not in path.read_text(), f'Unexpected separator in {path.name}'
     subprocess.run(['bash', '-n', str(ROOT / 'scripts/quickstart')], check=True)
+    subprocess.run(['bash', '-n', str(ROOT / 'scripts/doctor')], check=True)
     # An invalid mode stays non-executing even if the engine refusal regresses.
     refused = subprocess.run([str(ROOT / 'scripts/quickstart'), '--invalid-test-mode'],
         env={**os.environ, 'STACK_ENGINE': 'docker'}, capture_output=True, text=True, timeout=10)

@@ -1,0 +1,74 @@
+#cloud-config
+# Portable Day-0 Linux VM bootstrap template for GRC Analytics Workspace.
+# Target OS: RHEL 10.2, AlmaLinux 10.2, Rocky Linux 10.2, or Fedora 44 (Podman 5.8+).
+# Works with VMware vSphere (GuestInfo / guest customization), Hyper-V, Proxmox VE,
+# Nutanix AHV, AWS EC2, Azure VM, and GCP Compute Engine.
+#
+# Review before production use: replace the SSH key, adjust packages/mirrors for
+# your internal repos, and mount a dedicated data disk at /home/grcstack before
+# starting containers if you separate OS and application disks.
+
+package_update: true
+packages:
+  - podman
+  - passt
+  - git
+  - python3
+  - ca-certificates
+  - curl
+  - firewalld
+  # Uncomment the guest agent matching your hypervisor:
+  # - open-vm-tools      # VMware vSphere / ESXi
+  # - qemu-guest-agent   # Proxmox VE / Nutanix AHV / KVM
+  # - hyperv-daemons     # Microsoft Hyper-V
+
+users:
+  - default
+  - name: grcstack
+    gecos: GRC Analytics Workspace Service Account
+    shell: /bin/bash
+    create_home: true
+    # Optional: add an operator SSH public key for initial setup, or access via sudo -iu grcstack.
+    # ssh_authorized_keys:
+    #   - ssh-ed25519 AAAA...
+
+write_files:
+  # Allow rootless Podman HTTPS ingress to bind TCP 443 without root privileges.
+  - path: /etc/sysctl.d/90-grc-rootless-https.conf
+    permissions: '0644'
+    content: |
+      net.ipv4.ip_unprivileged_port_start = 443
+
+  # Engine-wide kernel hardening defaults for the dedicated grcstack user.
+  - path: /home/grcstack/.config/containers/containers.conf
+    permissions: '0644'
+    content: |
+      [containers]
+      default_capabilities = []
+      pids_limit = 256
+
+runcmd:
+  - sysctl --system
+  - chown -R grcstack:grcstack /home/grcstack/.config
+  - |
+    if ! grep -q '^grcstack:' /etc/subuid; then
+      usermod --add-subuids 100000-165535 --add-subgids 100000-165535 grcstack
+    fi
+  - loginctl enable-linger grcstack
+  - |
+    uid="$(id -u grcstack)"
+    systemctl start "user@${uid}.service"
+    sudo -u grcstack XDG_RUNTIME_DIR="/run/user/${uid}" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${uid}/bus" \
+      systemctl --user enable --now podman.socket
+  - |
+    if systemctl is-active --quiet firewalld; then
+      firewall-cmd --permanent --add-service=https
+      firewall-cmd --reload
+    fi
+
+final_message: |
+  GRC Analytics Workspace host prerequisites installed.
+  Next steps as grcstack:
+    1. Install a Compose v2 client (docker compose plugin) and uv if not pre-baked.
+    2. Clone the repository and run ./scripts/doctor to verify all prerequisites.
+    3. Configure stack/.env and start via systemd (stack/systemd/grc-analytics.service) or Compose.

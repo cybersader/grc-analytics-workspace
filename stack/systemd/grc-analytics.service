@@ -1,0 +1,32 @@
+# Rootless systemd user unit for unattended reboot recovery (Patch Tuesday, vSphere HA, etc.).
+# `loginctl enable-linger` starts podman.socket on boot, NOT Compose containers; this unit does.
+#
+# Install as the dedicated `grcstack` user:
+#   mkdir -p ~/.config/systemd/user
+#   cp stack/systemd/grc-analytics.service ~/.config/systemd/user/
+#   # Edit WorkingDirectory and COMPOSE_FILE below if you enable ingress/enterprise overrides.
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now grc-analytics.service
+#   systemctl --user status grc-analytics.service
+
+[Unit]
+Description=GRC Analytics Workspace (rootless Podman Compose)
+Wants=network-online.target podman.socket
+After=network-online.target podman.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h/grc-analytics-workspace
+Environment=DOCKER_HOST=unix://%t/podman/podman.sock
+Environment=STACK_ENGINE_SOCKET=%t/podman/podman.sock
+# Add optional overrides with colon separation, for example:
+# Environment=COMPOSE_FILE=stack/compose.yaml:stack/compose.ingress.yaml
+Environment=COMPOSE_FILE=stack/compose.yaml
+ExecStart=/usr/bin/docker compose --env-file stack/.env up -d --no-build --remove-orphans
+ExecStop=/usr/bin/docker compose --env-file stack/.env stop
+TimeoutStartSec=300
+TimeoutStopSec=180
+
+[Install]
+WantedBy=default.target

@@ -78,10 +78,12 @@ Windmill, `marimohub`, and SeaweedFS publish upstream Helm charts, and CloudNati
 
 ## Clean-VM adoption checklist
 
-1. Provision a fresh Fedora 44 (or AlmaLinux/Rocky 10.2) guest with 4 vCPU, 16 GiB RAM, and 40 GiB free disk.
-2. Create `grcstack`, keep Podman's default store on the home volume, install `stack/containers.conf`, enable linger and `podman.socket`, and run `./scripts/quickstart --demo`.
+See the [Enterprise IT and InfoSec handoff](/docs/it-handoff.md) for ticket-ready intake checklists, WAF/edge platform cards, and the portable Day-0 starter files (`stack/bootstrap/cloud-init.yaml`, `scripts/doctor`, `stack/systemd/grc-analytics.service`, and `stack/compose.ingress.yaml`).
+
+1. Provision a fresh Fedora 44 (or AlmaLinux/Rocky 10.2) guest with 4 vCPU, 16 GiB RAM, and 40 GiB free disk (or apply `stack/bootstrap/cloud-init.yaml`).
+2. Create `grcstack`, keep Podman's default store on the home volume, install `stack/containers.conf`, enable linger and `podman.socket`, run `./scripts/doctor` to confirm prerequisites, and run `./scripts/quickstart --demo`.
 3. Verify cold-start pulls, sign-in across Metabase/marimohub/Windmill, sample data, notebook kernel launch, and enforced per-kernel `pids_limit` and `NoNewPrivs`.
-4. Configure `podman-restart.service` (or a user systemd unit), run an **unattended reboot with no login**, and verify all services and dashboards recover.
+4. Install `stack/systemd/grc-analytics.service` (or `podman-restart.service`), run an **unattended reboot with no login**, and verify all services and dashboards recover.
 5. Take a coordinated backup of all databases/roles, SeaweedFS state, hub projects, config, and keys; restore onto a blank guest and verify reports, projects, and DuckLake references.
 
 <details>

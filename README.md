@@ -7,7 +7,7 @@ slug: index
 
 # GRC Analytics Workspace
 
-A single-host Compose blueprint for shared GRC analysis using Metabase OSS, marimohub Python notebooks, PostgreSQL, SeaweedFS + DuckLake, and Windmill. All application images are stock except a four-line hub image recipe adding the Docker CLI.
+A single-host Compose blueprint for shared GRC analysis using Metabase OSS, marimohub Python notebooks, PostgreSQL, SeaweedFS + DuckLake, and Windmill. All application images are stock except a small `hub.Dockerfile` adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`.
 
 **Experimental, synthetic data only.** Complete the [security checklist](/docs/security-status.md) and clean-VM acceptance before using sensitive data or exposing remote access.
 
@@ -26,7 +26,7 @@ Open the [documentation site](https://cybersader.github.io/grc-analytics-workspa
 
 ## Documentation map
 
-- **Architecture & sizing:** [Architecture overview](docs/architecture.md) | [Deployment targets and VM sizing](docs/deployment-targets.md)
+- **Architecture & sizing:** [Architecture overview](docs/architecture.md) | [Deployment targets and VM sizing](docs/deployment-targets.md) | [Enterprise IT and InfoSec handoff](docs/it-handoff.md)
 - **Setup & data:** [Setup and operations](stack/README.md) | [Synthetic practice data](fixtures/synthetic/README.md) | [Optional DuckLake Windmill job](stack/examples/windmill/README.md) | [Vendor-name matching notebook](examples/vendor-match/README.md)
 - **Identity & governance:** [Optional identity and offboarding](docs/identity.md) | [Keycloak and directory add-on](stack/identity/README.md)
 - **Security & operations:** [Security status and adoption checklist](docs/security-status.md) | [Enterprise patching and container security](docs/operations.md)
