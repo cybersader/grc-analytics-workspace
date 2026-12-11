@@ -122,7 +122,7 @@ text { fill:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,san
 <g transform="translate(0,18)">
 <rect class="panel" x="24" y="72" width="1032" height="66" rx="14"/>
 <text class="micro" x="540" y="92">person, laptop</text>
-<use class="icon-mu" href="#lg-browser" x="434" y="102" width="21" height="21"/>
+<use class="icon-mu" href="#lg-browser" x="396" y="102" width="21" height="21"/>
 <text class="heading" x="554" y="121">Analysts' browsers</text>
 <text class="label-mu" x="540" y="162">HTTP(S), via loopback, VPN or your reverse proxy</text>
 <path class="line-mu future" d="M276,138 V178" marker-end="url(#arrow-mu)"/>
@@ -131,7 +131,7 @@ text { fill:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,san
 <!-- Optional identity -->
 <rect class="panel-opt" x="24" y="180" width="1032" height="128" rx="14"/>
 <rect class="pill-wa" x="954" y="192" width="86" height="20" rx="10"/><text class="pill-text" x="997" y="206">OPTIONAL</text>
-<use class="icon-wa" href="#lg-shield" x="326" y="191" width="22" height="22"/>
+<use class="icon-wa" href="#lg-shield" x="284" y="191" width="22" height="22"/>
 <text class="heading" x="552" y="210">Identity (optional): Keycloak + directory</text>
 <text class="small" style="font-size:14px" x="540" y="235">Tested from the docs; you wire the apps. Base logins unchanged.</text>
 <rect class="chip" x="180" y="251" width="350" height="38" rx="9"/>
@@ -147,16 +147,16 @@ text { fill:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,san
 <g transform="translate(0,172)">
   <!-- Metabase -->
   <rect class="card" x="24" y="178" width="504" height="84" rx="14"/>
-  <use class="icon-brand" href="#lg-metabase" x="140" y="196" width="23" height="23"/>
-  <text class="heading" x="290" y="215">Reports and dashboards</text>
+  <use class="icon-brand" href="#lg-metabase" x="104" y="196" width="23" height="23"/>
+  <text class="heading" x="292" y="215">Reports and dashboards</text>
   <text class="small" x="276" y="244">Metabase OSS</text>
 
   <!-- marimohub -->
   <rect class="card" x="552" y="178" width="504" height="84" rx="14"/>
-  <use class="icon-brand" href="#lg-python" x="676" y="196" width="22" height="22"/>
-  <text class="heading" x="816" y="215">Python investigations</text>
-  <use class="icon-mu" href="#lg-caddy" x="694" y="230" width="16" height="16"/>
-  <text class="small" x="814" y="244">marimohub + Caddy sign-in</text>
+  <use class="icon-brand" href="#lg-python" x="644" y="196" width="22" height="22"/>
+  <text class="heading" x="818" y="215">Python investigations</text>
+  <use class="icon-mu" href="#lg-caddy" x="664" y="230" width="16" height="16"/>
+  <text class="small" x="816" y="244">marimohub + Caddy sign-in</text>
 
   <text class="label-in" x="218" y="290">SQL read</text>
   <text class="label-in" x="874" y="290">SQL read / write</text>
@@ -165,7 +165,7 @@ text { fill:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,san
 
   <!-- Shared PostgreSQL -->
   <rect class="card-brand" x="24" y="308" width="1032" height="86" rx="14"/>
-  <use class="icon-brand" href="#lg-postgresql" x="400" y="325" width="24" height="24"/>
+  <use class="icon-brand" href="#lg-postgresql" x="362" y="325" width="24" height="24"/>
   <text class="heading" x="552" y="344">Shared data: PostgreSQL</text>
   <text class="small" x="540" y="374">reporting tables, shared results, app storage</text>
 
@@ -177,8 +177,8 @@ text { fill:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,san
 
   <!-- Sample data -->
   <rect class="card" x="24" y="444" width="504" height="176" rx="14"/>
-  <use class="icon-ok" href="#lg-table" x="142" y="464" width="21" height="21"/>
-  <text class="heading" x="288" y="482">Sample data (included)</text>
+  <use class="icon-ok" href="#lg-table" x="110" y="464" width="21" height="21"/>
+  <text class="heading" x="290" y="482">Sample data (included)</text>
   <text class="small" x="276" y="514">fake GRC records, loaded once at setup</text>
   <text class="small" x="276" y="548">Vendor assurance, access reviews,</text>
   <text class="small" x="276" y="572">policy attestations</text>
@@ -186,8 +186,8 @@ text { fill:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,san
 
   <!-- Windmill -->
   <rect class="card" x="552" y="444" width="504" height="176" rx="14"/>
-  <use class="icon-ok" href="#lg-scheduler" x="646" y="464" width="21" height="21"/>
-  <text class="heading" x="816" y="482">Windmill (default scheduler)</text>
+  <use class="icon-ok" href="#lg-scheduler" x="612" y="464" width="21" height="21"/>
+  <text class="heading" x="818" y="482">Windmill (default scheduler)</text>
   <text class="small" x="804" y="514">Optional lake example: code you own</text>
   <text class="small" x="804" y="538">Fixtures → DuckLake → reporting</text>
   <text class="small" x="804" y="562">Add-ons: one download, then cached</text>
@@ -201,9 +201,9 @@ text { fill:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,san
   <rect class="card-lake" x="24" y="666" width="1032" height="104" rx="14"/>
   <rect class="pill-brand" x="436" y="677" width="208" height="20" rx="10"/>
   <text class="pill-text" x="540" y="691">RECOMMENDED DEFAULT</text>
-  <use class="icon-brand" href="#lg-duckdb" x="210" y="704" width="22" height="22"/>
+  <use class="icon-brand" href="#lg-duckdb" x="146" y="704" width="22" height="22"/>
   <text class="heading" x="540" y="723">DuckLake = PostgreSQL index + Parquet on SeaweedFS over S3</text>
-  <use class="icon-brand" href="#lg-store" x="848" y="704" width="22" height="22"/>
+  <use class="icon-brand" href="#lg-store" x="912" y="704" width="22" height="22"/>
   <text class="small" style="font-size:14px" x="540" y="751">No separate lake server. Stock SeaweedFS image. Optional job, no installed schedule.</text>
 
   <!-- Alternatives -->
