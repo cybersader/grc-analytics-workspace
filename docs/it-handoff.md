@@ -1,6 +1,6 @@
 ---
 title: Enterprise IT and InfoSec handoff
-description: Runtime-neutral Day-0 ticket intake and collapsible platform, WAF, certificate, and starter-file references.
+description: Runtime-neutral VM requirements, private LAN/VPN vs. external/cloud access models, and collapsible platform, WAF, certificate, and starter-file references.
 aliases:
   - it-handoff
 tags:
@@ -19,35 +19,46 @@ tags:
 - **Modular by design:** Every component is standard Compose — you can run the full 7-container stack or only the services you need (for example, just `PostgreSQL` + `Metabase` for dashboards).
 - **No Caddy required in enterprise setups:** Skip Caddy completely when you front the VM with your existing LB/WAF and wire `marimohub` to corporate OIDC (Entra ID, Okta, or Keycloak) — leaving **6 base containers** for the full stack.
 
-## One-page universal intake (internal-only by default)
+## Core VM and operations baseline (every deployment)
 
-**Zero remote or public internet exposure is required.** This workspace is built to run strictly on your **local LAN / private subnet**, **Tailscale / WireGuard / corporate VPN**, or behind an **internal reverse proxy** (no public IP, no public DNS, no internet-facing firewall rules, and no WAF required if kept on a trusted private subnet/VPN).
+- **Compute:** 1 dedicated Linux VM (**4 vCPU, 16 GiB RAM, 40+ GiB data disk**; never a shared hypervisor or NAS app host) running **Docker Compose v2 or Podman** (optional turnkey Podman starter uses RHEL/AlmaLinux/Rocky 10.2 or Fedora 44 with Podman 5.8+).
+- **Internal isolation:** Keep `5432` (PostgreSQL), `8333` (SeaweedFS), `28080-28084` (loopback app ports), and container engine sockets unexposed.
+- **Outbound egress:** Point container pulls at your internal registry mirror (or approved proxy); zero direct internet egress is required when images and packages are mirrored internally.
+- **Patching & backups:** Apply your standard Linux patching (Satellite, Ansible, Azure Arc, etc.), host vulnerability agent, image digest scanning, and coordinated PostgreSQL dumps + volume backups alongside VM snapshots.
+- **SSO / Identity *(optional)*:** Can be wired on Day 1 or added later — 1 read-only LDAPS (`636/tcp`) bind account for Metabase OSS, 4 flat directory groups (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`), and 1-2 confidential OIDC app registrations (`marimohub`, `Windmill CE`).
 
-| Team | What to request | Internal-only baseline |
-|---|---|---|
-| **Compute / Virtualization** | 1 dedicated internal Linux VM (never a shared hypervisor/NAS app host) | **4 vCPU, 16 GiB RAM, 40+ GiB free guest-local data disk** mounted for app volumes; any supported enterprise Linux with **Docker Compose v2 or Podman** (optional turnkey Podman starter uses RHEL/AlmaLinux/Rocky 10.2 or Fedora 44 with Podman 5.8+). |
-| **DNS & PKI** *(optional for LAN/Tailscale)* | 1-3 internal-only HTTPS hostnames + internal TLS cert | `metabase.<internal-zone>` (plus `notebooks.<internal-zone>` and `windmill.<internal-zone>` if running the full stack) on private DNS, or automatic Tailscale MagicDNS HTTPS; internal Root CA chain only if corporate SSL inspection or LDAPS is used. |
-| **Firewall / Network** | **Local subnet / VPN / Tailscale only** (zero public ingress) | **Inbound:** allow only authorized local subnet, VLAN, or VPN/Tailscale clients to HTTPS (`443/tcp`, or `8443/tcp` behind an internal proxy); never expose `5432`, `8333`, `28080-28084`, or container sockets broadly. **Outbound:** internal container registry mirror (or approved proxy), plus optional internal `636/tcp` LDAPS / `443/tcp` IdP (zero direct internet access required when mirrored). |
-| **IAM / Identity** *(optional)* | Enterprise SSO + directory groups (can defer past initial pilot) | **1 read-only LDAPS bind account** (port 636) for Metabase OSS; **4 flat directory groups** (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`); **1-2 confidential OIDC app registrations** (`marimohub`, `Windmill CE`). |
-| **Security & Backup** | Standard VM patching, image scanning, and backups | Existing Linux OS patching (Satellite, Ansible, Azure Arc, etc.) + host vulnerability agent; scan pinned digests in your internal registry; schedule coordinated PostgreSQL dumps + volume backups alongside VM snapshots. |
+## Choose your access model
+
+Pick the network model that matches who (or what) needs to reach the workspace:
+
+### Option A: Internal-only (LAN, private subnet, corporate VPN, or Tailscale)
+*Best for internal GRC teams when no outside access is needed.*
+- **Zero public exposure:** No public IP, no public DNS, no internet-facing firewall holes, and no external WAF needed.
+- **How analysts connect:** Restrict inbound HTTPS (`443/tcp`) to your authorized corporate subnet, VLAN, or VPN/Tailscale tailnet — via private DNS + an internal reverse proxy, `tailscale serve` straight to the loopback ports, or the optional on-VM Caddy override ([stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml)).
+
+### Option B: External or cloud access (remote users without VPN, cloud agents, or SaaS webhooks)
+*Use this if remote users, external auditors, cloud AI/automation agents, or SaaS webhooks need to reach the workspace.*
+- **Never expose the VM directly to the internet:** Front the VM with your corporate **WAF / load balancer** (F5, NetScaler, AWS ALB + WAF, Azure App Gateway, GCP Cloud Armor) or **zero-trust / SSE edge** (Cloudflare Access, Microsoft Entra Private Access, Zscaler Private Access) so only `443/tcp` (or `8443/tcp` from the edge connector) is reachable.
+- **Enforce auth at the edge:** Require corporate SSO/MFA for human routes (`metabase`, `notebooks`, `windmill`) and separate scoped bearer tokens / mTLS / IP allowlists for any cloud-agent or SaaS webhook endpoints (never expose unauthenticated authoring or database ports).
+- **Apply the 4 proxy/WAF rules below** so WebSockets, large SSO headers, and analyst SQL/Python saves work cleanly.
 
 ## Edge, reverse-proxy, and WAF rules (every platform)
 
-**Keeping it strictly on a private LAN/subnet or Tailscale/VPN?** You do not need a WAF or external load balancer — just terminate internal HTTPS (for example, `tailscale serve`, NGINX/Traefik on the VM, or optional [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml)) and restrict access to your subnet/tailnet. If you *do* front the VM with an internal load balancer, reverse proxy, or WAF (F5, NetScaler, internal ALB/App Gateway, Zscaler/Entra Private Access, etc.), the only non-default settings to check are **WebSockets enabled (`>= 5 min` idle timeout)**, **request header limit `>= 32 KiB`**, **identity header stripping**, and **scoped WAF exclusions** on authenticated SQL/Python save routes.
+Applies to **Option B (external/cloud exposure)** and any **Option A** setup that puts a corporate LB, reverse proxy, or WAF in front of the VM:
 
-<details>
-<summary>Detailed reverse-proxy / WAF rules and platform quick cards (F5, NetScaler, AWS, Azure, GCP, Cloudflare, Zscaler, on-VM)</summary>
-
-1. **Preserve WebSockets with long idle timeouts (`>= 5 min`):** Required for `marimohub` notebook kernels (`/proxy/*`) and Windmill live logs.
+1. **Preserve WebSockets (`>= 5 min` idle timeout):** Required for `marimohub` notebook kernels (`/proxy/*`) and Windmill live logs.
 2. **Allow request headers `>= 32 KiB`:** Enterprise IdP cookies and group claims can exceed default 16 KiB limits (lab-verified HTTP `431` at 17 KB).
 3. **Strip client-supplied identity headers:** Remove or overwrite `X-Forwarded-Email`, `X-Forwarded-User`, `Remote-User`, and `Remote-Groups` at the edge so clients cannot forge identity.
-4. **Scope WAF SQLi / code-injection exclusions to authenticated authoring routes:** Managed WAF rulesets routinely false-positive block legitimate Python and SQL saved by analysts on Metabase (`POST /api/dataset`), `marimohub` (`POST /api/v1/projects/*/notebooks*`), and Windmill (`POST /api/w/*/scripts/*`). Keep those paths behind corporate SSO/VPN and apply targeted rule exclusions rather than disabling WAF inspection globally.
+4. **Scope WAF SQLi / code-injection exclusions to authenticated authoring routes:** Managed WAF rulesets routinely false-positive block legitimate SQL and Python saved on Metabase (`POST /api/dataset`), `marimohub` (`POST /api/v1/projects/*/notebooks*`), and Windmill (`POST /api/w/*/scripts/*`). Keep those paths behind auth and apply targeted exclusions instead of disabling WAF inspection globally.
+
+<details>
+<summary>Platform-specific LB, WAF, and zero-trust settings (F5, NetScaler, AWS, Azure, GCP, Cloudflare, Zscaler, NGINX/Traefik/Caddy)</summary>
 
 | Platform category | Examples | Key settings for this workspace |
 |---|---|---|
 | **On-prem ADC / WAF** | F5 BIG-IP / AWAF, Citrix NetScaler, HAProxy Enterprise, FortiWeb, Palo Alto | Enable WebSocket profile on `notebooks` and `windmill` virtual servers (idle timeout `>= 300s`); raise HTTP header buffer to `>= 32 KiB`; strip `X-Forwarded-*`/`Remote-*` headers in an iRule/Rewrite policy; add scoped AWAF/AppFW exclusions for authenticated SQL/Python save paths. |
 | **Cloud WAF & LB** | AWS ALB + AWS WAF, Azure Application Gateway + WAF, GCP HTTPS LB + Cloud Armor | Keep WebSockets enabled with backend idle timeout `>= 300s`; verify header size ceilings; attach scoped WAF rule exclusions (CRS SQLi/RCE body rules) strictly to the authenticated authoring endpoints above. |
-| **Zero-trust / SSE edge** | Cloudflare Access + WAF, Microsoft Entra Private Access, Zscaler Private Access | Publish the internal HTTPS origins through an outbound connector (zero inbound firewall holes); enable WebSockets on the tunnel/app policy; confirm the connector trusts your internal PKI cert if re-encrypting TLS to the VM. |
+| **Zero-trust / SSE edge** | Cloudflare Access + WAF, Microsoft Entra Private Access, Zscaler Private Access | Publish the HTTPS origins through an outbound connector (zero inbound firewall holes); enable WebSockets on the tunnel/app policy; enforce SSO/MFA (or service tokens for cloud agents); confirm the connector trusts your internal PKI cert if re-encrypting TLS to the VM. |
 | **On-VM reverse proxy** | NGINX, Traefik, NGINX Proxy Manager, or optional Caddy ([stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml)) | Keep app ports on loopback (`127.0.0.1:28080`, `28082`, `28084`) and expose only HTTPS (`443` or `8443`); set `proxy_http_version 1.1`, `Upgrade`, `Connection "upgrade"`, `proxy_read_timeout 300s`, and `large_client_header_buffers 4 32k` (NGINX) or `max_header_bytes 32KB` (Caddy). |
 
 </details>
