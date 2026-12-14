@@ -25,7 +25,7 @@ tags:
 - **Internal isolation:** Keep `5432` (PostgreSQL), `8333` (SeaweedFS), `28080-28084` (loopback app ports), and container engine sockets unexposed.
 - **Outbound egress:** Point container pulls at your internal registry mirror (or approved proxy); zero direct internet egress is required when images and packages are mirrored internally.
 - **Patching & backups:** Apply your standard Linux patching (Satellite, Ansible, Azure Arc, etc.), host vulnerability agent, image digest scanning, and coordinated PostgreSQL dumps + volume backups alongside VM snapshots.
-- **SSO / Identity *(optional)*:** Can be wired on Day 1 or added later — 1 read-only LDAPS (`636/tcp`) bind account for Metabase OSS, 4 flat directory groups (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`), and 1-2 confidential OIDC app registrations (`marimohub`, `Windmill CE`).
+- **SSO / Identity *(optional)*:** Flexible to your IAM team's existing pattern — start with local app logins on a private network, put SSO at an auth proxy / zero-trust edge (Entra App Proxy, Cloudflare Access, oauth2-proxy, etc.), or wire native app SSO (for example, LDAPS or commercial SAML/OIDC for Metabase, and OIDC or proxy-header auth for `marimohub` and Windmill). See [identity and offboarding](/docs/identity.md) for one worked example.
 
 ## Choose your access model
 
@@ -119,7 +119,7 @@ All platforms run one standard Linux VM ([deployment targets and VM sizing](/doc
 <details>
 <summary>Identity, corporate CA, proxy, registry mirror, and endpoint MDM notes</summary>
 
-- **Directory & IdP:** Wire Metabase OSS to your enterprise LDAPS directory (Active Directory, Red Hat IdM/FreeIPA) and wire `marimohub` and `Windmill CE` directly to your enterprise OIDC provider (Microsoft Entra ID, Okta, Ping Identity, Auth0), or broker through Keycloak with `syncMode: FORCE`. See [identity and offboarding](/docs/identity.md).
+- **Directory & IdP (examples, not rigid requirements):** Teams commonly combine edge SSO / auth proxies, direct OIDC (`marimohub`, `Windmill`), LDAPS (`Metabase OSS`), commercial SAML/OIDC (`Metabase Pro/Enterprise`), or a broker such as Keycloak (`syncMode: FORCE`) using their existing directory group conventions. See [identity and offboarding](/docs/identity.md) for tested protocol notes and one worked example.
 - **Corporate PKI, forward proxy, and registry mirror:** Configure per-runtime CA trust and `HTTP_PROXY`/`NO_PROXY` via [stack/compose.enterprise.example.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.enterprise.example.yaml), and point your container engine (Docker `/etc/docker/daemon.json` registry mirrors or Podman `registries.conf`) at your internal mirror (Harbor, Artifactory, Nexus, ECR/ACR/GAR). See [enterprise patching and container security](/docs/operations.md#enterprise-ca-trust-and-corporate-egress-proxies).
 - **Endpoint MDM (Intune, Jamf, etc.):** MDM does not manage the Linux server VM, but helps analyst rollout by pushing your internal Root CA cert, managed browser bookmarks for the workspace URLs, and Conditional Access device posture to your OIDC IdP.
 
