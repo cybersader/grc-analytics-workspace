@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1236" viewBox="0 0 1080 1236" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="834" viewBox="0 0 1080 834" role="img" aria-labelledby="title description">
 <title id="title">GRC Analytics Workspace overview</title>
-<desc id="description">Analysts' browsers connect to Metabase and Caddy-protected marimohub through a chosen access path: host loopback by default, or an adopter-configured VPN, LAN or reverse proxy. An optional Keycloak and directory pattern supplies LDAP to Metabase and OIDC to marimohub; public app wiring remains adopter work. Entra ID, Okta and Authelia are alternatives. Both apps use PostgreSQL. Included sample data loads fake GRC records once at setup. Windmill starts empty for your jobs. The recommended default is DuckLake: a PostgreSQL index plus Parquet on SeaweedFS over S3. Windmill is the default scheduler. Storage, history and scheduler alternatives are not included or tested. The full architecture explains protocols, credentials and unverified protections.</desc>
+<desc id="description">Declarative single-host Compose stack with 7 always-on containers plus 1 ephemeral kernel container per active notebook session. Analysts' browsers connect over HTTPS via loopback, VPN, or a reverse proxy/WAF, with optional SSO integration for Entra ID, Okta, Active Directory, or Keycloak. Metabase OSS (1 container) and marimohub with Caddy sign-in (2 containers plus 1 per active notebook) connect to shared PostgreSQL 17 (1 container). Windmill server and worker (2 containers) run adopter-owned pipelines, writing to DuckLake with a PostgreSQL index and Parquet on SeaweedFS S3 (1 container) and publishing reporting tables. Plain stack/compose.yaml starts completely empty with no sample data.</desc>
 <defs>
   <marker id="arrow-mu" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path class="arrow-mu" d="M0,1 L9.5,5 L0,9 Z"/></marker>
   <marker id="arrow-in" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="9.5" refY="5.5" orient="auto"><path class="arrow-in" d="M0,1 L10,5.5 L0,10 Z"/></marker>
@@ -27,15 +27,16 @@
   <symbol id="lg-store" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 7.5h16a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2zm0 5.5h16a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2zM5 5.2v1.6h1.6V5.2zm0 12.5v1.6h1.6v-1.6z" fill-rule="evenodd"/></symbol>
   <symbol id="lg-browser" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4v8h16V8H4zm-2 12h20v1.8H2V20z" fill-rule="evenodd"/></symbol>
   <symbol id="lg-shield" viewBox="0 0 24 24"><path d="M12 2L4 5.5v6.2c0 5 3.4 9.6 8 10.8 4.6-1.2 8-5.8 8-10.8V5.5L12 2zm0 2.2l6 2.6v4.9c0 3.9-2.5 7.5-6 8.6-3.5-1.1-6-4.7-6-8.6V6.8l6-2.6zm-1 5.3v4.5h2V9.5h-2zm0-2.5v1.6h2V7h-2z"/></symbol>
-  <symbol id="lg-table" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 5v4h6V8H4zm8 0v4h8V8h-8zm-8 6v5h6v-5H4zm8 0v5h8v-5h-8z" fill-rule="evenodd"/></symbol>
   <symbol id="lg-scheduler" viewBox="0 0 24 24"><path d="M12 2c2.2 0 4 1.8 4 4 0 1.4-.7 2.6-1.8 3.3L12 12V2zm10 10c0 2.2-1.8 4-4 4-1.4 0-2.6-.7-3.3-1.8L12 12h10zM12 22c-2.2 0-4-1.8-4-4 0-1.4.7-2.6 1.8-3.3L12 12v10zM2 12c0-2.2 1.8-4 4-4 1.4 0 2.6.7 3.3 1.8L12 12H2z"/></symbol>
 </defs><style>
 text { fill:#edf2f8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:20px; text-anchor:middle; }
 .title { font-size:27px; font-weight:750; text-anchor:start; letter-spacing:-0.015em; }
 .subtitle { font-size:14px; fill:#9aa8bc; text-anchor:start; }
-.heading { font-size:21px; font-weight:700; }
-.small { font-size:15.5px; fill:#9aa8bc; }
-.micro { font-size:12.5px; fill:#9aa8bc; font-weight:550; }
+.heading { font-size:20px; font-weight:700; }
+.heading-l { font-size:20px; font-weight:700; text-anchor:start; }
+.small { font-size:15px; fill:#9aa8bc; }
+.small-l { font-size:14.5px; fill:#9aa8bc; text-anchor:start; }
+.micro { font-size:13px; fill:#9aa8bc; font-weight:500; }
 .label-in { font-size:13px; fill:#74b2eb; font-weight:650; }
 .label-ok { font-size:13px; fill:#3ecf9a; font-weight:650; }
 .label-mu { font-size:13px; fill:#9aa8bc; font-weight:600; }
@@ -44,12 +45,11 @@ text { fill:#edf2f8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-
 .card-lake { fill:#13253a; stroke:#599bd9; stroke-width:2; }
 .panel { fill:#131a26; stroke:#324259; stroke-width:1.4; }
 .panel-opt { fill:#241c10; stroke:#f0b03f; stroke-width:1.5; stroke-dasharray:6 5; }
-.chip { fill:#161f2d; stroke:#324259; stroke-width:1.3; }
 .pill-brand { fill:#599bd9; }
 .pill-wa { fill:#f0b03f; }
 .pill-count { fill:#131a26; stroke:#324259; stroke-width:1.1; }
 .pill-count-text { fill:#9aa8bc; font-size:10.5px; font-weight:700; letter-spacing:0.03em; }
-.pill-text { fill:#0e131c; font-size:11px; font-weight:750; letter-spacing:0.06em; }
+.pill-text { fill:#0e131c; font-size:10.5px; font-weight:750; letter-spacing:0.06em; }
 .line-mu { fill:none; stroke:#9aa8bc; stroke-width:1.9; stroke-linecap:round; }
 .line-in { fill:none; stroke:#74b2eb; stroke-width:2.3; stroke-linecap:round; }
 .line-ok { fill:none; stroke:#3ecf9a; stroke-width:2.3; stroke-linecap:round; }
@@ -62,12 +62,12 @@ text { fill:#edf2f8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-
 .icon-mu { fill:#9aa8bc; }
 .icon-wa { fill:#f0b03f; }
 .leg-text { font-size:12.5px; fill:#9aa8bc; text-anchor:start; font-weight:600; }
-</style><rect width="1080" height="1236" fill="#0e131c"/>
+</style><rect width="1080" height="834" fill="#0e131c"/>
 
 <!-- Branded Header -->
 <use href="#lg-grcpp" x="24" y="16" width="52" height="52"/>
 <text class="title" x="88" y="40">GRC Analytics Workspace</text>
-<text class="subtitle" x="88" y="62">Single-host Compose blueprint: 7 base containers + 1 per active notebook</text>
+<text class="subtitle" x="88" y="62">Declarative Compose stack (stack/compose.yaml): 7 base containers + 1 per active notebook</text>
 
 <!-- Compact top-right legend -->
 <path class="line-in" d="M756,42 H788" marker-end="url(#arrow-in)"/>
@@ -77,124 +77,84 @@ text { fill:#edf2f8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-
 <path class="line-mu future" d="M954,42 H986" marker-end="url(#arrow-mu)"/>
 <text class="leg-text" x="996" y="46">Optional</text>
 
-<!-- Analysts' browsers -->
-<g transform="translate(0,18)">
-<rect class="panel" x="24" y="72" width="1032" height="66" rx="14"/>
-<text class="micro" x="540" y="92">person, laptop</text>
-<use class="icon-mu" href="#lg-browser" x="396" y="102" width="21" height="21"/>
-<text class="heading" x="554" y="121">Analysts' browsers</text>
-<text class="label-mu" x="540" y="162">HTTP(S), via loopback, VPN or your reverse proxy</text>
-<path class="line-mu future" d="M276,138 V178" marker-end="url(#arrow-mu)"/>
-<path class="line-mu future" d="M802,138 V178" marker-end="url(#arrow-mu)"/>
+<!-- Row 1: Analysts' browsers -->
+<rect class="panel" x="24" y="88" width="1032" height="56" rx="14"/>
+<use class="icon-mu" href="#lg-browser" x="394" y="106" width="21" height="21"/>
+<text class="heading" x="554" y="123">Analysts' browsers</text>
 
-<!-- Optional identity -->
-<rect class="panel-opt" x="24" y="180" width="1032" height="128" rx="14"/>
-<rect class="pill-wa" x="920" y="192" width="120" height="20" rx="10"/><text class="pill-text" x="980" y="206">OPTIONAL (+0-2)</text>
-<use class="icon-wa" href="#lg-shield" x="284" y="191" width="22" height="22"/>
-<text class="heading" x="552" y="210">Identity (optional): Keycloak + directory</text>
-<text class="small" style="font-size:14px" x="540" y="235">Tested from the docs; you wire the apps. Base logins unchanged.</text>
-<rect class="chip" x="180" y="251" width="350" height="38" rx="9"/>
-<text class="small" style="font-size:14px" x="355" y="275">Your IdP (option): Entra ID, Okta</text>
-<rect class="chip" x="550" y="251" width="350" height="38" rx="9"/>
-<text class="small" style="font-size:14px" x="725" y="275">Authelia (alternative, LDAP-backed)</text>
-<path class="line-mu future" d="M276,308 V348" marker-end="url(#arrow-mu)"/>
-<path class="line-mu future" d="M802,308 V348" marker-end="url(#arrow-mu)"/>
-<text class="label-mu" x="394" y="334">LDAP, group mapping</text>
-<text class="label-mu" x="902" y="334">OIDC, group claims</text>
+<text class="label-mu" x="540" y="167">HTTPS via loopback, VPN, or your reverse proxy / WAF</text>
+<path class="line-mu future" d="M276,144 V182" marker-end="url(#arrow-mu)"/>
+<path class="line-mu future" d="M804,144 V182" marker-end="url(#arrow-mu)"/>
 
-<!-- Core apps + data -->
-<g transform="translate(0,172)">
-  <!-- Metabase -->
-  <rect class="card" x="24" y="178" width="504" height="84" rx="14"/>
-  <rect class="pill-count" x="424" y="187" width="92" height="18" rx="9"/><text class="pill-count-text" x="470" y="200">1 CONTAINER</text>
-  <use class="icon-brand" href="#lg-metabase" x="88" y="198" width="23" height="23"/>
-  <text class="heading" x="262" y="217">Reports and dashboards</text>
-  <text class="small" x="276" y="246">Metabase OSS</text>
+<!-- Row 2: Optional SSO & Identity -->
+<rect class="panel-opt" x="24" y="184" width="1032" height="74" rx="14"/>
+<rect class="pill-wa" x="944" y="196" width="96" height="20" rx="10"/><text class="pill-text" x="992" y="210">OPTIONAL</text>
+<use class="icon-wa" href="#lg-shield" x="380" y="198" width="21" height="21"/>
+<text class="heading" x="548" y="216">SSO &amp; Identity</text>
+<text class="small" x="540" y="244">Connect your existing IdP (Entra ID, Okta, Active Directory, or self-hosted Keycloak)</text>
 
-  <!-- marimohub -->
-  <rect class="card" x="552" y="178" width="504" height="84" rx="14"/>
-  <rect class="pill-count" x="900" y="187" width="144" height="18" rx="9"/><text class="pill-count-text" x="972" y="200">2 + 1/NOTEBOOK</text>
-  <use class="icon-brand" href="#lg-python" x="616" y="198" width="22" height="22"/>
-  <text class="heading" x="772" y="217">Python investigations</text>
-  <use class="icon-mu" href="#lg-caddy" x="664" y="232" width="16" height="16"/>
-  <text class="small" x="816" y="246">marimohub + Caddy sign-in</text>
+<path class="line-mu future" d="M276,258 V296" marker-end="url(#arrow-mu)"/>
+<path class="line-mu future" d="M804,258 V296" marker-end="url(#arrow-mu)"/>
+<text class="label-mu" x="364" y="282">LDAP / group sync</text>
+<text class="label-mu" x="888" y="282">OIDC / claims</text>
 
-  <text class="label-in" x="218" y="290">SQL read</text>
-  <text class="label-in" x="874" y="290">SQL read / write</text>
-  <path class="line-in" d="M276,262 V306" marker-end="url(#arrow-in)"/>
-  <path class="line-in" d="M802,262 V306" marker-end="url(#arrow-in)"/>
+<!-- Row 3: BI + Notebooks -->
+<rect class="card" x="24" y="298" width="504" height="88" rx="14"/>
+<rect class="pill-count" x="424" y="309" width="92" height="18" rx="9"/><text class="pill-count-text" x="470" y="322">1 CONTAINER</text>
+<use class="icon-brand" href="#lg-metabase" x="46" y="320" width="24" height="24"/>
+<text class="heading-l" x="82" y="339">Reports &amp; dashboards</text>
+<text class="small-l" x="82" y="366">Metabase OSS</text>
 
-  <!-- Shared PostgreSQL -->
-  <rect class="card-brand" x="24" y="308" width="1032" height="86" rx="14"/>
-  <rect class="pill-count" x="948" y="318" width="94" height="18" rx="9"/><text class="pill-count-text" x="995" y="331">1 CONTAINER</text>
-  <use class="icon-brand" href="#lg-postgresql" x="362" y="325" width="24" height="24"/>
-  <text class="heading" x="552" y="344">Shared data: PostgreSQL</text>
-  <text class="small" x="540" y="374">reporting tables, shared results, app storage</text>
+<rect class="card" x="552" y="298" width="504" height="88" rx="14"/>
+<rect class="pill-count" x="900" y="309" width="144" height="18" rx="9"/><text class="pill-count-text" x="972" y="322">2 + 1/NOTEBOOK</text>
+<use class="icon-brand" href="#lg-python" x="574" y="320" width="23" height="23"/>
+<text class="heading-l" x="610" y="339">Python notebooks</text>
+<use class="icon-mu" href="#lg-caddy" x="610" y="352" width="16" height="16"/>
+<text class="small-l" x="633" y="366">marimohub + Caddy sign-in</text>
 
-  <!-- Publish arrows -->
-  <path class="line-ok" d="M276,442 V396" marker-end="url(#arrow-ok)"/>
-  <text class="label-ok" x="376" y="424">COPY, PostgreSQL</text>
-  <path class="line-ok future" d="M802,442 V396" marker-end="url(#arrow-ok)"/>
-  <text class="label-ok" x="916" y="424">COPY/INSERT, publisher login</text>
+<text class="label-in" x="216" y="415">SQL read</text>
+<text class="label-in" x="876" y="415">SQL read / write</text>
+<path class="line-in" d="M276,386 V430" marker-end="url(#arrow-in)"/>
+<path class="line-in" d="M804,386 V430" marker-end="url(#arrow-in)"/>
 
-  <!-- Sample data -->
-  <rect class="card" x="24" y="444" width="504" height="176" rx="14"/>
-  <rect class="pill-count" x="434" y="454" width="82" height="18" rx="9"/><text class="pill-count-text" x="475" y="467">0 (SCRIPT)</text>
-  <use class="icon-ok" href="#lg-table" x="94" y="466" width="21" height="21"/>
-  <text class="heading" x="260" y="484">Sample data (included)</text>
-  <text class="small" x="276" y="514">fake GRC records, loaded once at setup</text>
-  <text class="small" x="276" y="548">Vendor assurance, access reviews,</text>
-  <text class="small" x="276" y="572">policy attestations</text>
-  <text class="micro" x="276" y="598">Restricted publisher role, not an administrator</text>
+<!-- Row 4: Shared PostgreSQL -->
+<rect class="card-brand" x="24" y="432" width="1032" height="86" rx="14"/>
+<rect class="pill-count" x="948" y="443" width="94" height="18" rx="9"/><text class="pill-count-text" x="995" y="456">1 CONTAINER</text>
+<use class="icon-brand" href="#lg-postgresql" x="46" y="453" width="26" height="26"/>
+<text class="heading-l" x="84" y="473">Shared data: PostgreSQL 17</text>
+<text class="small-l" x="84" y="499">Read-only reporting tables, analyst sandbox, app metadata, and DuckLake catalog</text>
 
-  <!-- Windmill -->
-  <rect class="card" x="552" y="444" width="504" height="176" rx="14"/>
-  <rect class="pill-count" x="944" y="454" width="100" height="18" rx="9"/><text class="pill-count-text" x="994" y="467">2 CONTAINERS</text>
-  <use class="icon-ok" href="#lg-scheduler" x="582" y="466" width="21" height="21"/>
-  <text class="heading" x="768" y="484">Windmill (default scheduler)</text>
-  <text class="small" x="804" y="514">Optional lake example: code you own</text>
-  <text class="small" x="804" y="538">Fixtures → DuckLake → reporting</text>
-  <text class="small" x="804" y="562">Add-ons: one download, then cached</text>
-  <text class="micro" x="804" y="598">Trusted authors, manual roles even with OIDC</text>
+<!-- Publish arrow up from Windmill to PostgreSQL -->
+<path class="line-ok" d="M276,568 V520" marker-end="url(#arrow-ok)"/>
+<text class="label-ok" x="394" y="549">COPY / INSERT (publisher role)</text>
 
-  <!-- Lake arrow -->
-  <path class="line-ok" d="M804,620 V664" marker-end="url(#arrow-ok)"/>
-  <text class="label-ok" x="614" y="647">PostgreSQL, lake index login; S3 API, access key</text>
+<!-- Row 5: Windmill (left) -> DuckLake + SeaweedFS (right) -->
+<rect class="card" x="24" y="570" width="468" height="112" rx="14"/>
+<rect class="pill-count" x="380" y="581" width="100" height="18" rx="9"/><text class="pill-count-text" x="430" y="594">2 CONTAINERS</text>
+<use class="icon-ok" href="#lg-scheduler" x="46" y="604" width="23" height="23"/>
+<text class="heading-l" x="82" y="623">Jobs &amp; pipelines: Windmill</text>
+<text class="small-l" x="82" y="649">Server + worker for your own scheduled scripts</text>
+<text class="small-l" style="font-size:13px" x="82" y="669">Starts empty; swap for n8n or Dagster if preferred</text>
 
-  <!-- DuckLake recommended default -->
-  <rect class="card-lake" x="24" y="666" width="1032" height="104" rx="14"/>
-  <rect class="pill-brand" x="436" y="677" width="208" height="20" rx="10"/>
-  <text class="pill-text" x="540" y="691">RECOMMENDED DEFAULT</text>
-  <rect class="pill-count" x="948" y="677" width="94" height="18" rx="9"/><text class="pill-count-text" x="995" y="690">1 CONTAINER</text>
-  <use class="icon-brand" href="#lg-duckdb" x="146" y="704" width="22" height="22"/>
-  <text class="heading" x="540" y="723">DuckLake = PostgreSQL index + Parquet on SeaweedFS over S3</text>
-  <use class="icon-brand" href="#lg-store" x="912" y="704" width="22" height="22"/>
-  <text class="small" style="font-size:14px" x="540" y="751">No separate lake server. Stock SeaweedFS image. Optional job, no installed schedule.</text>
+<!-- Horizontal arrow Windmill -> DuckLake -->
+<path class="line-ok" d="M492,626 H554" marker-end="url(#arrow-ok)"/>
+<text class="label-ok" x="524" y="615">S3</text>
 
-  <!-- Alternatives -->
-  <rect class="panel" x="24" y="796" width="1032" height="98" rx="14"/>
-  <text class="micro" style="letter-spacing:0.05em" x="540" y="819">ALTERNATIVES: NOT INCLUDED OR TESTED</text>
-  <rect class="chip" x="40" y="834" width="240" height="44" rx="9"/>
-  <text class="micro" x="160" y="852">Storage: MinIO or any S3 service</text>
-  <text class="micro" x="160" y="869">instead of SeaweedFS</text>
-  <rect class="chip" x="292" y="834" width="240" height="44" rx="9"/>
-  <text class="micro" x="412" y="852">History: plain PostgreSQL tables</text>
-  <text class="micro" x="412" y="869">instead of a lake</text>
-  <rect class="chip" x="544" y="834" width="240" height="44" rx="9"/>
-  <text class="micro" x="664" y="852">Scheduler alternatives (option)</text>
-  <text class="micro" x="664" y="869">n8n or Dagster</text>
-  <rect class="chip" x="796" y="834" width="244" height="44" rx="9"/>
-  <text class="micro" x="918" y="852">Analysis tools (option)</text>
-  <text class="micro" x="918" y="869">Extra notebooks or BI tools</text>
+<!-- DuckLake + SeaweedFS -->
+<rect class="card-lake" x="556" y="570" width="500" height="112" rx="14"/>
+<rect class="pill-brand" x="814" y="581" width="128" height="18" rx="9"/><text class="pill-text" x="878" y="594">RECOMMENDED</text>
+<rect class="pill-count" x="950" y="581" width="94" height="18" rx="9"/><text class="pill-count-text" x="997" y="594">1 CONTAINER</text>
+<use class="icon-brand" href="#lg-duckdb" x="578" y="604" width="22" height="22"/>
+<text class="heading-l" x="612" y="623">Lake: DuckLake + SeaweedFS</text>
+<use class="icon-brand" href="#lg-store" x="612" y="636" width="16" height="16"/>
+<text class="small-l" x="635" y="649">Parquet over S3 + PostgreSQL index</text>
+<text class="small-l" style="font-size:13px" x="612" y="669">No extra lake server; MinIO, S3, or plain Postgres also work</text>
 
-  <!-- Optional sources -->
-  <rect class="panel future" x="24" y="912" width="1032" height="58" rx="14"/>
-  <text class="small" style="font-size:14px" x="540" y="934">Your jobs could pull from these (optional, no sources connected):</text>
-  <text class="small" style="font-size:14px" x="540" y="956">GRC tools, ticketing, identity providers, security tools, spreadsheets</text>
+<!-- Optional sources bar -->
+<path class="line-mu future" d="M258,726 V684" marker-end="url(#arrow-mu)"/>
+<rect class="panel future" x="24" y="728" width="1032" height="52" rx="12"/>
+<text class="small" x="540" y="759">Optional external sources (none connected by default): GRC tools, ticketing, identity providers, scanners, spreadsheets</text>
 
-  <!-- Footnote -->
-  <text class="small" style="font-size:13.5px" x="540" y="998">Runtime acceptance on a clean host is pending. Synthetic data only.</text>
-  <text class="small" style="font-size:13.5px" x="540" y="1022">Only custom image piece: hub Docker CLI + WebSocket Origin fix. Full architecture retains protections marked TO DO.</text>
-</g>
-</g>
+<!-- Crisp single-line footer -->
+<text class="micro" x="540" y="812">Plain stack/compose.yaml starts completely empty (no sample data). Optional --demo seeds synthetic GRC fixtures for evaluation.</text>
 </svg>

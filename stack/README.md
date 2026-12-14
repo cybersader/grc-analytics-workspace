@@ -60,7 +60,8 @@ For Docker-only environments (e.g., Debian 13 or Ubuntu 26.04 where distro Podma
 
 ## Starting the stack
 
-After provisioning the engine and exporting `STACK_ENGINE_SOCKET`:
+- **Clean start (no sample data):** Plain Compose (`docker compose --env-file stack/.env -f stack/compose.yaml up -d --build`, details below) starts all 7 base containers **completely empty** with no synthetic rows and Metabase's sample DB disabled.
+- **Optional evaluation demo (`--demo`):** After provisioning the starter engine and exporting `STACK_ENGINE_SOCKET`, run `./scripts/quickstart --demo` if you want synthetic GRC records and a pre-seeded Metabase dashboard for testing:
 
 ```sh
 ./scripts/quickstart --demo

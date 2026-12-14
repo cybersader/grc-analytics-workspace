@@ -31,12 +31,12 @@ All application images are stock OCI images pinned by digest, except a small `hu
 <a href="https://cybersader.github.io/grc-analytics-workspace/architecture.html">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workspace-architecture-dark.svg">
-  <img alt="Open the detailed architecture. 7 always-on base containers plus 1 per active notebook session: analysts' browsers reach Metabase (1 container) and marimohub + Caddy (2 containers plus 1 ephemeral kernel per session) through a chosen access path, with optional Keycloak and directory identity shown separately. Shared PostgreSQL (1 container) holds reporting tables and app storage; Windmill server and worker (2 containers) write to DuckLake with Parquet on SeaweedFS (1 container)." src="docs/assets/workspace-architecture-light.svg">
+  <img alt="Open the detailed architecture. 7 always-on base containers in stack/compose.yaml plus 1 ephemeral kernel per active notebook: analysts' browsers connect over HTTPS with optional SSO (Entra ID, Okta, Active Directory, or Keycloak) to Metabase OSS (1 container) and marimohub + Caddy (2 containers plus 1 per session), backed by PostgreSQL 17 (1 container), Windmill server and worker (2 containers), and DuckLake + SeaweedFS S3 (1 container). Plain Compose starts completely empty with no sample data." src="docs/assets/workspace-architecture-light.svg">
 </picture>
 </a>
 <!-- architecture:end -->
 
-Open the [documentation site](https://cybersader.github.io/grc-analytics-workspace/) or the [standalone full-screen diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html). The starter loads synthetic GRC tables once into PostgreSQL; Windmill starts empty, with an [optional DuckLake example job](stack/examples/windmill/README.md) demonstrating fixture → DuckLake (Parquet on SeaweedFS + PostgreSQL index) → reporting.
+Open the [documentation site](https://cybersader.github.io/grc-analytics-workspace/) or the [standalone full-screen diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html). **Plain `stack/compose.yaml` starts completely empty** (zero sample tables, zero jobs, Metabase's built-in sample database disabled); synthetic GRC fixtures are loaded **only** if you explicitly opt in with `./scripts/quickstart --demo`. An [optional DuckLake example job](stack/examples/windmill/README.md) is also included for reference.
 
 ## Container footprint and declarative config
 
@@ -73,13 +73,23 @@ This is a **standard OCI Compose stack** — you do **not** have to switch your 
 - **Kubernetes shops:** `marimohub` supports a native Kubernetes compute backend that launches kernel pods directly with no Podman or local container socket ([Kubernetes path](docs/deployment-targets.md)).
 - **Turnkey single-VM starter (rootless Podman 5.8+):** Gives strict no-egress `internal: true` kernel isolation out of the box with `./scripts/quickstart --demo`.
 
-After [provisioning the starter engine](stack/README.md#provision-the-dedicated-engine) and exporting `STACK_ENGINE_SOCKET`:
+### Clean start (no sample data)
+
+Running Compose directly brings up all 7 base containers with **empty databases and no synthetic data** (see [plain Compose setup](stack/README.md#starting-the-stack) to populate `stack/.env`):
+
+```sh
+docker compose --env-file stack/.env -f stack/compose.yaml up -d --build
+```
+
+### Optional synthetic demo
+
+To evaluate the workspace with fictional GRC records and a pre-seeded Metabase dashboard (after [provisioning the starter engine](stack/README.md#provision-the-dedicated-engine) and exporting `STACK_ENGINE_SOCKET`):
 
 ```sh
 ./scripts/quickstart --demo
 ```
 
-This generates unique local credentials in `stack/.env` (mode `0600`), builds the hub add-on, loads the synthetic dataset once as `casebook_publisher`, seeds Metabase's starter questions and dashboard, and rotates Windmill's default password. Use `DEMO_ADMIN_PASSWORD` from `stack/.env` at:
+`--demo` generates unique local credentials in `stack/.env` (mode `0600`), builds the hub add-on, loads the synthetic dataset once as `casebook_publisher`, seeds Metabase's starter questions and dashboard, and rotates Windmill's default password. Use `DEMO_ADMIN_PASSWORD` from `stack/.env` at:
 
 | Application | Local URL | Initial login |
 |---|---|---|
