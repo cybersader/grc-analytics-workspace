@@ -82,7 +82,7 @@ text { fill:#edf2f8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-
 <use class="icon-mu" href="#lg-browser" x="394" y="106" width="21" height="21"/>
 <text class="heading" x="554" y="123">Analysts' browsers</text>
 
-<text class="label-mu" x="540" y="167">HTTPS via loopback, VPN, or your reverse proxy / WAF</text>
+<text class="label-mu" x="540" y="167">HTTPS via your reverse proxy, WAF, or VPN</text>
 <path class="line-mu future" d="M276,144 V182" marker-end="url(#arrow-mu)"/>
 <path class="line-mu future" d="M804,144 V182" marker-end="url(#arrow-mu)"/>
 

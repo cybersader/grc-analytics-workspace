@@ -42,14 +42,16 @@ Open the [documentation site](https://cybersader.github.io/grc-analytics-workspa
 
 The entire base workspace is declared in one Compose file: **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** (**7 always-on containers**, plus 1 one-shot `kernel-image` pre-puller that exits immediately):
 
-| Layer | Compose service(s) | Containers | Role | Default access |
+| Layer | Compose service(s) | Containers | Role | Exposure |
 |---|---|---|---|---|
-| **BI & dashboards** | `metabase` | 1 | Metabase OSS dashboards, pivot tables, and starter questions | `127.0.0.1:28080` |
-| **Python notebooks** | `marimohub`, `signin` (Caddy) | 2 (+1 per active session) | Reactive Python investigations with ephemeral per-session kernels (capped at 2/user, 30 min idle timeout) | `127.0.0.1:28082` |
+| **BI & dashboards** | `metabase` | 1 | Metabase OSS dashboards, pivot tables, and starter questions | HTTPS via proxy/WAF (local `:28080`) |
+| **Python notebooks** | `marimohub`, `signin` (Caddy) | 2 (+1 per active session) | Reactive Python investigations with ephemeral per-session kernels (capped at 2/user, 30 min idle timeout) | HTTPS via proxy/WAF (local `:28082`) |
 | **Shared reporting DB** | `postgres` | 1 | PostgreSQL 17 holding `reporting.casebook` (read-only), `analyst_sandbox`, app state, and `lake_index` | Internal network only |
 | **Lakehouse storage** | `seaweedfs` | 1 | SeaweedFS Mini storing DuckLake Parquet objects over S3 | Internal `lake` network only |
-| **Job scheduler** | `windmill-server`, `windmill-worker` | 2 | Adopter-owned ETL/ingestion scripts and scheduled refreshes | `127.0.0.1:28084` |
-| **Total (base stack)** | **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** | **7 steady + 1/notebook** | Complete single-host analytics workspace | Loopback only by default |
+| **Job scheduler** | `windmill-server`, `windmill-worker` | 2 | Adopter-owned ETL/ingestion scripts and scheduled refreshes | HTTPS via proxy/WAF (local `:28084`) |
+| **Total (base stack)** | **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** | **7 steady + 1/notebook** | Complete single-host analytics workspace | Loopback-only until HTTPS ingress is attached |
+
+**Why base ports bind to localhost (`127.0.0.1`):** It is a fail-safe so plain HTTP is never accidentally exposed on your network. In an actual deployment, analysts connect over HTTPS (`https://metabase.<domain>`, `notebooks.<domain>`, `windmill.<domain>`) through your existing reverse proxy, load balancer, WAF, VPN, or the included [on-VM Caddy HTTPS override](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) (see [IT & InfoSec handoff](docs/it-handoff.md#edge-reverse-proxy-and-waf-rules-every-platform)).
 
 **Optional Compose overrides (off by default):**
 - **On-VM HTTPS ingress (+1 container):** [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) adds one Caddy TLS container (skip if terminating TLS at your existing LB/WAF).
@@ -89,15 +91,15 @@ To evaluate the workspace with fictional GRC records and a pre-seeded Metabase d
 ./scripts/quickstart --demo
 ```
 
-`--demo` generates unique local credentials in `stack/.env` (mode `0600`), builds the hub add-on, loads the synthetic dataset once as `casebook_publisher`, seeds Metabase's starter questions and dashboard, and rotates Windmill's default password. Use `DEMO_ADMIN_PASSWORD` from `stack/.env` at:
+`--demo` generates unique local credentials in `stack/.env` (mode `0600`), builds the hub add-on, loads the synthetic dataset once as `casebook_publisher`, seeds Metabase's starter questions and dashboard, and rotates Windmill's default password. For local evaluation (directly on the host or over an SSH tunnel), sign in with `DEMO_ADMIN_PASSWORD` from `stack/.env`:
 
-| Application | Local URL | Initial login |
+| Application | Local eval URL (host / SSH tunnel) | Initial login |
 |---|---|---|
-| Metabase | http://127.0.0.1:28080 | `operator@example.test` |
-| marimohub | http://127.0.0.1:28082 | `operator` |
-| Windmill | http://127.0.0.1:28084 | `admin@windmill.dev` |
+| Metabase | `http://127.0.0.1:28080` | `operator@example.test` |
+| marimohub | `http://127.0.0.1:28082` | `operator` |
+| Windmill | `http://127.0.0.1:28084` | `admin@windmill.dev` |
 
-Do not share `stack/.env`, publish these loopback ports directly, or reuse demo credentials outside evaluation. Full setup, persistence, and manual Compose steps are in [setup and operations](stack/README.md). To run static validation without containers or downloads, use `./scripts/quickstart --check`.
+In shared environments, put HTTPS in front via your existing LB/WAF or [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) rather than exposing those ports directly. Do not share `stack/.env` or reuse demo credentials outside evaluation. Full setup, persistence, and manual Compose steps are in [setup and operations](stack/README.md). To run static validation without containers or downloads, use `./scripts/quickstart --check`.
 
 ## First investigation
 
