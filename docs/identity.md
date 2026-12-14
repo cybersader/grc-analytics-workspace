@@ -17,7 +17,7 @@ tags:
 | Application | Sign-in and role pattern | What stays local (must reconcile manually) |
 |---|---|---|
 | Metabase OSS | Direct LDAP/LDAPS; maps directory group DNs to app groups on login (not continuously). | `All Users` defaults, unmapped groups, collection/DB permissions, local admins. |
-| marimohub | Native OIDC (direct to an enterprise OIDC IdP or via Keycloak); maps allowed groups (including GUID group IDs) on login. | Individual project grants/ownership and PATs (`proxy-header` mode has no group sync). |
+| marimohub | Native OIDC (direct to an enterprise OIDC IdP or via Keycloak); maps allowed groups (including GUID group IDs) on login. Removes the need for the base stack's `signin` Caddy container. | Individual project grants/ownership and PATs (`proxy-header` mode has no group sync). |
 | Windmill CE | Built-in OIDC login (direct or via Keycloak); **workspace roles assigned manually**. | Workspace roles/groups, admins, tokens, and jobs (CE lacks IdP group sync; 10-user SSO limit). |
 
 Use flat groups (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`). `grc-windmill-author` only records intended Windmill access for IGA governance; it grants nothing automatically in CE. No SCIM connector is included.

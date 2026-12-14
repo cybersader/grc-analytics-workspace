@@ -61,6 +61,8 @@ docker compose --env-file stack/.env -f stack/compose.yaml -f stack/compose.ingr
 
 ## Edge, reverse-proxy, and WAF rules (every platform)
 
+**Do we need Caddy in an enterprise environment? No.** Caddy is a small, memory-safe Go reverse proxy included in two optional roles only: (1) as the optional on-VM TLS proxy (`compose.ingress.yaml`) if you do not already front the VM with an enterprise LB/WAF, and (2) as the `signin` local-auth shim in `stack/compose.yaml` because `marimohub` has no built-in local password login. When your team uses an existing corporate LB/WAF **and** wires `marimohub` to native OIDC (Entra ID, Okta, or Keycloak), neither Caddy container is required (6 base containers total).
+
 Whichever load balancer, reverse proxy, or WAF fronts this VM, configure these four rules on the three application routes:
 
 1. **Preserve WebSockets with long idle timeouts (`>= 5 min`):** Required for `marimohub` notebook kernels (`/proxy/*`) and Windmill live logs.
