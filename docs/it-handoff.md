@@ -1,6 +1,6 @@
 ---
 title: Enterprise IT and InfoSec handoff
-description: Runtime-neutral Day-0 ticket intake, phased rollout options, and collapsible platform, WAF, certificate, and starter-file references.
+description: Runtime-neutral Day-0 ticket intake and collapsible platform, WAF, certificate, and starter-file references.
 aliases:
   - it-handoff
 tags:
@@ -12,11 +12,11 @@ tags:
 
 # Enterprise IT and InfoSec handoff
 
-**What this is (and isn't):** There is **no custom application code** to maintain. This blueprint declaratively wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `marimohub`, `Windmill`, `SeaweedFS`) on **one standard Linux VM** (or Kubernetes) so GRC analysts can run repeatable Python/SQL evidence checks and dashboards instead of passing spreadsheets around. The only Dockerfile in the repo ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile)) is a 4-line upstream recipe that copies the official `docker` CLI binary into stock `marimohub:0.7.3` (plus a 1-line WebSocket `Origin` workaround for `0.7.3`) — not custom software, and not needed at all for Phase 1 (`PostgreSQL` + `Metabase`) or Kubernetes deployments.
+**What this is (and isn't):** There is **no custom application code** to maintain. This blueprint declaratively wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `marimohub`, `Windmill`, `SeaweedFS`) on **one standard Linux VM** (or Kubernetes) so GRC analysts can run repeatable Python/SQL evidence checks and dashboards instead of passing spreadsheets around. The only Dockerfile in the repo ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile)) is a 4-line upstream recipe that copies the official `docker` CLI binary into stock `marimohub:0.7.3` (plus a 1-line WebSocket `Origin` workaround for `0.7.3`) — not custom software, and only used when running `marimohub` on a single host.
 
-**Keep Day-1 simple:**
+**Keep setup simple:**
 - **Bring your existing container runtime:** Runs on **Docker Compose, Podman, or Kubernetes**. Podman is **not required** (it is only the default used by our optional turnkey local starter for strict `internal: true` notebook isolation; Docker shops use standard Docker Compose + host firewall egress rules, and Kubernetes shops use native pods).
-- **Start with 2 containers if preferred:** You do not have to deploy all 7 base containers on Day 1. **Phase 1 can be just `PostgreSQL` + `Metabase` (2 containers)** under normal IT change control; add Python notebooks (`marimohub`) or scheduled pipelines (`Windmill` + `SeaweedFS`) later only if needed.
+- **Modular by design:** Every component is standard Compose — you can run the full 7-container stack or only the services you need (for example, just `PostgreSQL` + `Metabase` for dashboards).
 - **No Caddy required in enterprise setups:** Skip Caddy completely when you front the VM with your existing LB/WAF and wire `marimohub` to corporate OIDC (Entra ID, Okta, or Keycloak) — leaving **6 base containers** for the full stack.
 
 ## One-page universal intake (internal-only by default)
