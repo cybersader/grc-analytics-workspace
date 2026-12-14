@@ -23,7 +23,7 @@ slug: index
 **Zero custom application code.** Every service runs a stock, digest-pinned upstream OCI vendor image. The only local build file is a 4-line wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile)) following `marimohub`'s upstream single-host recipe (copying the official `docker` CLI binary into stock `marimohub:0.7.3` plus a 1-line WebSocket `Origin` workaround for `0.7.3`); it is only used when running `marimohub` on a single host.
 
 > [!NOTE]
-> **Reference deployment blueprint.** Plain `stack/compose.yaml` starts empty for your own GRC data. Before loading sensitive production data or exposing remote access, configure HTTPS/WAF, SSO, backups, and the remaining items in the [security checklist](/docs/security-status.md) and [IT handoff](/docs/it-handoff.md).
+> **Reference deployment blueprint.** Plain `stack/compose.yaml` starts empty for your own GRC data. Designed to stay **internal-only** (private LAN/subnet, corporate VPN/Tailscale, or internal HTTPS proxy — no public internet exposure required). Before loading sensitive data, review the [security checklist](/docs/security-status.md) and [IT handoff](/docs/it-handoff.md).
 
 ## Architecture
 
@@ -44,14 +44,14 @@ The entire base workspace is declared in one Compose file: **[stack/compose.yaml
 
 | Layer | Compose service(s) | Containers | Role | Exposure |
 |---|---|---|---|---|
-| **BI & dashboards** | `metabase` | 1 | Metabase OSS dashboards, pivot tables, and starter questions | HTTPS via proxy/WAF (local `:28080`) |
-| **Python notebooks** | `marimohub`, `signin` (Caddy) | 2 (+1 per active session) | Reactive Python investigations with ephemeral per-session kernels (capped at 2/user, 30 min idle timeout) | HTTPS via proxy/WAF (local `:28082`) |
+| **BI & dashboards** | `metabase` | 1 | Metabase OSS dashboards, pivot tables, and starter questions | LAN/VPN/Tailscale or internal HTTPS (`:28080`) |
+| **Python notebooks** | `marimohub`, `signin` (Caddy) | 2 (+1 per active session) | Reactive Python investigations with ephemeral per-session kernels (capped at 2/user, 30 min idle timeout) | LAN/VPN/Tailscale or internal HTTPS (`:28082`) |
 | **Shared reporting DB** | `postgres` | 1 | PostgreSQL 17 holding `reporting.casebook` (read-only), `analyst_sandbox`, app state, and `lake_index` | Internal network only |
 | **Lakehouse storage** | `seaweedfs` | 1 | SeaweedFS Mini storing DuckLake Parquet objects over S3 | Internal `lake` network only |
-| **Job scheduler** | `windmill-server`, `windmill-worker` | 2 | Adopter-owned ETL/ingestion scripts and scheduled refreshes | HTTPS via proxy/WAF (local `:28084`) |
-| **Total (base stack)** | **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** | **7 steady + 1/notebook** | Complete single-host analytics workspace | Loopback-only until HTTPS ingress is attached |
+| **Job scheduler** | `windmill-server`, `windmill-worker` | 2 | Adopter-owned ETL/ingestion scripts and scheduled refreshes | LAN/VPN/Tailscale or internal HTTPS (`:28084`) |
+| **Total (base stack)** | **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** | **7 steady + 1/notebook** | Complete single-host analytics workspace | Loopback-only until you pick an internal access path |
 
-**Why base ports bind to localhost (`127.0.0.1`):** It is a fail-safe so plain HTTP is never accidentally exposed on your network. In an actual deployment, analysts connect over HTTPS (`https://metabase.<domain>`, `notebooks.<domain>`, `windmill.<domain>`) through your existing reverse proxy, load balancer, WAF, VPN, or the included [on-VM Caddy HTTPS override](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) (see [IT & InfoSec handoff](docs/it-handoff.md#edge-reverse-proxy-and-waf-rules-every-platform)).
+**How teams access it (zero public exposure required):** Base app ports bind to `127.0.0.1` as a fail-safe so nothing opens on the network until you choose your access path — a **private LAN/VLAN subnet**, **Tailscale / WireGuard / corporate VPN** (for example, `tailscale serve` directly to the loopback ports), your existing **internal reverse proxy / LB / WAF**, or the optional [on-VM Caddy HTTPS override](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml). No public internet exposure or external WAF is required (see [IT & InfoSec handoff](docs/it-handoff.md#edge-reverse-proxy-and-waf-rules-every-platform)).
 
 **Why Caddy is included (and when enterprises drop it):** You do **not** need Caddy for external HTTPS ingress if you already run F5, NetScaler, ALB, Application Gateway, NGINX, Traefik, Cloudflare, or Zscaler. Inside the base Compose file, `signin` is a tiny lightweight Go reverse proxy (Caddy, 128 MB cap) acting purely as a local sign-in shim because `marimohub` has no built-in local password screen. Once you wire `marimohub` directly to your corporate OIDC IdP (Entra ID, Okta, or Keycloak), you can remove the `signin` container completely (6 base containers total).
 

@@ -21,19 +21,19 @@ tags:
 
 ## One-page universal intake (internal-only by default)
 
-**Zero public internet exposure is required.** This workspace is designed to live strictly on your internal network or VPN (no public IP, no public DNS, no internet-facing firewall rules).
+**Zero remote or public internet exposure is required.** This workspace is built to run strictly on your **local LAN / private subnet**, **Tailscale / WireGuard / corporate VPN**, or behind an **internal reverse proxy** (no public IP, no public DNS, no internet-facing firewall rules, and no WAF required if kept on a trusted private subnet/VPN).
 
 | Team | What to request | Internal-only baseline |
 |---|---|---|
 | **Compute / Virtualization** | 1 dedicated internal Linux VM (never a shared hypervisor/NAS app host) | **4 vCPU, 16 GiB RAM, 40+ GiB free guest-local data disk** mounted for app volumes; any supported enterprise Linux with **Docker Compose v2 or Podman** (optional turnkey Podman starter uses RHEL/AlmaLinux/Rocky 10.2 or Fedora 44 with Podman 5.8+). |
-| **DNS & PKI** | 1-3 internal-only HTTPS hostnames + internal TLS cert | `metabase.<internal-zone>` (plus `notebooks.<internal-zone>` and `windmill.<internal-zone>` if deploying the full stack) on private DNS; internal Root CA chain if corporate SSL inspection or LDAPS is used. |
-| **Firewall / Network** | **Internal-only HTTPS** (no public ingress); scoped outbound | **Inbound:** `443/tcp` (or `8443/tcp` behind an internal LB/proxy) from authorized corporate subnets/VPN only; never expose `5432`, `8333`, `28080-28084`, or container sockets. **Outbound:** internal container registry mirror (or approved proxy), plus optional internal `636/tcp` LDAPS / `443/tcp` IdP (zero direct internet access required when mirrored). |
+| **DNS & PKI** *(optional for LAN/Tailscale)* | 1-3 internal-only HTTPS hostnames + internal TLS cert | `metabase.<internal-zone>` (plus `notebooks.<internal-zone>` and `windmill.<internal-zone>` if running the full stack) on private DNS, or automatic Tailscale MagicDNS HTTPS; internal Root CA chain only if corporate SSL inspection or LDAPS is used. |
+| **Firewall / Network** | **Local subnet / VPN / Tailscale only** (zero public ingress) | **Inbound:** allow only authorized local subnet, VLAN, or VPN/Tailscale clients to HTTPS (`443/tcp`, or `8443/tcp` behind an internal proxy); never expose `5432`, `8333`, `28080-28084`, or container sockets broadly. **Outbound:** internal container registry mirror (or approved proxy), plus optional internal `636/tcp` LDAPS / `443/tcp` IdP (zero direct internet access required when mirrored). |
 | **IAM / Identity** *(optional)* | Enterprise SSO + directory groups (can defer past initial pilot) | **1 read-only LDAPS bind account** (port 636) for Metabase OSS; **4 flat directory groups** (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`); **1-2 confidential OIDC app registrations** (`marimohub`, `Windmill CE`). |
 | **Security & Backup** | Standard VM patching, image scanning, and backups | Existing Linux OS patching (Satellite, Ansible, Azure Arc, etc.) + host vulnerability agent; scan pinned digests in your internal registry; schedule coordinated PostgreSQL dumps + volume backups alongside VM snapshots. |
 
 ## Edge, reverse-proxy, and WAF rules (every platform)
 
-This stays internal-only (LAN/VPN). If you place an internal load balancer, reverse proxy, or WAF in front of the VM (F5, NetScaler, internal ALB/App Gateway, NGINX, Traefik, Zscaler/Entra Private Access, or optional Caddy), the only non-default settings to check are **WebSockets enabled (`>= 5 min` idle timeout)**, **request header limit `>= 32 KiB`**, **identity header stripping**, and **scoped WAF exclusions** on authenticated SQL/Python save routes.
+**Keeping it strictly on a private LAN/subnet or Tailscale/VPN?** You do not need a WAF or external load balancer — just terminate internal HTTPS (for example, `tailscale serve`, NGINX/Traefik on the VM, or optional [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml)) and restrict access to your subnet/tailnet. If you *do* front the VM with an internal load balancer, reverse proxy, or WAF (F5, NetScaler, internal ALB/App Gateway, Zscaler/Entra Private Access, etc.), the only non-default settings to check are **WebSockets enabled (`>= 5 min` idle timeout)**, **request header limit `>= 32 KiB`**, **identity header stripping**, and **scoped WAF exclusions** on authenticated SQL/Python save routes.
 
 <details>
 <summary>Detailed reverse-proxy / WAF rules and platform quick cards (F5, NetScaler, AWS, Azure, GCP, Cloudflare, Zscaler, on-VM)</summary>
