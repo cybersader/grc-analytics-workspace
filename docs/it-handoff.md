@@ -12,7 +12,7 @@ tags:
 
 # Enterprise IT and InfoSec handoff
 
-**What this is (and isn't):** There is **no custom application code** to maintain. This blueprint declaratively wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `marimohub`, `Windmill`, `SeaweedFS`) on **one standard Linux VM** (or Kubernetes) so GRC analysts can run repeatable Python/SQL evidence checks and dashboards instead of passing spreadsheets around.
+**What this is (and isn't):** There is **no custom application code** to maintain. This blueprint declaratively wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `marimohub`, `Windmill`, `SeaweedFS`) on **one standard Linux VM** (or Kubernetes) so GRC analysts can run repeatable Python/SQL evidence checks and dashboards instead of passing spreadsheets around. The only Dockerfile in the repo ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile)) is a 4-line upstream recipe that copies the official `docker` CLI binary into stock `marimohub:0.7.3` (plus a 1-line WebSocket `Origin` workaround for `0.7.3`) — not custom software, and not needed at all for Phase 1 (`PostgreSQL` + `Metabase`) or Kubernetes deployments.
 
 **Keep Day-1 simple:**
 - **Bring your existing container runtime:** Runs on **Docker Compose, Podman, or Kubernetes**. Podman is **not required** (it is only the default used by our optional turnkey local starter for strict `internal: true` notebook isolation; Docker shops use standard Docker Compose + host firewall egress rules, and Kubernetes shops use native pods).

@@ -20,7 +20,7 @@ slug: index
 
 **Quick jump:** [Compose File (`stack/compose.yaml`)](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | [Documentation Site](https://cybersader.github.io/grc-analytics-workspace/) | [Full-Screen Diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html) | [Enterprise IT and InfoSec Handoff](docs/it-handoff.md) | [Setup and Operations](stack/README.md)
 
-All application images are stock OCI images pinned by digest, except a small `hub.Dockerfile` adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`.
+**Zero custom application code.** Every service runs a stock, digest-pinned upstream OCI vendor image. The only local build file is a 4-line wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile)) following `marimohub`'s upstream single-host recipe (copying the official `docker` CLI binary into stock `marimohub:0.7.3` plus a 1-line WebSocket `Origin` workaround for `0.7.3`); it is not used if you start with Phase 1 (`PostgreSQL` + `Metabase`) or run `marimohub` on Kubernetes.
 
 > [!NOTE]
 > **Reference deployment blueprint.** Plain `stack/compose.yaml` starts empty for your own GRC data. Before loading sensitive production data or exposing remote access, configure HTTPS/WAF, SSO, backups, and the remaining items in the [security checklist](/docs/security-status.md) and [IT handoff](/docs/it-handoff.md).
