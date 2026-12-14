@@ -82,7 +82,7 @@ text { fill:#edf2f8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-
 <use class="icon-mu" href="#lg-browser" x="394" y="106" width="21" height="21"/>
 <text class="heading" x="554" y="123">Analysts' browsers</text>
 
-<text class="label-mu" x="540" y="167">Private LAN / subnet, VPN / Tailscale, or internal HTTPS proxy</text>
+<text class="label-mu" x="540" y="167">Private LAN / subnet, VPN, or internal HTTPS proxy</text>
 <path class="line-mu future" d="M276,144 V182" marker-end="url(#arrow-mu)"/>
 <path class="line-mu future" d="M804,144 V182" marker-end="url(#arrow-mu)"/>
 

@@ -31,10 +31,10 @@ tags:
 
 Pick the network model that matches who (or what) needs to reach the workspace:
 
-### Option A: Internal-only (LAN, private subnet, corporate VPN, or Tailscale)
+### Option A: Internal-only (LAN, private subnet, or VPN)
 *Best for internal GRC teams when no outside access is needed.*
 - **Zero public exposure:** No public IP, no public DNS, no internet-facing firewall holes, and no external WAF needed.
-- **How analysts connect:** Restrict inbound HTTPS (`443/tcp`) to your authorized corporate subnet, VLAN, or VPN/Tailscale tailnet — via private DNS + an internal reverse proxy, `tailscale serve` straight to the loopback ports, or the optional on-VM Caddy override ([stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml)).
+- **How analysts connect:** Restrict inbound HTTPS (`443/tcp`) to your authorized corporate subnet, VLAN, or VPN — via private DNS + an internal reverse proxy, your mesh VPN's HTTPS proxy, or the optional on-VM Caddy override ([stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml)).
 
 ### Option B: External or cloud access (remote users without VPN, cloud agents, or SaaS webhooks)
 *Use this if remote users, external auditors, cloud AI/automation agents, or SaaS webhooks need to reach the workspace.*
