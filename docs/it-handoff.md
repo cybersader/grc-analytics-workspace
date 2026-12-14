@@ -19,19 +19,21 @@ tags:
 - **Start with 2 containers if preferred:** You do not have to deploy all 7 base containers on Day 1. **Phase 1 can be just `PostgreSQL` + `Metabase` (2 containers)** under normal IT change control; add Python notebooks (`marimohub`) or scheduled pipelines (`Windmill` + `SeaweedFS`) later only if needed.
 - **No Caddy required in enterprise setups:** Skip Caddy completely when you front the VM with your existing LB/WAF and wire `marimohub` to corporate OIDC (Entra ID, Okta, or Keycloak) — leaving **6 base containers** for the full stack.
 
-## One-page universal intake
+## One-page universal intake (internal-only by default)
 
-| Team | What to request | Minimum baseline |
+**Zero public internet exposure is required.** This workspace is designed to live strictly on your internal network or VPN (no public IP, no public DNS, no internet-facing firewall rules).
+
+| Team | What to request | Internal-only baseline |
 |---|---|---|
-| **Compute / Virtualization** | 1 dedicated Linux VM (never a shared hypervisor/NAS app host) | **4 vCPU, 16 GiB RAM, 40+ GiB free guest-local data disk** mounted for app volumes; any supported enterprise Linux with **Docker Compose v2 or Podman** (if using the optional turnkey Podman starter specifically, use RHEL/AlmaLinux/Rocky 10.2 or Fedora 44 with Podman 5.8+). |
-| **DNS & PKI** | Up to 3 internal HTTPS hostnames + TLS cert | `metabase.<zone>` (plus `notebooks.<zone>` and `windmill.<zone>` if deploying the full stack) pointed at your LB/WAF or VM ingress; internal Root CA chain if outbound SSL inspection or LDAPS is used. |
-| **Firewall / Network** | Inbound HTTPS only; scoped outbound egress | **Inbound:** `443/tcp` (or `8443/tcp` behind an external LB/WAF) from user subnets/VPN; never expose `5432`, `8333`, `28080-28084`, or container engine sockets. **Outbound:** internal registry mirror (or upstream registries), optional `636/tcp` LDAPS, `443/tcp` OIDC, and scoped PyPI/DuckDB egress if running jobs/notebooks. |
-| **IAM / Identity** | Optional enterprise SSO + directory governance | **1 read-only LDAPS bind account** (port 636) for Metabase OSS; **4 flat directory groups** (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`); **1-2 confidential OIDC app registrations** (`marimohub`, `Windmill CE`) direct to your IdP. |
-| **Security & Backup** | Host patching, image scanning, and app-consistent backups | Standard Linux OS patching (Satellite, Ansible, Azure Arc, etc.) + host vulnerability agent; scan pinned image digests in your internal registry; schedule coordinated PostgreSQL dumps + object/volume backups alongside any VM snapshots. |
+| **Compute / Virtualization** | 1 dedicated internal Linux VM (never a shared hypervisor/NAS app host) | **4 vCPU, 16 GiB RAM, 40+ GiB free guest-local data disk** mounted for app volumes; any supported enterprise Linux with **Docker Compose v2 or Podman** (optional turnkey Podman starter uses RHEL/AlmaLinux/Rocky 10.2 or Fedora 44 with Podman 5.8+). |
+| **DNS & PKI** | 1-3 internal-only HTTPS hostnames + internal TLS cert | `metabase.<internal-zone>` (plus `notebooks.<internal-zone>` and `windmill.<internal-zone>` if deploying the full stack) on private DNS; internal Root CA chain if corporate SSL inspection or LDAPS is used. |
+| **Firewall / Network** | **Internal-only HTTPS** (no public ingress); scoped outbound | **Inbound:** `443/tcp` (or `8443/tcp` behind an internal LB/proxy) from authorized corporate subnets/VPN only; never expose `5432`, `8333`, `28080-28084`, or container sockets. **Outbound:** internal container registry mirror (or approved proxy), plus optional internal `636/tcp` LDAPS / `443/tcp` IdP (zero direct internet access required when mirrored). |
+| **IAM / Identity** *(optional)* | Enterprise SSO + directory groups (can defer past initial pilot) | **1 read-only LDAPS bind account** (port 636) for Metabase OSS; **4 flat directory groups** (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`); **1-2 confidential OIDC app registrations** (`marimohub`, `Windmill CE`). |
+| **Security & Backup** | Standard VM patching, image scanning, and backups | Existing Linux OS patching (Satellite, Ansible, Azure Arc, etc.) + host vulnerability agent; scan pinned digests in your internal registry; schedule coordinated PostgreSQL dumps + volume backups alongside VM snapshots. |
 
 ## Edge, reverse-proxy, and WAF rules (every platform)
 
-Use whichever load balancer, reverse proxy, or WAF your organization already operates (F5, NetScaler, ALB, Application Gateway, Cloudflare, Zscaler, NGINX, Traefik, or optional Caddy). The only non-default settings to check are **WebSockets enabled (`>= 5 min` idle timeout)**, **request header limit `>= 32 KiB`**, **identity header stripping**, and **scoped WAF exclusions** on authenticated SQL/Python save routes.
+This stays internal-only (LAN/VPN). If you place an internal load balancer, reverse proxy, or WAF in front of the VM (F5, NetScaler, internal ALB/App Gateway, NGINX, Traefik, Zscaler/Entra Private Access, or optional Caddy), the only non-default settings to check are **WebSockets enabled (`>= 5 min` idle timeout)**, **request header limit `>= 32 KiB`**, **identity header stripping**, and **scoped WAF exclusions** on authenticated SQL/Python save routes.
 
 <details>
 <summary>Detailed reverse-proxy / WAF rules and platform quick cards (F5, NetScaler, AWS, Azure, GCP, Cloudflare, Zscaler, on-VM)</summary>
