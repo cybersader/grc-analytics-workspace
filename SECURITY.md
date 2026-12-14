@@ -8,7 +8,7 @@ tags:
 
 # Security
 
-This experimental starter is for synthetic local data. See [security status](docs/security-status.md) before adoption. No supported hardened release or guaranteed vulnerability-response service is offered.
+This repository is a community reference blueprint (optional demo fixtures are synthetic). Review [security status](docs/security-status.md) and harden ingress, identity, and backups for your own environment before loading sensitive data. No formal SLA or guaranteed vulnerability-response service is offered.
 
 Do not post secrets, real data or exploitable details about a running deployment in a public issue. If the repository host offers private vulnerability reporting, use that channel. Otherwise request a private contact channel without including sensitive details; do not assume private reporting has been enabled.
 

@@ -17,4 +17,4 @@ This example invents a messy supplier list from the synthetic reporting tables, 
 
 The stock notebook image includes ConnectorX for PostgreSQL reads. DuckDB handles the local matching without loading its PostgreSQL extension or downloading packages. This example is read-only; writing derived results requires an adopter-provided database client and the separate sandbox-writer role. No custom notebook image is maintained here.
 
-Runtime acceptance on a clean host is pending, including this notebook and its UI integration steps. If the integration is unavailable, the notebook fails rather than embedding or guessing a credential.
+This example targets the optional synthetic demo fixtures (adapt the table names for your own reporting schema). If the integration is unavailable, the notebook fails rather than embedding or guessing a credential.

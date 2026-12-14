@@ -22,8 +22,8 @@ slug: index
 
 All application images are stock OCI images pinned by digest, except a small `hub.Dockerfile` adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`.
 
-> [!WARNING]
-> **Experimental, synthetic data only.** Complete the [security checklist](/docs/security-status.md) and clean-VM acceptance before using sensitive data or exposing remote access.
+> [!NOTE]
+> **Reference deployment blueprint.** Plain `stack/compose.yaml` starts empty for your own GRC data. Before loading sensitive production data or exposing remote access, configure HTTPS/WAF, SSO, backups, and the remaining items in the [security checklist](/docs/security-status.md) and [IT handoff](/docs/it-handoff.md).
 
 ## Architecture
 
@@ -111,4 +111,4 @@ In Metabase, open **Synthetic investigations → Synthetic GRC reviews** (fixed 
 
 Plan around **4 CPU cores, 16 GiB RAM, and 40 GiB free disk** for small examples and one or two notebooks. A fresh-clone Podman quickstart and a 61-check existing-data upgrade passed on synthetic data; a clean-VM reboot and disaster-restore drill plus dynamic-kernel hardening (`pids_limit` and `no-new-privileges`) remain open.
 
-Original code, docs, and diagrams are under the [MIT License](LICENSE); third-party image licenses (including Metabase AGPL and Windmill) are noted in [NOTICE](NOTICE). Use only synthetic data and follow [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+Original code, docs, and diagrams are under the [MIT License](LICENSE); third-party image licenses (including Metabase AGPL and Windmill) are noted in [NOTICE](NOTICE). Never commit real company data to Git or issue reports; see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).

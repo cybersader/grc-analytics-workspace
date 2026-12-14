@@ -31,7 +31,7 @@ def _(mo):
     This notebook fuzzy-matches them to Lanternfin's vendor relationships in the casebook, then pivots spend
     by owner and review state. Move the slider to see matches appear and disappear.
 
-    *Synthetic data only.*
+    *Optional synthetic demo fixture.*
     """)
 
 

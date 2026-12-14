@@ -10,7 +10,7 @@ tags:
 
 # Security status and adoption checklist
 
-**Experimental blueprint for synthetic data on a trusted Linux host.** Clean-VM runtime acceptance and dynamic-kernel hardening remain open before shared or sensitive use.
+**Reference deployment blueprint.** Plain Compose starts empty for real GRC data; before loading sensitive production data or opening shared access, configure your organization's HTTPS/WAF ingress, SSO, backup/restore verification, and the open hardening checks below.
 
 ## Configured safeguards
 

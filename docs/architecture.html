@@ -111,7 +111,7 @@
 <body>
 <main>
 <nav aria-label="Documentation"><a href="index.html">Documentation</a><a href="security-status.html">Security notes</a><a href="https://github.com/cybersader/grc-analytics-workspace">GitHub repository</a></nav>
-<p class="status-note">Synthetic data only. Runtime acceptance on a clean host is pending.</p>
+<p class="status-note">Reference architecture blueprint. Configure HTTPS/WAF, SSO, backups, and kernel-limit checks in <a href="security-status.html">security notes</a> before loading sensitive production data.</p>
 <svg viewBox="0 0 1180 1836" role="img" aria-label="GRC analyst workspace architecture: way in, work tools, data, recommended lake default and jobs, source protocols and credentials">
   <defs>
     <marker id="m-fg" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse"><path class="mk-fg" d="M0,0.5 L10,5 L0,9.5 Z"/></marker>
@@ -551,7 +551,7 @@
 </svg>
 <section class="compose" aria-label="Public starter and implementation status">
   <h2>Compose example and optional choices</h2>
-  <p><strong>Runtime acceptance on a clean host is pending.</strong> The only custom image piece is a four-line hub Docker CLI add-on. All other application images are stock. TO DO labels retain the adopting deployment's acceptance work.</p>
+  <p><strong>Reference blueprint.</strong> The only custom image piece is a four-line hub Docker CLI + WebSocket Origin add-on. All other application images are stock. TO DO labels highlight the security and integration items your team configures during rollout.</p>
   <h3>Access path: choose for your environment</h3>
   <p>Analysts use browsers on their own devices. The starter publishes application ports on the deployment host's loopback only; that is a binding default, not a restriction on the architecture. A private LAN, Tailscale or another VPN, or a reverse proxy can provide a network path when an adopter configures and validates it. Home-lab ingress options include Nginx Proxy Manager and Caddy; team options include Traefik or an existing web firewall. These are examples, not exclusive categories. A reverse proxy is not automatically a web application firewall. None of these alternative ingress integrations is configured or tested here.</p>
   <p>The default gate uses passwords for named people; this starter provisions only one operator. The <a href="identity.html">optional identity guide</a> covers the lab-tested Keycloak + directory pattern: OIDC for marimohub, LDAP for Metabase, manual Windmill roles. Its public add-on leaves ingress and app wiring to the adopter. Your IdP (Entra ID or Okta) and Authelia are alternatives, not configured integrations. Authelia cannot broker upstream OIDC. The bundled Caddy gate remains distinct from a remote HTTPS reverse proxy.</p>
