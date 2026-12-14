@@ -1,6 +1,6 @@
 ---
 title: GRC Analytics Workspace
-description: A single-host blueprint for shared GRC analysis using Metabase, marimohub, PostgreSQL, SeaweedFS + DuckLake and Windmill.
+description: A single-host Compose blueprint (7 base containers) for shared GRC analysis using Metabase, marimohub, PostgreSQL, SeaweedFS + DuckLake and Windmill.
 cb-publish: true
 slug: index
 ---
@@ -8,19 +8,19 @@ slug: index
 <div class="kb-repo-hero" align="center">
   <img src="docs/assets/grcpp-logo.svg" alt="GRC++" width="96" height="96">
   <h1>GRC Analytics Workspace</h1>
-  <p><strong>A single-host Compose blueprint for shared GRC analysis</strong><br>Metabase OSS, marimohub Python notebooks, PostgreSQL, SeaweedFS + DuckLake, and Windmill CE.</p>
+  <p><strong>A single-host Compose blueprint for shared GRC analysis</strong><br>7 always-on containers (Metabase OSS, marimohub + Caddy, PostgreSQL, SeaweedFS + DuckLake, Windmill CE) plus 1 ephemeral container per active notebook.</p>
   <p>
-    <a href="https://cybersader.github.io/grc-analytics-workspace/"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-055296?style=flat-square&logo=githubpages&logoColor=white" alt="Documentation Site"></a>
+    <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml"><img src="https://img.shields.io/badge/Compose-7%20Base%20Containers-055296?style=flat-square&logo=docker&logoColor=white" alt="Compose File: 7 Base Containers"></a>
+    <a href="https://cybersader.github.io/grc-analytics-workspace/"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-0865A5?style=flat-square&logo=githubpages&logoColor=white" alt="Documentation Site"></a>
     <a href="https://cybersader.github.io/grc-analytics-workspace/architecture.html"><img src="https://img.shields.io/badge/Diagram-Full%20Architecture-0865A5?style=flat-square" alt="Full Architecture Diagram"></a>
     <a href="https://github.com/cybersader/grc-analytics-workspace/actions/workflows/static.yml"><img src="https://github.com/cybersader/grc-analytics-workspace/actions/workflows/static.yml/badge.svg" alt="Static Checks"></a>
     <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-599BD9?style=flat-square" alt="MIT License"></a>
-    <img src="https://img.shields.io/badge/Runtime-Rootless%20Podman%205.8%2B-892CA0?style=flat-square&logo=podman&logoColor=white" alt="Rootless Podman 5.8+">
   </p>
 </div>
 
-**Quick jump:** [Documentation Site](https://cybersader.github.io/grc-analytics-workspace/) | [Full-Screen Diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html) | [Enterprise IT and InfoSec Handoff](docs/it-handoff.md) | [Setup and Operations](stack/README.md)
+**Quick jump:** [Compose File (`stack/compose.yaml`)](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | [Documentation Site](https://cybersader.github.io/grc-analytics-workspace/) | [Full-Screen Diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html) | [Enterprise IT and InfoSec Handoff](docs/it-handoff.md) | [Setup and Operations](stack/README.md)
 
-All application images are stock except a small `hub.Dockerfile` adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`.
+All application images are stock OCI images pinned by digest, except a small `hub.Dockerfile` adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`.
 
 > [!WARNING]
 > **Experimental, synthetic data only.** Complete the [security checklist](/docs/security-status.md) and clean-VM acceptance before using sensitive data or exposing remote access.
@@ -31,23 +31,30 @@ All application images are stock except a small `hub.Dockerfile` adding the Dock
 <a href="https://cybersader.github.io/grc-analytics-workspace/architecture.html">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workspace-architecture-dark.svg">
-  <img alt="Open the detailed architecture. Analysts' browsers reach reports and Python investigations through a chosen access path, with optional Keycloak and directory identity shown separately from default logins. Shared reporting tables receive included sample data; the recommended DuckLake default combines a PostgreSQL index and Parquet on SeaweedFS, with Windmill jobs and alternatives shown separately." src="docs/assets/workspace-architecture-light.svg">
+  <img alt="Open the detailed architecture. 7 always-on base containers plus 1 per active notebook session: analysts' browsers reach Metabase (1 container) and marimohub + Caddy (2 containers plus 1 ephemeral kernel per session) through a chosen access path, with optional Keycloak and directory identity shown separately. Shared PostgreSQL (1 container) holds reporting tables and app storage; Windmill server and worker (2 containers) write to DuckLake with Parquet on SeaweedFS (1 container)." src="docs/assets/workspace-architecture-light.svg">
 </picture>
 </a>
 <!-- architecture:end -->
 
 Open the [documentation site](https://cybersader.github.io/grc-analytics-workspace/) or the [standalone full-screen diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html). The starter loads synthetic GRC tables once into PostgreSQL; Windmill starts empty, with an [optional DuckLake example job](stack/examples/windmill/README.md) demonstrating fixture → DuckLake (Parquet on SeaweedFS + PostgreSQL index) → reporting.
 
-## Stack at a glance
+## Container footprint and declarative config
 
-| Layer | Component | Role | Default access |
-|---|---|---|---|
-| **BI & dashboards** | Metabase OSS | Shared GRC dashboards, pivot tables, and starter questions | `127.0.0.1:28080` |
-| **Python notebooks** | marimohub + Caddy | Reactive Python investigations with isolated per-session kernels | `127.0.0.1:28082` |
-| **Shared reporting DB** | PostgreSQL | Separated `reporting.casebook` (read-only), `analyst_sandbox`, and app state | Internal network only |
-| **Lakehouse default** | DuckLake + SeaweedFS | PostgreSQL catalog (`lake_index`) + Parquet objects over S3 | Internal `lake` network only |
-| **Job scheduler** | Windmill CE | Adopter-owned ETL/ingestion scripts and scheduled refreshes | `127.0.0.1:28084` |
-| **Identity (optional)** | Keycloak + LDAP/OIDC | Optional SSO and directory group mapping add-on | [Identity guide](docs/identity.md) |
+The entire base workspace is declared in one Compose file: **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** (**7 always-on containers**, plus 1 one-shot `kernel-image` pre-puller that exits immediately):
+
+| Layer | Compose service(s) | Containers | Role | Default access |
+|---|---|---|---|---|
+| **BI & dashboards** | `metabase` | 1 | Metabase OSS dashboards, pivot tables, and starter questions | `127.0.0.1:28080` |
+| **Python notebooks** | `marimohub`, `signin` (Caddy) | 2 (+1 per active session) | Reactive Python investigations with ephemeral per-session kernels (capped at 2/user, 30 min idle timeout) | `127.0.0.1:28082` |
+| **Shared reporting DB** | `postgres` | 1 | PostgreSQL 17 holding `reporting.casebook` (read-only), `analyst_sandbox`, app state, and `lake_index` | Internal network only |
+| **Lakehouse storage** | `seaweedfs` | 1 | SeaweedFS Mini storing DuckLake Parquet objects over S3 | Internal `lake` network only |
+| **Job scheduler** | `windmill-server`, `windmill-worker` | 2 | Adopter-owned ETL/ingestion scripts and scheduled refreshes | `127.0.0.1:28084` |
+| **Total (base stack)** | **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** | **7 steady + 1/notebook** | Complete single-host analytics workspace | Loopback only by default |
+
+**Optional Compose overrides (off by default):**
+- **On-VM HTTPS ingress (+1 container):** [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) adds one Caddy TLS container (skip if terminating TLS at your existing LB/WAF).
+- **Eval identity lab (+2 containers):** [stack/identity/compose.identity.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/identity/compose.identity.yaml) adds Keycloak + OpenLDAP (skip when wiring your existing Entra ID, Okta, or Active Directory).
+- **Corporate CA and proxy template (+0 containers):** [stack/compose.enterprise.example.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.enterprise.example.yaml) layers internal Root CA truststores and proxy variables onto the base services.
 
 ## Documentation map
 
@@ -58,11 +65,15 @@ Open the [documentation site](https://cybersader.github.io/grc-analytics-workspa
 | **Identity & governance** | [Optional identity and offboarding](docs/identity.md), [Keycloak and directory add-on](stack/identity/README.md) |
 | **Security & operations** | [Security status and adoption checklist](docs/security-status.md), [Enterprise patching and container security](docs/operations.md) |
 
-## Quickstart
+## Runtime choices and quickstart
 
-**Target host:** native Linux with rootless Podman 5.8+, delegated cgroup v2, `pasta`, a Compose v2 client, Python 3, and [uv](https://docs.astral.sh/uv/). Using Docker instead? See [Docker lab results and the notebook blocker](stack/README.md#docker-instead-of-podman).
+This is a **standard OCI Compose stack** — you do **not** have to switch your organization to Podman to adopt the architecture:
 
-After [provisioning a dedicated `grcstack` user and Podman socket](stack/README.md#provision-the-dedicated-engine) and exporting `STACK_ENGINE_SOCKET`:
+- **Docker shops:** All 7 base services run on standard Docker Compose. The only reason our turnkey starter uses Podman is one narrow upstream quirk: `marimohub 0.7.3` requires a published kernel port on a no-egress `internal: true` bridge network, which Podman 5.8+ allows and Docker currently blocks ([Docker notes](stack/README.md#docker-instead-of-podman)). On Docker, adapt the two `pasta:` network lines and enforce kernel egress with host firewall rules instead of `internal: true` (or omit `marimohub`/`signin` if you only need Metabase + DuckLake + Windmill).
+- **Kubernetes shops:** `marimohub` supports a native Kubernetes compute backend that launches kernel pods directly with no Podman or local container socket ([Kubernetes path](docs/deployment-targets.md)).
+- **Turnkey single-VM starter (rootless Podman 5.8+):** Gives strict no-egress `internal: true` kernel isolation out of the box with `./scripts/quickstart --demo`.
+
+After [provisioning the starter engine](stack/README.md#provision-the-dedicated-engine) and exporting `STACK_ENGINE_SOCKET`:
 
 ```sh
 ./scripts/quickstart --demo

@@ -8,7 +8,7 @@ tags:
 
 # Deployment targets and VM sizing
 
-Research checked **2026-12-09**. **Deploy the stack inside one dedicated Linux VM regardless of hypervisor.** That preserves the rootless Podman engine, Compose file, and backup/restore unit without turning a hypervisor or NAS into an application host. Hypervisor HA restarts the VM; it does not provide zero-downtime application HA or fix dynamic-kernel [security gates](/docs/security-status.md).
+Research checked **2026-12-09**. **Deploy the 7-container Compose stack ([stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)) inside one dedicated Linux VM regardless of hypervisor.** That keeps the container runtime, declarative Compose file, and backup/restore unit portable without turning a hypervisor or NAS into an application host. Our turnkey starter uses rootless Podman 5.8+ for strict no-egress notebook isolation, while Docker and Kubernetes shops can run the same OCI images on their existing platform ([runtime choices](/stack/README.md#container-runtime-choices-docker-podman-or-kubernetes)). Hypervisor HA restarts the VM; it does not provide zero-downtime application HA or fix dynamic-kernel [security gates](/docs/security-status.md).
 
 | Platform | Recommended unit | Provisioning mechanism | Resilience boundary |
 |---|---|---|---|

@@ -12,13 +12,13 @@ tags:
 
 # Enterprise IT and InfoSec handoff
 
-**Hand this page to Infrastructure, Networking/WAF, and IAM teams to open every Day-0 ticket at once.** Regardless of hypervisor, cloud provider, or edge WAF, the workload lands on **one standard Linux VM** running rootless Podman 5.8+ under a dedicated non-root user (`grcstack`).
+**Hand this page to Infrastructure, Networking/WAF, and IAM teams to open every Day-0 ticket at once.** Regardless of hypervisor, cloud provider, or edge WAF, the workspace is a **standard 7-container OCI Compose stack** ([stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml), plus 1 ephemeral container per active Python notebook) running on **one standard Linux VM**. The turnkey starter defaults to rootless Podman 5.8+ under a dedicated non-root user (`grcstack`) so notebook kernels get a no-egress `internal: true` network out of the box; Docker-only and Kubernetes shops can run the same images on their existing container standard ([runtime choices](/stack/README.md#container-runtime-choices-docker-podman-or-kubernetes)).
 
 ## One-page universal intake
 
 | Team | What to request | Minimum baseline |
 |---|---|---|
-| **Compute / Virtualization** | 1 dedicated Linux VM (never a shared hypervisor/NAS app host) | **RHEL 10.2 / AlmaLinux 10.2 / Rocky Linux 10.2** or **Fedora 44** (Podman 5.8+ floor); **4 vCPU, 16 GiB RAM, 40+ GiB free guest-local data disk** mounted at `/home/grcstack`; `grcstack` service account with linger + `systemd` reboot unit. |
+| **Compute / Virtualization** | 1 dedicated Linux VM (never a shared hypervisor/NAS app host) | **4 vCPU, 16 GiB RAM, 40+ GiB free guest-local data disk** mounted at `/home/grcstack`; `grcstack` service account with `systemd` reboot unit. For the turnkey Podman starter: **RHEL 10.2 / AlmaLinux 10.2 / Rocky Linux 10.2** or **Fedora 44** (Podman 5.8+); for Docker shops, any supported enterprise Linux with Docker Compose v2 and host egress firewall rules. |
 | **DNS & PKI** | 3 internal HTTPS hostnames + 1 SAN TLS cert + corporate Root CA bundle | `metabase.<zone>`, `notebooks.<zone>`, `windmill.<zone>` pointing at your WAF/LB or the VM's HTTPS ingress; PEM cert/key plus internal Root CA chain for container truststores. |
 | **Firewall / Network** | Inbound HTTPS only; scoped outbound egress | **Inbound:** `443/tcp` (or `8443/tcp` behind an external WAF/LB) from user subnets/VPN; never expose `5432`, `8333`, `28080-28084`, or the Podman socket. **Outbound:** internal registry mirror (or upstream Docker Hub/GHCR/Quay), PyPI/DuckDB extensions (direct or via corporate forward proxy), optional `636/tcp` LDAPS to directory, and `443/tcp` OIDC to IdP. |
 | **IAM / Identity** | Optional enterprise SSO + directory governance | **1 read-only LDAPS bind account** (port 636, no password-read or write rights) for Metabase OSS; **4 flat directory groups** (`grc-analytics-viewer`, `grc-analytics-editor`, `grc-analytics-admin`, `grc-windmill-author`); **2 confidential OIDC app registrations** (`marimohub` and `Windmill CE`) direct to your OIDC IdP or brokered via Keycloak with `syncMode: FORCE`. |
@@ -30,6 +30,7 @@ These standard Linux/Podman files work identically across VMware, Hyper-V, Proxm
 
 | Starter artifact | Purpose |
 |---|---|
+| [stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | Declarative base Compose stack (7 always-on digest-pinned containers + dynamic per-session notebook kernels). |
 | [stack/bootstrap/cloud-init.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/bootstrap/cloud-init.yaml) | Guest bootstrap creating `grcstack`, Podman 5.8+, `pasta`, `containers.conf`, `linger`, `podman.socket`, and unprivileged port `443`. |
 | [scripts/doctor](https://github.com/cybersader/grc-analytics-workspace/blob/main/scripts/doctor) | Read-only preflight check validating Podman 5.8+, cgroup v2, `pasta`, Compose v2, `podman.socket`, SELinux, disk space, and reboot unit. |
 | [stack/systemd/grc-analytics.service](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/systemd/grc-analytics.service) | Rootless user `systemd` unit so Patch Tuesday reboots and hypervisor HA restarts bring all containers back cleanly. |

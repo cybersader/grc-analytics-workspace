@@ -1,6 +1,6 @@
 ---
 title: Setup and operations
-description: Provisioning a dedicated rootless Podman engine, starting the Compose stack, managing persistence and checking production gates.
+description: Declarative Compose stack (7 base containers), runtime choices across Docker, Podman and Kubernetes, persistence and production gates.
 tags:
   - setup
   - operations
@@ -8,11 +8,19 @@ tags:
 
 # Setup and operations
 
-Single-Compose blueprint running PostgreSQL, SeaweedFS (Mini + DuckLake S3 default), Metabase OSS, `marimohub` + Caddy sign-in proxy, and Windmill server/worker. The only custom piece is [hub.Dockerfile](hub.Dockerfile) (adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`); all other images are stock and pinned by digest. Windmill starts empty — see [the optional DuckLake example job](examples/windmill/README.md).
+Single-Compose blueprint declared in **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** running **7 always-on base containers** (`postgres`, `metabase`, `marimohub`, `signin` Caddy proxy, `seaweedfs`, `windmill-server`, and `windmill-worker`) plus **1 ephemeral `marimo-sandbox` container per active notebook session**. The only custom piece is [hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) (adding the Docker CLI and a one-line WebSocket `Origin` fix for `marimohub 0.7.3`); all other images are stock OCI images pinned by digest. Windmill starts empty — see [the optional DuckLake example job](examples/windmill/README.md).
 
 For enterprise VM rollout (cloud-init bootstrap, `./scripts/doctor` preflight, systemd reboot recovery, internal HTTPS ingress override, and WAF/IT intake sheets), see [Enterprise IT and InfoSec handoff](/docs/it-handoff.md).
 
-## Prerequisites
+## Container runtime choices (Docker, Podman, or Kubernetes)
+
+You do **not** have to adopt Podman across your organization to run this architecture:
+
+- **Docker shops:** All 7 base services are standard OCI images in Compose. Our turnkey `./scripts/quickstart --demo` defaults to rootless Podman only because of one narrow upstream quirk (`marimohub 0.7.3` needs a published kernel port on a no-egress `internal: true` bridge network — see [Docker instead of Podman](#docker-instead-of-podman)). On Docker, drop the two Podman `pasta:` lines and restrict kernel egress with host firewall rules instead of `internal: true`, or omit `marimohub`/`signin` if you only need Metabase + DuckLake + Windmill.
+- **Kubernetes shops:** `marimohub` includes a native Kubernetes compute backend that launches kernel pods directly without Podman or a local container socket (see [deployment targets](/docs/deployment-targets.md)).
+- **Turnkey single-VM starter (rootless Podman 5.8+):** Provides out-of-the-box `internal: true` kernel network isolation with `./scripts/quickstart --demo` and `stack/compose.yaml`.
+
+## Starter prerequisites (turnkey Podman path)
 
 - Native Linux, rootless **Podman 5.8+**, delegated cgroup v2, `pasta`, Compose v2 (`docker compose` or compatible `podman compose`), Python 3, `uv`, and `flock`.
 - A **dedicated OS account and rootless Podman API socket** with `stack/containers.conf` applied before startup to drop default container capabilities (never supply a shared or system engine socket).
