@@ -1,0 +1,46 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Zero-Dockerfile Core overlay for enterprise Kubernetes (EKS, AKS, GKE, Nutanix NKP/NKE,
+# Rancher, OpenShift, or bare-metal/vSphere K8s — zero Helm charts).
+#
+# Before applying:
+# 1. Replace registry.internal.example/grc-analytics with your private registry path and pin
+#    destination digests (`digest: sha256:...`) recorded when mirroring.
+# 2. Replace REPLACE_WITH_STORAGE_CLASS in patch-storage.yaml and hostnames in patch-ingress-tls.yaml.
+# 3. Provision grc-secrets, grc-workspace-tls, and registry-pull-secret in grc-analytics.
+#
+# Emit one flat plain-YAML manifest (zero Kustomize needed on the cluster):
+#   kubectl kustomize k8s/overlays/enterprise > grc-core-flat.yaml
+resources:
+  - ../../base
+
+patches:
+  - path: patch-storage.yaml
+  - path: patch-ingress-tls.yaml
+  - path: patch-pull-secrets.yaml
+
+images:
+  - name: docker.io/library/postgres
+    newName: registry.internal.example/grc-analytics/postgres
+    newTag: 17.12-alpine
+  - name: docker.io/metabase/metabase
+    newName: registry.internal.example/grc-analytics/metabase
+    newTag: v0.65.8.1
+  - name: docker.io/chrislusf/seaweedfs
+    newName: registry.internal.example/grc-analytics/seaweedfs
+    newTag: "4.56"
+  - name: ghcr.io/windmill-labs/windmill
+    newName: registry.internal.example/grc-analytics/windmill
+    newTag: 1.905.0
+
+configMapGenerator:
+  - name: grc-urls
+    namespace: grc-analytics
+    behavior: merge
+    literals:
+      - METABASE_SITE_URL=https://metabase.grc.internal.example
+      - WINDMILL_BASE_URL=https://windmill.grc.internal.example
+
+generatorOptions:
+  disableNameSuffixHash: true

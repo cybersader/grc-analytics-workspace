@@ -1,0 +1,57 @@
+# Least-privilege RBAC for marimohub's native Kubernetes compute backend.
+# Control plane runs in grc-analytics and manages kernel Pods/Services ONLY in grc-kernels.
+# Zero cluster-wide permissions and zero Ingress permissions (proxy exposure mode).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: marimohub
+  namespace: grc-analytics
+  labels:
+    app.kubernetes.io/name: marimohub
+    app.kubernetes.io/part-of: grc-analytics-workspace
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: grc-kernel
+  namespace: grc-kernels
+  labels:
+    app.kubernetes.io/name: grc-kernel
+    app.kubernetes.io/part-of: grc-analytics-workspace
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: marimohub-kernel-manager
+  namespace: grc-kernels
+  labels:
+    app.kubernetes.io/name: marimohub
+    app.kubernetes.io/part-of: grc-analytics-workspace
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "get", "list", "delete"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["create", "get", "update", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: marimohub-kernel-manager
+  namespace: grc-kernels
+  labels:
+    app.kubernetes.io/name: marimohub
+    app.kubernetes.io/part-of: grc-analytics-workspace
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: marimohub-kernel-manager
+subjects:
+  - kind: ServiceAccount
+    name: marimohub
+    namespace: grc-analytics

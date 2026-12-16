@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Zero-Dockerfile Core: 4 stock vendor images (PostgreSQL, SeaweedFS, Metabase, Windmill),
+# 1 namespace (grc-analytics), Restricted Pod Security Standards enforced, zero Helm charts.
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - seaweedfs.yaml
+  - metabase.yaml
+  - windmill.yaml
+  - network-policies.yaml
+  - ingress.yaml
+
+configMapGenerator:
+  - name: grc-postgres-config
+    namespace: grc-analytics
+    files:
+      - config/init.sql
+      - config/pg_hba.conf
+  - name: grc-seaweedfs-config
+    namespace: grc-analytics
+    files:
+      - config/seaweedfs-s3.json
+  - name: grc-urls
+    namespace: grc-analytics
+    literals:
+      - METABASE_SITE_URL=https://metabase.grc.local
+      - WINDMILL_BASE_URL=https://windmill.grc.local
+
+generatorOptions:
+  disableNameSuffixHash: true

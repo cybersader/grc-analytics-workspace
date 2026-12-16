@@ -18,7 +18,7 @@ slug: index
   </p>
 </div>
 
-**Quick jump:** [Compose File (`stack/compose.yaml`)](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | [Documentation Site](https://cybersader.github.io/grc-analytics-workspace/) | [Full-Screen Diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html) | [Enterprise IT and InfoSec Handoff](docs/it-handoff.md) | [Setup and Operations](stack/README.md)
+**Quick jump:** [Compose File (`stack/compose.yaml`)](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | [Kubernetes (Plain YAML, Zero Helm)](k8s/README.md) | [Documentation Site](https://cybersader.github.io/grc-analytics-workspace/) | [Full-Screen Diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html) | [Enterprise IT and InfoSec Handoff](docs/it-handoff.md) | [Setup and Operations](stack/README.md)
 
 **Zero custom application code.** Every service runs a stock, digest-pinned upstream OCI vendor image. The only local build file is a 4-line wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile)) following `marimohub`'s upstream single-host recipe (copying the official `docker` CLI binary into stock `marimohub:0.7.3` plus a 1-line WebSocket `Origin` workaround for `0.7.3`); it is only used when running `marimohub` on a single host.
 
@@ -64,7 +64,7 @@ The entire base workspace is declared in one Compose file: **[stack/compose.yaml
 
 | Area | Guides |
 |---|---|
-| **Architecture & sizing** | [Architecture overview](docs/architecture.md), [Deployment targets and VM sizing](docs/deployment-targets.md), [Enterprise IT and InfoSec handoff](docs/it-handoff.md) |
+| **Architecture & sizing** | [Architecture overview](docs/architecture.md), [Deployment targets and VM sizing](docs/deployment-targets.md), [Enterprise IT and InfoSec handoff](docs/it-handoff.md), [Kubernetes (plain YAML, zero Helm)](k8s/README.md) |
 | **Setup & data** | [Setup and operations](stack/README.md), [Synthetic practice data](fixtures/synthetic/README.md), [Optional DuckLake Windmill job](stack/examples/windmill/README.md), [Vendor-name matching notebook](examples/vendor-match/README.md) |
 | **Identity & governance** | [Optional identity and offboarding](docs/identity.md), [Keycloak and directory add-on](stack/identity/README.md) |
 | **Security & operations** | [Security status and adoption checklist](docs/security-status.md), [Enterprise patching and container security](docs/operations.md) |
@@ -74,7 +74,7 @@ The entire base workspace is declared in one Compose file: **[stack/compose.yaml
 This is a **standard OCI Compose stack** — you do **not** have to switch your organization to Podman to adopt the architecture:
 
 - **Docker shops:** All 7 base services run on standard Docker Compose. The only reason our turnkey starter uses Podman is one narrow upstream quirk: `marimohub 0.7.3` requires a published kernel port on a no-egress `internal: true` bridge network, which Podman 5.8+ allows and Docker currently blocks ([Docker notes](stack/README.md#docker-instead-of-podman)). On Docker, adapt the two `pasta:` network lines and enforce kernel egress with host firewall rules instead of `internal: true` (or omit `marimohub`/`signin` if you only need Metabase + DuckLake + Windmill).
-- **Kubernetes shops:** `marimohub` supports a native Kubernetes compute backend that launches kernel pods directly with no Podman or local container socket ([Kubernetes path](docs/deployment-targets.md)).
+- **Kubernetes shops:** Plain Kubernetes YAML + Kustomize overlays (**zero Helm charts**) ship in [k8s/README.md](k8s/README.md) with a **Zero-Dockerfile Core** (`PostgreSQL`, `SeaweedFS`, `Metabase`, `Windmill` — 4 untouched stock images) plus an optional `marimohub` component that spawns native kernel Pods with no container-engine socket.
 - **Turnkey single-VM starter (rootless Podman 5.8+):** Gives strict no-egress `internal: true` kernel isolation out of the box with `./scripts/quickstart --demo`.
 
 ### Clean start (no sample data)

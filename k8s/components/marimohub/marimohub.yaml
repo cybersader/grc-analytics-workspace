@@ -1,0 +1,282 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: marimohub-projects
+  namespace: grc-analytics
+  labels:
+    app.kubernetes.io/name: marimohub
+    app.kubernetes.io/part-of: grc-analytics-workspace
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: marimohub
+  namespace: grc-analytics
+  labels:
+    app.kubernetes.io/name: marimohub
+    app.kubernetes.io/part-of: grc-analytics-workspace
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: marimohub
+  ports:
+    - name: http
+      port: 28082
+      targetPort: 28082
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marimohub
+  namespace: grc-analytics
+  labels:
+    app.kubernetes.io/name: marimohub
+    app.kubernetes.io/part-of: grc-analytics-workspace
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: marimohub
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: marimohub
+        app.kubernetes.io/part-of: grc-analytics-workspace
+    spec:
+      serviceAccountName: marimohub
+      # Project the bound ServiceAccount token ONLY into the marimohub container, never into Caddy.
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 140
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: marimohub
+          image: grc-stack-hub-k8s:0.7.3-k8s1.4.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: hub-internal
+              containerPort: 28083
+          env:
+            - name: PORT
+              value: "28083"
+            - name: NODE_OPTIONS
+              value: "--max-http-header-size=65536"
+            - name: MARIMOHUB_BIND_HOST
+              value: "127.0.0.1"
+            - name: MARIMOHUB_APP_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: grc-hub-urls
+                  key: MARIMOHUB_APP_BASE_URL
+            - name: MARIMOHUB_STORAGE_BACKEND
+              value: fs
+            - name: MARIMOHUB_STORAGE_FS_ROOT
+              value: /var/lib/marimohub
+            - name: MARIMOHUB_SECRETS_KEK
+              valueFrom:
+                secretKeyRef:
+                  name: grc-hub-secrets
+                  key: MARIMOHUB_SECRETS_KEK
+            - name: MARIMOHUB_AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: grc-hub-secrets
+                  key: MARIMOHUB_AUTH_SESSION_SECRET
+            - name: MARIMOHUB_AUTH_BACKEND
+              value: proxy-header
+            - name: HUB_ADMIN_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: grc-hub-urls
+                  key: HUB_ADMIN_USER
+            - name: HUB_EMAIL_DOMAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: grc-hub-urls
+                  key: HUB_EMAIL_DOMAIN
+            - name: MARIMOHUB_AUTH_ALLOWED_EMAIL_DOMAINS
+              value: "$(HUB_EMAIL_DOMAIN)"
+            - name: MARIMOHUB_DEFAULT_ROLE
+              value: viewer
+            - name: MARIMOHUB_VIEWER_MODE
+              value: static
+            - name: MARIMOHUB_SUPER_ADMINS
+              value: "$(HUB_ADMIN_USER)@$(HUB_EMAIL_DOMAIN)"
+            - name: MARIMOHUB_PROJECT_CREATION
+              value: restricted
+            - name: MARIMOHUB_COMPUTE_BACKEND
+              value: kubernetes
+            - name: MARIMOHUB_COMPUTE_KUBERNETES_NAMESPACE
+              value: grc-kernels
+            - name: MARIMOHUB_COMPUTE_KUBERNETES_SERVICE_ACCOUNT
+              value: grc-kernel
+            - name: MARIMOHUB_COMPUTE_KUBERNETES_POD_TEMPLATE_FILE
+              value: /etc/marimohub/kernel-pod.yaml
+            - name: MARIMOHUB_COMPUTE_KUBERNETES_RUN_AS_USER
+              value: "1000"
+            - name: MARIMOHUB_COMPUTE_IMAGE
+              value: ghcr.io/marimo-team/marimo-sandbox:py3.13-marimo0.26.1@sha256:39632d796389fe98a7d7ee35ac5c0e1cd84a1883cb056b9283c50ed46ad6fc23
+            - name: MARIMOHUB_COMPUTE_PROFILES
+              value: "standard:cpu=1;mem=1Gi"
+            - name: MARIMOHUB_MAX_SESSIONS_PER_USER
+              value: "2"
+            - name: MARIMOHUB_SESSION_IDLE_TIMEOUT_SECONDS
+              value: "1800"
+            - name: MARIMOHUB_SANDBOX_EXPOSURE
+              value: proxy
+            - name: MARIMOHUB_SANDBOX_PROXY_ACK_UNTRUSTED
+              value: "true"
+            - name: MARIMOHUB_RUN_MAINTENANCE
+              value: "true"
+            - name: MARIMOHUB_SHUTDOWN_TIMEOUT_SECONDS
+              value: "120"
+            - name: MARIMOHUB_JOBS
+              value: "on"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: "1500m"
+              memory: 1Gi
+          volumeMounts:
+            - name: projects
+              mountPath: /var/lib/marimohub
+            - name: kernel-pod-template
+              mountPath: /etc/marimohub/kernel-pod.yaml
+              subPath: kernel-pod.yaml
+              readOnly: true
+            - name: kube-api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+          readinessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - "fetch('http://127.0.0.1:28083/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - node
+                - -e
+                - "fetch('http://127.0.0.1:28083/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+        - name: signin
+          image: docker.io/library/caddy:2.11.9@sha256:05d7be1eb161002c57802c6e55758fb833decec4de0ad085a91306d42c7dba41
+          ports:
+            - name: http
+              containerPort: 28082
+          env:
+            - name: HUB_ADMIN_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: grc-hub-urls
+                  key: HUB_ADMIN_USER
+            - name: HUB_EMAIL_DOMAIN
+              valueFrom:
+                configMapKeyRef:
+                  name: grc-hub-urls
+                  key: HUB_EMAIL_DOMAIN
+            - name: HUB_ADMIN_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: grc-hub-secrets
+                  key: HUB_ADMIN_HASH
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          volumeMounts:
+            - name: caddy-config
+              mountPath: /etc/caddy/Caddyfile
+              subPath: Caddyfile
+              readOnly: true
+            - name: caddy-data
+              mountPath: /data
+            - name: caddy-config-rw
+              mountPath: /config
+          readinessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - -O
+                - /dev/null
+                - http://127.0.0.1:28081/health
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - -O
+                - /dev/null
+                - http://127.0.0.1:28081/health
+            initialDelaySeconds: 15
+            periodSeconds: 15
+      volumes:
+        - name: projects
+          persistentVolumeClaim:
+            claimName: marimohub-projects
+        - name: kernel-pod-template
+          configMap:
+            name: grc-kernel-pod-template
+        - name: caddy-config
+          configMap:
+            name: grc-caddy-config
+        - name: caddy-data
+          emptyDir: {}
+        - name: caddy-config-rw
+          emptyDir: {}
+        - name: kube-api-access
+          projected:
+            defaultMode: 0420
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: 3607
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        apiVersion: v1
+                        fieldPath: metadata.namespace

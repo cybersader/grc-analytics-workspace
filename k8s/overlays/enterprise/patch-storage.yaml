@@ -1,0 +1,48 @@
+# Replace REPLACE_WITH_STORAGE_CLASS with your cluster's Filesystem ReadWriteOnce StorageClass
+# (for example: gp3, managed-csi, nutanix-volume, vsphere-csi, or your cluster default).
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: grc-analytics
+spec:
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        storageClassName: REPLACE_WITH_STORAGE_CLASS
+        accessModes:
+          - ReadWriteOnce
+        volumeMode: Filesystem
+        resources:
+          requests:
+            storage: 20Gi
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: seaweedfs
+  namespace: grc-analytics
+spec:
+  volumeClaimTemplates:
+    - metadata:
+        name: objects
+      spec:
+        storageClassName: REPLACE_WITH_STORAGE_CLASS
+        accessModes:
+          - ReadWriteOnce
+        volumeMode: Filesystem
+        resources:
+          requests:
+            storage: 20Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: windmill-worker-cache
+  namespace: grc-analytics
+spec:
+  storageClassName: REPLACE_WITH_STORAGE_CLASS
+  resources:
+    requests:
+      storage: 5Gi

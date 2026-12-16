@@ -16,7 +16,7 @@ Research checked **2026-12-09**. **Deploy the 7-container Compose stack ([stack/
 | Proxmox VE | One QEMU/KVM Linux VM (**not LXC**) | Cloud image + cloud-init template clone | Proxmox HA needs quorum, fencing, and shared storage. |
 | Nutanix AHV | One Linux VM | Image template + Prism/API cloud-init | AHV HA restarts guests; reserved capacity protects failover. |
 | TrueNAS SCALE / CE (`25.10`) | One VM via **Virtual Machines** (**not Apps**) | ISO or imported disk image on zvol, Start on Boot | Single NAS remains one failure domain; ZFS snapshots are not cross-host HA. |
-| Kubernetes (later) | Separate Helm/operator workloads | Upstream Helm for Windmill, marimohub, SeaweedFS + CloudNativePG | Worth the extra ops only when multi-host notebook scaling or HA is required. |
+| Kubernetes (any CNCF cluster) | Plain YAML + Kustomize (zero Helm) | [k8s/README.md](/k8s/README.md) — Zero-Dockerfile Core + optional `marimohub` component | Enforces Restricted PSS, `ReadWriteOnce` Filesystem PVCs, and `NetworkPolicy` isolation (verified locally on `k3s` + Calico + Traefik TLS). |
 
 ## Common VM contract
 
@@ -70,9 +70,9 @@ Run the full stack inside a TrueNAS **Virtual Machine** (zvol storage, `Start on
 </details>
 
 <details>
-<summary>Kubernetes (deferred path)</summary>
+<summary>Kubernetes (plain YAML + Kustomize, zero Helm)</summary>
 
-Windmill, `marimohub`, and SeaweedFS publish upstream Helm charts, and CloudNativePG provides PostgreSQL operator charts (no official first-party Metabase production chart is established). Running `marimohub`'s Kubernetes compute backend eliminates the local Podman socket, trading it for Kubernetes RBAC, pod PID/security policies, network policies, persistent storage, and ingress ops. Defer until single-VM maintenance windows or concurrent kernel load justify running Kubernetes.
+Plain, auditable Kubernetes manifests ship in [k8s/README.md](/k8s/README.md) — **no Helm charts and no custom operators required.** Teams can deploy the **Zero-Dockerfile Core** (`PostgreSQL`, `SeaweedFS`, `Metabase`, `Windmill` — 4 untouched stock images in 1 namespace) or enable the optional `marimohub` component (`grc-kernels` namespace, scoped pod/service/exec `Role`, and Calico/Cilium `NetworkPolicy` isolation) with zero container-engine socket mounts. Both namespaces enforce Kubernetes Restricted Pod Security Standards and use standard `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs.
 
 </details>
 

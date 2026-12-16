@@ -3,6 +3,7 @@
 # referenced by published pages leave the repository for GitHub Pages.
 allow:
   - "docs/**"
+  - "k8s/**/*.md"
   - "stack/**/*.md"
   - "examples/**/*.md"
   - "fixtures/**/*.md"

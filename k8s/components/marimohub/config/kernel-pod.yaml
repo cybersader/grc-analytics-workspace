@@ -1,0 +1,25 @@
+# Hardened partial Pod template merged by marimohub onto every spawned notebook kernel Pod.
+# Container name must match marimohub's KERNEL_CONTAINER_NAME ("marimo").
+# Passes Kubernetes Restricted Pod Security Standards and CRI-O non-root checks.
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: marimo
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+      volumeMounts:
+        - name: kernel-tmp
+          mountPath: /tmp
+  volumes:
+    - name: kernel-tmp
+      emptyDir: {}

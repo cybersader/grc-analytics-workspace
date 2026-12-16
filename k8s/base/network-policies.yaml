@@ -1,0 +1,50 @@
+# Standard Kubernetes NetworkPolicies for the Core stack (enforced by Calico / Cilium).
+# PostgreSQL accepts traffic ONLY from Metabase and Windmill (the optional marimohub component
+# adds a separate additive policy allowing marimohub and grc-kernels).
+# SeaweedFS accepts traffic ONLY from windmill-worker.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-restrict-ingress
+  namespace: grc-analytics
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - metabase
+                  - windmill-server
+                  - windmill-worker
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: seaweedfs-restrict-ingress
+  namespace: grc-analytics
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: seaweedfs
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: windmill-worker
+      ports:
+        - protocol: TCP
+          port: 8333
+        - protocol: TCP
+          port: 8888

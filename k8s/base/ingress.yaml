@@ -1,0 +1,49 @@
+# Core Traefik Ingress for Metabase and Windmill (100% stock vendor images, zero custom builds).
+# Traefik Middleware strips client-supplied identity headers at the cluster edge.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-identity-headers
+  namespace: grc-analytics
+  labels:
+    app.kubernetes.io/part-of: grc-analytics-workspace
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Email: ""
+      X-Forwarded-User: ""
+      Remote-User: ""
+      Remote-Groups: ""
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grc-core
+  namespace: grc-analytics
+  labels:
+    app.kubernetes.io/part-of: grc-analytics-workspace
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: grc-analytics-strip-identity-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: metabase.grc.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: metabase
+                port:
+                  number: 3000
+    - host: windmill.grc.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: windmill-server
+                port:
+                  number: 8000

@@ -1,0 +1,25 @@
+# Optional basic-auth sign-in sidecar for marimohub proxy-header mode.
+# Trusts cluster-private reverse proxies (Traefik) so X-Forwarded-Proto: https survives,
+# raises max_header_bytes to 64KB for large SSO/IdP cookies, and overwrites identity headers.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		trusted_proxies static private_ranges
+		max_header_size 64KB
+	}
+}
+:28082 {
+	basic_auth {
+		{$HUB_ADMIN_USER} {$HUB_ADMIN_HASH}
+	}
+	reverse_proxy 127.0.0.1:28083 {
+		header_up X-Forwarded-Email {http.auth.user.id}@{$HUB_EMAIL_DOMAIN}
+		header_up X-Forwarded-User {http.auth.user.id}
+	}
+}
+http://127.0.0.1:28081 {
+	bind 127.0.0.1
+	respond /health "ok"
+}

@@ -1,0 +1,78 @@
+# Calico / standard K8s NetworkPolicies for the optional marimohub component.
+# Uses immutable kubernetes.io/metadata.name namespace selectors.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kernels-default-deny
+  namespace: grc-kernels
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kernels-allow-hub-and-postgres
+  namespace: grc-kernels
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grc-analytics
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: marimohub
+      ports:
+        - protocol: TCP
+          port: 2718
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grc-analytics
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+# Additive PostgreSQL ingress allowance for marimohub and grc-kernels.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-allow-marimohub-and-kernels
+  namespace: grc-analytics
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: marimohub
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grc-kernels
+      ports:
+        - protocol: TCP
+          port: 5432
