@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: cybersader/cyberbaser
-          ref: 92184b0763c3a4a108f565cb4f87941d5b0ee660
+          ref: 3165e135d515b5a60044eb093b5cecedb45ddb23
           path: cyberbaser
           fetch-depth: 1
           persist-credentials: false

@@ -150,21 +150,8 @@ article details > *:last-child {
   margin-bottom: 0;
 }
 
-/* Mobile header and explorer drawer fix (temporary mirror of Cyberbaser renderer commit a499b0f until pages.yml bumps past main). */
+/* Scale the custom GRC++ header badge slightly down on narrow viewports (mobile explorer layout fix lives upstream in Cyberbaser). */
 @media (max-width: 800px) {
-  .page > #quartz-body .sidebar.left:has(.explorer) {
-    padding: 0.75rem 0;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  .page > #quartz-body .sidebar.left .page-title {
-    font-size: 1.15rem;
-    line-height: 1.2;
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-
   .page > #quartz-body .sidebar.left .page-title a {
     gap: 0.4rem;
   }
@@ -172,23 +159,5 @@ article details > *:last-child {
   .page > #quartz-body .sidebar.left .page-title a::before {
     width: 1.45rem;
     height: 1.45rem;
-  }
-
-  .page > #quartz-body .sidebar.left > .spacer.mobile-only {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .page > #quartz-body .sidebar.left .explorer {
-    align-self: flex-start;
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  .explorer .explorer-content {
-    left: 0;
-    width: 100%;
-    max-width: 100%;
-    padding: 4.25rem 0 2rem;
   }
 }
