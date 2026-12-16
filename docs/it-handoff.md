@@ -17,7 +17,7 @@ tags:
 
 - **Two supported deployment paths:** **Single Linux VM** (Docker Compose v2 or Podman) or **Kubernetes** (plain YAML + Kustomize, **zero Helm charts**)
 - **Zero-Dockerfile Core option:** Deploying `PostgreSQL`, `Metabase`, `Windmill`, and `SeaweedFS` uses **100% untouched stock vendor images** (zero Dockerfiles, zero custom builds)
-- **Optional interactive notebooks (`marimohub`):** Adds browser-hosted Python notebooks with a tiny 4-to-5 line upstream wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/components/marimohub/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/components/marimohub/hub-k8s.Dockerfile) for Kubernetes) — not custom application software
+- **Optional interactive notebooks (`marimohub`):** Uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/components/marimohub/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/components/marimohub/hub-k8s.Dockerfile) for Kubernetes) — not custom application software
 - **Modular & enterprise-friendly:** Skip Caddy when fronting with your existing LB/WAF/Ingress + corporate OIDC, or deploy only the services you need (for example, `PostgreSQL` + `Metabase`)
 
 ## Pick your deployment path
@@ -26,7 +26,7 @@ tags:
 
 - **Provision 1 dedicated Linux VM** *(do not share with a hypervisor or NAS app host)*
   - **Sizing:** `4 vCPU`, `16 GiB RAM`, `40+ GiB` dedicated data disk
-  - **Runtime:** Docker Compose v2 or Podman *(optional turnkey Podman starter targets RHEL/AlmaLinux/Rocky 10.2 or Fedora 44 with Podman 5.8+)*
+  - **Runtime:** Docker Compose v2 for Core (`PostgreSQL`, `SeaweedFS`, `Metabase`, `Windmill`), or rootless Podman 5.8+ (RHEL/AlmaLinux/Rocky 10.2 or Fedora 44) for the turnkey single-VM starter with `marimohub`
 - **Lock down internal ports and sockets**
   - **Never expose:** `5432` (PostgreSQL), `8333` (SeaweedFS), `28080-28084` (loopback app ports), container engine sockets
   - **Only expose:** HTTPS (`443/tcp`, or `8443/tcp` behind an LB/edge connector)
@@ -39,17 +39,11 @@ tags:
 
 ### Path 2: Kubernetes (Plain YAML + Kustomize, Zero Helm)
 
-*Works on any CNCF cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s). See the full [Kubernetes deployment guide](/k8s/README.md).*
+*Works on any standard Kubernetes cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s).*
 
-- **Start with Zero-Dockerfile Core (or add `marimohub` anytime)**
-  - **Core ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** 4 untouched stock images, 1 namespace (`grc-analytics`), 3 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs, zero RBAC, zero Dockerfiles
-  - **Full ([k8s/overlays/enterprise-full](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise-full)):** Adds `grc-kernels` namespace, scoped pod/service/exec `Role`, and `NetworkPolicy` isolating notebook kernels to `postgres:5432` only
-- **5 concrete IT actions**
-  1. **Mirror 4 stock images** into your internal registry (worked GitLab CI `skopeo` example in [gitlab-ci.mirror.example.yml](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/overlays/enterprise/gitlab-ci.mirror.example.yml)) and pin destination digests
-  2. **Set 3 overlay values:** `ReadWriteOnce` `Filesystem` `StorageClass`, internal DNS hostnames/Ingress class (worked Traefik example included; swap annotations for NGINX/Gateway API), and app URLs
-  3. **Create Secrets out-of-band:** `registry-pull-secret` (in `grc-analytics`, plus `grc-kernels` for Full), `grc-workspace-tls`, `grc-secrets` (and `grc-hub-secrets` for Full)
-  4. **Apply or flatten:** Run `kubectl apply -k k8s/overlays/enterprise`, or flatten to one plain YAML file with `kubectl kustomize k8s/overlays/enterprise > grc-core-flat.yaml`
-  5. **Security & CNI baseline:** Both namespaces enforce **Kubernetes Restricted Pod Security Standards** (`runAsNonRoot: true`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`) and standard `networking.k8s.io/v1` `NetworkPolicy` (Calico, Cilium, etc.)
+- **Zero-Dockerfile Core ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** 4 untouched stock images in 1 namespace (`grc-analytics`), 5 workloads, 3 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs, Restricted PSS enforced, zero RBAC
+- **Full stack ([k8s/overlays/enterprise-full](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise-full)):** Adds `marimohub` + `grc-kernels` namespace (6 workloads / 7 steady containers, 4 PVCs, scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`)
+- **Action checklist & copy-paste commands:** Follow the [Kubernetes 5-step IT deployment checklist](/k8s/README.md#5-step-it-deployment-checklist) (includes copy-pasteable `kubectl` Secrets, overlay digest pinning, and `kubectl kustomize` flat-YAML export)
 
 ### Identity / SSO *(optional, both paths)*
 
@@ -134,7 +128,7 @@ Click only the sections relevant to your team:
 - **Path 2: Automated on-VM TLS (internal ACME or DNS-01)**
   - Point your on-VM proxy (Caddy/Traefik/Certbot) at internal ACME (Step-CA, Vault PKI, ADCS ACME) or DNS-01
 - **Path 3: Manual corporate PKI `.pfx`/`.p12` drop (typical with Windows ADCS)**
-  - Convert to PEM and **include the full intermediate chain** in `server.crt` (missing intermediates break Linux clients), then reload without restarting data services:
+  - Convert to PEM and **include the full intermediate chain** in `server.crt` (missing intermediates break Linux clients), copy into `INGRESS_CERTS_DIR`, and restart only the ingress container (no database restart needed; `Caddyfile.ingress` keeps `admin off` so `caddy reload` is disabled):
 
 ```sh
 # Convert an ADCS/corporate PKI .pfx bundle into PEM key + cert/chain
@@ -143,9 +137,10 @@ openssl pkcs12 -in bundle.pfx -clcerts -nokeys -out leaf.crt
 openssl pkcs12 -in bundle.pfx -cacerts -nokeys -out chain.crt
 cat leaf.crt chain.crt > server.crt && chmod 600 server.key && chmod 644 server.crt
 
-# Example reload if using the optional on-VM Caddy ingress
+# Copy into INGRESS_CERTS_DIR and restart only the optional on-VM Caddy ingress
+cp server.key server.crt "${INGRESS_CERTS_DIR}/"
 docker compose --env-file stack/.env -f stack/compose.yaml -f stack/compose.ingress.yaml \
-  exec ingress caddy reload --config /etc/caddy/Caddyfile
+  restart ingress
 ```
 
 - **Outbound Root CA / SSL inspection:** Wire your internal Root CA into host/node and container truststores if LDAPS/IdP, internal container registries, or an outbound TLS proxy use internal PKI ([custom CA trust matrix](/docs/operations.md#enterprise-ca-trust-and-corporate-egress-proxies))

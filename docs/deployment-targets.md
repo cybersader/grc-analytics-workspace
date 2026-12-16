@@ -1,6 +1,6 @@
 ---
 title: Deployment targets and VM sizing
-description: Running the stack on one dedicated Linux VM across VMware vSphere, Proxmox VE, Nutanix AHV and TrueNAS, plus Linux distribution floors and Kubernetes deferral.
+description: Running the stack on one dedicated Linux VM across VMware vSphere, Proxmox VE, Nutanix AHV and TrueNAS, plus Linux distribution floors and a pointer to the plain-YAML Kubernetes path.
 tags:
   - deployment
   - infrastructure
@@ -8,7 +8,7 @@ tags:
 
 # Deployment targets and VM sizing
 
-Research checked **2026-12-09**. **Deploy the 7-container Compose stack ([stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)) inside one dedicated Linux VM regardless of hypervisor.** That keeps the container runtime, declarative Compose file, and backup/restore unit portable without turning a hypervisor or NAS into an application host. Our turnkey starter uses rootless Podman 5.8+ for strict no-egress notebook isolation, while Docker and Kubernetes shops can run the same OCI images on their existing platform ([runtime choices](/stack/README.md#container-runtime-choices-docker-podman-or-kubernetes)). Hypervisor HA restarts the VM; it does not provide zero-downtime application HA or fix dynamic-kernel [security gates](/docs/security-status.md).
+Research checked **2026-12-09**. **Deploy the 7-container Compose stack ([stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)) inside one dedicated Linux VM regardless of hypervisor** (or use [k8s/README.md](/k8s/README.md) if you already run Kubernetes). That keeps the container runtime, declarative Compose file, and backup/restore unit portable without turning a hypervisor or NAS into an application host. Our optional turnkey single-VM starter uses rootless Podman 5.8+ for strict no-egress notebook isolation, while Docker and Kubernetes shops can run the same OCI images on their existing platform ([runtime choices](/stack/README.md#container-runtime-choices-docker-podman-or-kubernetes)). Hypervisor HA restarts the VM; it does not provide zero-downtime application HA or fix dynamic-kernel [security gates](/docs/security-status.md).
 
 | Platform | Recommended unit | Provisioning mechanism | Resilience boundary |
 |---|---|---|---|
@@ -69,13 +69,6 @@ Run the full stack inside a TrueNAS **Virtual Machine** (zvol storage, `Start on
 
 </details>
 
-<details>
-<summary>Kubernetes (plain YAML + Kustomize, zero Helm)</summary>
-
-Plain, auditable Kubernetes manifests ship in [k8s/README.md](/k8s/README.md) — **no Helm charts and no custom operators required.** Teams can deploy the **Zero-Dockerfile Core** (`PostgreSQL`, `SeaweedFS`, `Metabase`, `Windmill` — 4 untouched stock images in 1 namespace) or enable the optional `marimohub` component (`grc-kernels` namespace, scoped pod/service/exec `Role`, and Calico/Cilium `NetworkPolicy` isolation) with zero container-engine socket mounts. Both namespaces enforce Kubernetes Restricted Pod Security Standards and use standard `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs.
-
-</details>
-
 ## Clean-VM adoption checklist
 
 See the [Enterprise IT and InfoSec handoff](/docs/it-handoff.md) for ticket-ready intake checklists, WAF/edge platform cards, and the portable Day-0 starter files (`stack/bootstrap/cloud-init.yaml`, `scripts/doctor`, `stack/systemd/grc-analytics.service`, and `stack/compose.ingress.yaml`).
@@ -95,6 +88,6 @@ See the [Enterprise IT and InfoSec handoff](/docs/it-handoff.md) for ticket-read
 - **Proxmox VE:** [container guide](https://pve.proxmox.com/pve-docs/chapter-pct.html), [`pct.conf` warnings](https://github.com/proxmox/pve-docs/blob/master/generated/pct.conf.5-opts.adoc), [cloud-init](https://pve.proxmox.com/wiki/Cloud-Init_Support), [HA manager](https://pve.proxmox.com/pve-docs/chapter-ha-manager.html)
 - **Nutanix AHV:** [cloud-init API example](https://www.nutanix.dev/code_samples/create-linux-vm-customised-with-cloud-init/), [AHV admin PDF](https://www.nutanix.com/content/dam/nutanix/documents/certifications/ahv-admin.pdf), [HA best-effort vs reserved](https://next.nutanix.com/how-it-works-22/configuring-ha-in-acropolis-37424)
 - **TrueNAS & security:** [TrueNAS Custom Apps](https://apps.truenas.com/managing-apps/installing-custom-apps/), [25.10 virtualization/bridging](https://www.truenas.com/docs/scale/25.10/gettingstarted/configure/vmandappconfigscale/), [25.10 VMs](https://www.truenas.com/docs/scale/25.10/scaletutorials/virtualmachines/), [developer mode unsupported](https://www.truenas.com/docs/scale/systemsettings/advanced/developermode/), [Docker socket attack surface](https://docs.docker.com/engine/security/)
-- **Backup & Kubernetes:** [PostgreSQL 17 backup](https://www.postgresql.org/docs/17/backup.html), [Windmill Helm](https://www.windmill.dev/docs/advanced/self_host), [marimohub Helm](https://github.com/marimo-team/marimohub/blob/v0.7.3/docs/deploying/helm.md), [SeaweedFS 4.56 Helm](https://github.com/seaweedfs/seaweedfs/tree/4.56/k8s/charts/seaweedfs), [CloudNativePG charts](https://github.com/cloudnative-pg/charts)
+- **Backup & Kubernetes:** [PostgreSQL 17 backup](https://www.postgresql.org/docs/17/backup.html), [Plain-YAML Kubernetes guide](/k8s/README.md) *(upstream Helm charts exist for Windmill, marimohub, SeaweedFS, and CloudNativePG, though not used here)*
 
 </details>

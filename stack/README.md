@@ -8,7 +8,7 @@ tags:
 
 # Setup and operations
 
-Single-Compose blueprint declared in **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** running **7 always-on base containers** (`postgres`, `metabase`, `marimohub`, `signin` Caddy proxy, `seaweedfs`, `windmill-server`, and `windmill-worker`) plus **1 ephemeral `marimo-sandbox` container per active notebook session**. There is **no custom application code**: all images are stock OCI vendor images pinned by digest, and the 4-line [hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) simply follows `marimohub`'s upstream single-host recipe (copying the official `docker` CLI binary into stock `marimohub:0.7.3` plus a 1-line WebSocket `Origin` workaround for `0.7.3`). Windmill starts empty — see [the optional DuckLake example job](examples/windmill/README.md).
+Single-Compose blueprint declared in **[stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml)** running **7 always-on base containers** (`postgres`, `metabase`, `marimohub`, `signin` Caddy proxy, `seaweedfs`, `windmill-server`, and `windmill-worker`) plus **1 ephemeral `marimo-sandbox` container per active notebook session**. There is **no custom application code**: core services use stock OCI vendor images pinned by digest, and [hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) simply follows `marimohub`'s upstream single-host recipe (copying the official `docker` CLI binary into stock `marimohub:0.7.3` plus a WebSocket `Origin` workaround for `0.7.3`). Windmill starts empty — see [the optional DuckLake example job](examples/windmill/README.md).
 
 For enterprise VM rollout (cloud-init bootstrap, `./scripts/doctor` preflight, systemd reboot recovery, internal HTTPS ingress override, and WAF/IT intake sheets), see [Enterprise IT and InfoSec handoff](/docs/it-handoff.md).
 
@@ -16,8 +16,8 @@ For enterprise VM rollout (cloud-init bootstrap, `./scripts/doctor` preflight, s
 
 You do **not** have to adopt Podman across your organization to run this architecture:
 
-- **Docker shops:** All 7 base services are standard OCI images in Compose. Our turnkey `./scripts/quickstart --demo` defaults to rootless Podman only because of one narrow upstream quirk (`marimohub 0.7.3` needs a published kernel port on a no-egress `internal: true` bridge network — see [Docker instead of Podman](#docker-instead-of-podman)). On Docker, drop the two Podman `pasta:` lines and restrict kernel egress with host firewall rules instead of `internal: true`, or omit `marimohub`/`signin` if you only need Metabase + DuckLake + Windmill.
-- **Kubernetes shops:** `marimohub` includes a native Kubernetes compute backend that launches kernel pods directly without Podman or a local container socket (see [deployment targets](/docs/deployment-targets.md)).
+- **Docker shops:** `PostgreSQL`, `SeaweedFS`, `Metabase`, and `Windmill` run cleanly on standard Docker Compose without socket mounts. On a single VM, `marimohub 0.7.3` hits a narrow upstream Docker limitation (`internal: true` bridge ports — see [Docker instead of Podman](#docker-instead-of-podman)), so run notebooks on **Kubernetes** (no engine socket) or the **rootless Podman 5.8+ starter** instead.
+- **Kubernetes shops:** Plain Kubernetes YAML + Kustomize manifests (**zero Helm**) ship in [k8s/README.md](/k8s/README.md) with a Zero-Dockerfile Core plus an optional `marimohub` component that launches native kernel Pods without a container socket.
 - **Turnkey single-VM starter (rootless Podman 5.8+):** Provides out-of-the-box `internal: true` kernel network isolation with `./scripts/quickstart --demo` and `stack/compose.yaml`.
 
 ## Starter prerequisites (turnkey Podman path)
@@ -122,4 +122,4 @@ PostgreSQL runs `init.sql` only against an empty data volume; partial first-star
 
 - **Dynamic kernel limits:** Compose `pids_limit` and `no-new-privileges` do not automatically restrict hub-launched notebook containers; inspect real running kernels before production use.
 - **Notebook separation & socket risk:** `marimohub` receives the dedicated engine socket and `proxy-header` mode assumes trusted authors. Kernels on `grc-stack-kernels` can reach one another and read injected credentials.
-- **Additional acceptance work:** remote HTTPS/WAF ingress, enterprise IdP wiring, clean-VM reboot recovery, and coordinated full-stack disaster restore remain adopter gates. See [security status](/docs/security-status.md), [NOTICE](/NOTICE), and run `./scripts/quickstart --check` for dependency-free static checks.
+- **Additional acceptance work:** remote HTTPS/WAF ingress, enterprise IdP wiring, clean-VM reboot recovery, and coordinated full-stack disaster restore remain adopter gates. See [security status](/docs/security-status.md), [NOTICE](https://github.com/cybersader/grc-analytics-workspace/blob/main/NOTICE), and run `./scripts/quickstart --check` for dependency-free static checks.

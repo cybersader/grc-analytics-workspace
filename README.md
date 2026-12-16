@@ -1,6 +1,6 @@
 ---
 title: GRC Analytics Workspace
-description: A single-host Compose blueprint (7 base containers) for shared GRC analysis using Metabase, marimohub, PostgreSQL, SeaweedFS + DuckLake and Windmill.
+description: Shared dashboards, repeatable GRC checks, and optional Python notebooks. Deploy on one Linux VM (Compose) or Kubernetes (plain YAML, zero Helm).
 cb-publish: true
 slug: index
 ---
@@ -8,7 +8,7 @@ slug: index
 <div class="kb-repo-hero" align="center">
   <img src="docs/assets/grcpp-logo.svg" alt="GRC++" width="96" height="96">
   <h1>GRC Analytics Workspace</h1>
-  <p><strong>A single-host Compose blueprint for shared GRC analysis</strong><br>7 always-on containers (Metabase OSS, marimohub + Caddy, PostgreSQL, SeaweedFS + DuckLake, Windmill CE) plus 1 ephemeral container per active notebook.</p>
+  <p><strong>Shared dashboards, repeatable GRC checks, and optional Python notebooks</strong><br>Deploy on one Linux VM (Compose: 7 base containers + 1 per active notebook) or Kubernetes (plain YAML, zero Helm: 4-image Zero-Dockerfile Core + optional <code>marimohub</code>).</p>
   <p>
     <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml"><img src="https://img.shields.io/badge/Compose-7%20Base%20Containers-055296?style=flat-square&logo=docker&logoColor=white" alt="Compose File: 7 Base Containers"></a>
     <a href="https://cybersader.github.io/grc-analytics-workspace/"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-0865A5?style=flat-square&logo=githubpages&logoColor=white" alt="Documentation Site"></a>
@@ -20,10 +20,10 @@ slug: index
 
 **Quick jump:** [Compose File (`stack/compose.yaml`)](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | [Kubernetes (Plain YAML, Zero Helm)](k8s/README.md) | [Documentation Site](https://cybersader.github.io/grc-analytics-workspace/) | [Full-Screen Diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html) | [Enterprise IT and InfoSec Handoff](docs/it-handoff.md) | [Setup and Operations](stack/README.md)
 
-**Zero custom application code.** Every service runs a stock, digest-pinned upstream OCI vendor image. The only local build file is a 4-line wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile)) following `marimohub`'s upstream single-host recipe (copying the official `docker` CLI binary into stock `marimohub:0.7.3` plus a 1-line WebSocket `Origin` workaround for `0.7.3`); it is only used when running `marimohub` on a single host.
+**Zero custom application code.** Core services (`PostgreSQL`, `Metabase`, `Windmill`, `SeaweedFS`) run untouched, digest-pinned upstream OCI vendor images. Only the optional `marimohub` interactive-notebooks add-on uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/components/marimohub/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/components/marimohub/hub-k8s.Dockerfile) for Kubernetes).
 
 > [!NOTE]
-> **Reference deployment blueprint.** Plain `stack/compose.yaml` starts empty for your own GRC data. Designed to stay **internal-only** (private LAN/subnet, VPN, or internal HTTPS proxy — no public internet exposure required). Before loading sensitive data, review the [security checklist](/docs/security-status.md) and [IT handoff](/docs/it-handoff.md).
+> **Reference deployment blueprint.** Plain `stack/compose.yaml` and `k8s/` start empty for your own GRC data. Designed to stay **internal-only** (private LAN/subnet, VPN, or internal HTTPS proxy — no public internet exposure required). Before loading sensitive data, review the [security checklist](docs/security-status.md) and [IT handoff](docs/it-handoff.md).
 
 ## Architecture
 
@@ -73,13 +73,13 @@ The entire base workspace is declared in one Compose file: **[stack/compose.yaml
 
 This is a **standard OCI Compose stack** — you do **not** have to switch your organization to Podman to adopt the architecture:
 
-- **Docker shops:** All 7 base services run on standard Docker Compose. The only reason our turnkey starter uses Podman is one narrow upstream quirk: `marimohub 0.7.3` requires a published kernel port on a no-egress `internal: true` bridge network, which Podman 5.8+ allows and Docker currently blocks ([Docker notes](stack/README.md#docker-instead-of-podman)). On Docker, adapt the two `pasta:` network lines and enforce kernel egress with host firewall rules instead of `internal: true` (or omit `marimohub`/`signin` if you only need Metabase + DuckLake + Windmill).
+- **Docker shops:** `PostgreSQL`, `SeaweedFS`, `Metabase`, and `Windmill` run cleanly on standard Docker Compose without socket mounts. On a single VM, `marimohub 0.7.3` hits a narrow upstream Docker limitation (Docker blocks published ports on `internal: true` no-egress bridges — see [Docker notes](stack/README.md#docker-instead-of-podman)), so run notebooks on **Kubernetes** (no engine socket) or the **rootless Podman 5.8+ starter** instead.
 - **Kubernetes shops:** Plain Kubernetes YAML + Kustomize overlays (**zero Helm charts**) ship in [k8s/README.md](k8s/README.md) with a **Zero-Dockerfile Core** (`PostgreSQL`, `SeaweedFS`, `Metabase`, `Windmill` — 4 untouched stock images) plus an optional `marimohub` component that spawns native kernel Pods with no container-engine socket.
 - **Turnkey single-VM starter (rootless Podman 5.8+):** Gives strict no-egress `internal: true` kernel isolation out of the box with `./scripts/quickstart --demo`.
 
 ### Clean start (no sample data)
 
-Running Compose directly brings up all 7 base containers with **empty databases and no synthetic data** (see [plain Compose setup](stack/README.md#starting-the-stack) to populate `stack/.env`):
+With the Compose v2 client targeting your provisioned rootless Podman socket (see [plain Compose setup](stack/README.md#starting-the-stack) to populate `stack/.env`), running Compose directly brings up all 7 base containers with **empty databases and no synthetic data**:
 
 ```sh
 docker compose --env-file stack/.env -f stack/compose.yaml up -d --build
@@ -111,4 +111,4 @@ In Metabase, open **Synthetic investigations → Synthetic GRC reviews** (fixed 
 
 Plan around **4 CPU cores, 16 GiB RAM, and 40 GiB free disk** for small examples and one or two notebooks. A fresh-clone Podman quickstart and a 61-check existing-data upgrade passed on synthetic data; a clean-VM reboot and disaster-restore drill plus dynamic-kernel hardening (`pids_limit` and `no-new-privileges`) remain open.
 
-Original code, docs, and diagrams are under the [MIT License](LICENSE); third-party image licenses (including Metabase AGPL and Windmill) are noted in [NOTICE](NOTICE). Never commit real company data to Git or issue reports; see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+Original code, docs, and diagrams are under the [MIT License](https://github.com/cybersader/grc-analytics-workspace/blob/main/LICENSE); third-party image licenses (including Metabase AGPL and Windmill) are noted in [NOTICE](https://github.com/cybersader/grc-analytics-workspace/blob/main/NOTICE). Never commit real company data to Git or issue reports; see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
