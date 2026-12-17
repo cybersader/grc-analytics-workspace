@@ -2,15 +2,21 @@
 #   1. mirror-images        -> Copies all 7 pinned upstream images using skopeo (no Docker-in-Docker)
 #   2. build-marimohub-k8s  -> Builds the small upstream marimohub wrapper adding @kubernetes/client-node (Buildah)
 #
-# Corporate CA & proxy notes:
+# How to use:
+# - Copy this file to `.gitlab-ci.yml` (or set it as your project's custom CI/CD configuration path)
+#   in a GitLab project that contains this repo's `k8s/` directory.
+#
+# Corporate CA, proxy, and runner notes:
 # - Pin SKOPEO_IMAGE and BUILDAH_IMAGE to versions mirrored in your internal registry if runners lack external pulls.
+# - On unprivileged Kubernetes GitLab runners without `/dev/fuse`, set `STORAGE_DRIVER: "vfs"` below.
 # - Set REGISTRY_CERT_DIR to a directory containing your internal Root CA (*.crt) for login, copy, build, and push
 #   (do not disable TLS verification).
 # - Configure HTTP_PROXY / HTTPS_PROXY / NO_PROXY so upstream pulls use the proxy while $CI_REGISTRY bypasses it.
 # - Use the emitted destination digests (image-digests.txt, hub-digests.txt) to pin `digest: sha256:...`
 #   in k8s/overlays/enterprise/kustomization.yaml and MARIMOHUB_COMPUTE_IMAGE in patch-pull-secrets.yaml.
-# - build-marimohub-k8s runs `npm install @kubernetes/client-node@1.4.0`; point NPM_CONFIG_REGISTRY /
-#   NODE_EXTRA_CA_CERTS at your approved internal npm mirror if runners have no direct npmjs.org egress.
+# - build-marimohub-k8s runs `npm install @kubernetes/client-node@1.4.0`. If runners use an internal npm mirror,
+#   set NPM_CONFIG_REGISTRY (URL) and optionally NPM_CA_FILE (path to PEM Root CA on the runner; mounted read-only
+#   only during the build step, never baked into image layers). Keep any npm auth tokens out of build args.
 stages:
   - mirror
   - build
@@ -19,6 +25,8 @@ variables:
   SKOPEO_IMAGE: "quay.io/skopeo/stable:v1.18.0"
   BUILDAH_IMAGE: "quay.io/buildah/stable:v1.39.0"
   TARGET_ARCH: "amd64"
+  # Uncomment on unprivileged Kubernetes runners without /dev/fuse:
+  # STORAGE_DRIVER: "vfs"
 
 mirror-images:
   stage: mirror
@@ -70,10 +78,17 @@ build-marimohub-k8s:
     - printf '%s' "${CI_REGISTRY_PASSWORD}" | buildah login ${CERT_FLAG} -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
     - BASE_REF="$(awk -F= '$1=="marimohub-base"{print $2}' image-digests.txt)"
     - test -n "${BASE_REF}"
-    - buildah bud --isolation chroot ${CERT_FLAG}
-        --build-arg "BASE_IMAGE=${BASE_REF}"
-        -f "${CI_PROJECT_DIR}/k8s/hub-k8s.Dockerfile"
-        -t "${CI_REGISTRY_IMAGE}/marimohub-k8s:0.7.3-k8s1.4.0"
+    - |
+      set -- buildah bud --isolation chroot
+      if [ -n "${REGISTRY_CERT_DIR:-}" ]; then set -- "$@" "--cert-dir=${REGISTRY_CERT_DIR}"; fi
+      if [ -n "${NPM_CONFIG_REGISTRY:-}" ]; then set -- "$@" --build-arg "NPM_CONFIG_REGISTRY=${NPM_CONFIG_REGISTRY}"; fi
+      if [ -n "${NPM_CA_FILE:-}" ]; then
+        set -- "$@" -v "${NPM_CA_FILE}:/tmp/npm-ca.crt:ro" --build-arg "NODE_EXTRA_CA_CERTS=/tmp/npm-ca.crt"
+      fi
+      "$@" \
+        --build-arg "BASE_IMAGE=${BASE_REF}" \
+        -f "${CI_PROJECT_DIR}/k8s/hub-k8s.Dockerfile" \
+        -t "${CI_REGISTRY_IMAGE}/marimohub-k8s:0.7.3-k8s1.4.0" \
         "${CI_PROJECT_DIR}/k8s"
     - buildah push ${CERT_FLAG} --digestfile hub-digest.txt "${CI_REGISTRY_IMAGE}/marimohub-k8s:0.7.3-k8s1.4.0"
     - printf 'marimohub-k8s=%s/marimohub-k8s@%s\n' "${CI_REGISTRY_IMAGE}" "$(cat hub-digest.txt)" > hub-digests.txt

@@ -1,5 +1,7 @@
 # Worked TLS Ingress example for Traefik (explicit websecure + router.tls activation).
-# Using NGINX Ingress? Swap ingressClassName and annotations. Using Gateway API? Replace with HTTPRoute.
+# Confirm your real IngressClass (`kubectl get ingressclass`, e.g. traefik or kommander-traefik)
+# and Traefik CRD group (`traefik.io/v1alpha1`) before applying.
+# Using NGINX Ingress? Replace ingressClassName and annotations. Using Gateway API? Replace with HTTPRoute.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -10,6 +12,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.tls: "true"
     traefik.ingress.kubernetes.io/router.middlewares: grc-analytics-strip-identity-headers@kubernetescrd
 spec:
+  ingressClassName: REPLACE_WITH_INGRESS_CLASS
   tls:
     - hosts:
         - metabase.grc.internal.example

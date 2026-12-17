@@ -13,6 +13,9 @@
 :28082 {
 	basic_auth {
 		{$HUB_ADMIN_USER} {$HUB_ADMIN_HASH}
+		# Single-operator starter login (2 kernels max per user).
+		# Add one "<username> <bcrypt-hash>" line per named analyst for multi-user basic auth,
+		# or replace this sidecar with native marimohub OIDC (see k8s/README.md).
 	}
 	reverse_proxy 127.0.0.1:28083 {
 		header_up X-Forwarded-Email {http.auth.user.id}@{$HUB_EMAIL_DOMAIN}

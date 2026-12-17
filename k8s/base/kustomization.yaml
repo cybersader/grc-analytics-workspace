@@ -41,6 +41,3 @@ configMapGenerator:
       - WINDMILL_BASE_URL=https://windmill.grc.local
       - HUB_ADMIN_USER=operator
       - HUB_EMAIL_DOMAIN=example.test
-
-generatorOptions:
-  disableNameSuffixHash: true

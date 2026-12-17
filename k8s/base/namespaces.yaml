@@ -19,3 +19,19 @@ metadata:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
+---
+# Cap total dynamic notebook kernels on shared clusters (tune for team size).
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: grc-kernels-quota
+  namespace: grc-kernels
+  labels:
+    app.kubernetes.io/part-of: grc-analytics-workspace
+spec:
+  hard:
+    pods: "20"
+    requests.cpu: "10"
+    requests.memory: 10Gi
+    limits.cpu: "20"
+    limits.memory: 20Gi

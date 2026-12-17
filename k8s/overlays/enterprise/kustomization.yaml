@@ -6,10 +6,10 @@ kind: Kustomization
 # Works on EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s.
 #
 # Before applying:
-# 1. Replace registry.internal.example/grc-analytics with your private registry path and replace
-#    `newTag` with your mirrored destination `digest: sha256:...` (plus MARIMOHUB_COMPUTE_IMAGE
-#    in patch-pull-secrets.yaml).
-# 2. Replace REPLACE_WITH_STORAGE_CLASS in patch-storage.yaml and hostnames in patch-ingress-tls.yaml.
+# 1. Replace registry.internal.example/grc-analytics and each REPLACE_WITH_MIRRORED_DIGEST
+#    below (plus MARIMOHUB_COMPUTE_IMAGE in patch-pull-secrets.yaml) with your mirrored digests.
+# 2. Replace REPLACE_WITH_STORAGE_CLASS in patch-storage.yaml, REPLACE_WITH_INGRESS_CLASS and
+#    hostnames in patch-ingress-tls.yaml, and matching URLs in grc-urls below.
 # 3. Create namespaces and Secrets (see k8s/README.md).
 #
 # Emit one flat plain-YAML manifest (zero Kustomize needed on the cluster):
@@ -25,22 +25,22 @@ patches:
 images:
   - name: docker.io/library/postgres
     newName: registry.internal.example/grc-analytics/postgres
-    newTag: 17.12-alpine
+    digest: sha256:REPLACE_WITH_MIRRORED_DIGEST
   - name: docker.io/metabase/metabase
     newName: registry.internal.example/grc-analytics/metabase
-    newTag: v0.65.8.1
+    digest: sha256:REPLACE_WITH_MIRRORED_DIGEST
   - name: docker.io/chrislusf/seaweedfs
     newName: registry.internal.example/grc-analytics/seaweedfs
-    newTag: "4.56"
+    digest: sha256:REPLACE_WITH_MIRRORED_DIGEST
   - name: ghcr.io/windmill-labs/windmill
     newName: registry.internal.example/grc-analytics/windmill
-    newTag: 1.905.0
+    digest: sha256:REPLACE_WITH_MIRRORED_DIGEST
   - name: docker.io/library/caddy
     newName: registry.internal.example/grc-analytics/caddy
-    newTag: 2.11.9
+    digest: sha256:REPLACE_WITH_MIRRORED_DIGEST
   - name: grc-stack-hub-k8s
     newName: registry.internal.example/grc-analytics/marimohub-k8s
-    newTag: 0.7.3-k8s1.4.0
+    digest: sha256:REPLACE_WITH_MIRRORED_DIGEST
 
 configMapGenerator:
   - name: grc-urls
@@ -52,6 +52,3 @@ configMapGenerator:
       - WINDMILL_BASE_URL=https://windmill.grc.internal.example
       - HUB_ADMIN_USER=operator
       - HUB_EMAIL_DOMAIN=internal.example
-
-generatorOptions:
-  disableNameSuffixHash: true

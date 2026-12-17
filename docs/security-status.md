@@ -13,9 +13,9 @@ tags:
 **Reference deployment blueprint.** Plain Compose and `k8s/` start empty for real GRC data; before loading sensitive production data or opening shared access, configure your organization's HTTPS/WAF ingress, SSO, backup/restore verification, and the open hardening checks below.
 
 > [!NOTE]
-> **Kubernetes path ([k8s/README.md](/k8s/README.md#local-lab-scope-not-a-target-cluster-guarantee)):** No container-engine socket is mounted (kernels run as native Pods in `grc-kernels`). Both namespaces enforce Kubernetes Restricted Pod Security Standards (`runAsNonRoot: true`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`), and `NetworkPolicy` restricts kernel egress to cluster DNS + `postgres:5432`. Still open on your target cluster: cluster admission/quotas, CSI cross-node PVC reattach, CRI-O/SELinux behavior, and peer-kernel credential boundaries.
+> **Kubernetes path ([k8s/README.md](/k8s/README.md#local-lab-scope-not-a-target-cluster-guarantee)):** No container-engine socket is mounted (kernels run as native Pods in `grc-kernels` with a `ResourceQuota`). Both namespaces enforce Kubernetes Restricted Pod Security Standards (`runAsNonRoot: true`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`), `NetworkPolicy` restricts kernel egress to cluster DNS + `postgres:5432` and SeaweedFS ingress strictly to `windmill-worker` on S3 port `8333`, and `pg_hba.conf` rejects off-pod `postgres` superuser logins. Note that the Compose-specific `pg_hba.conf` per-network rules and `pids_limit` notes below apply to single-VM Compose; on Kubernetes, claim first-run admin logins over `kubectl port-forward` before opening Ingress, and validate CSI cross-node PVC reattach, CRI-O/SELinux behavior, corporate CA trust, and peer-kernel credential boundaries on your target cluster.
 
-## Configured safeguards
+## Configured safeguards (single-VM Compose baseline)
 
 - **Loopback & DB isolation:** Published ports bind to `127.0.0.1`; PostgreSQL and raw `marimohub` are unexposed. Metabase uses read-only `casebook_reader`, and notebooks use `analyst_sandbox_writer` in a separate schema.
 - **Static container limits:** Declared Compose services apply CPU, memory, `pids_limit`, and `no-new-privileges` (capability exceptions are limited to startup needs).

@@ -17,7 +17,7 @@ tags:
 
 - **Two supported deployment paths:** **Single Linux VM** (Compose) or **Kubernetes** (plain YAML + Kustomize, **zero Helm charts**)
 - **Upstream `marimohub` wrapper:** Every service uses stock vendor images unchanged except `marimohub`, which uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/hub-k8s.Dockerfile) for Kubernetes) — not custom application software
-- **Enterprise-friendly:** Skip Caddy when fronting with your existing LB/WAF/Ingress + corporate OIDC; all manifests are standard Compose or Kubernetes YAML so individual services can still be customized or omitted if needed
+- **Enterprise-friendly:** Skip Caddy when fronting with your existing LB/WAF/Ingress + corporate OIDC (on Kubernetes, follow the atomic [OIDC cutover steps](/k8s/README.md#switching-marimohub-to-corporate-oidc) so `marimohub`'s bind address and Service port switch cleanly); all manifests are standard Compose or Kubernetes YAML so individual services can still be customized or omitted if needed
 
 ## Pick your deployment path
 
@@ -40,8 +40,9 @@ tags:
 
 *Works on any standard Kubernetes cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s).*
 
-- **Full stack in one Kustomize environment overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** Environment-specific patch folder layered on top of `k8s/base/` for 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs, 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
-- **Action checklist & copy-paste commands:** Follow the [Kubernetes 5-step IT deployment checklist](/k8s/README.md#5-step-it-deployment-checklist) (includes copy-pasteable `kubectl` Secrets, Kustomize image-digest pinning, and `kubectl kustomize` flat-YAML export)
+- **Full stack in one Kustomize environment overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** Environment-specific patch folder layered on top of `k8s/base/` for 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs (`55 GiB` total), 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels` with `ResourceQuota`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
+- **Baseline sizing:** `~1.3 CPU` / `2.1 GiB RAM` requests (`~10.5 CPU` / `7.5 GiB` limits across steady workloads) + `1 CPU` / `1 GiB` per active notebook kernel
+- **Preflight & copy-paste deployment checklist:** Follow [k8s/README.md](/k8s/README.md#it-deployment-checklist-preflight-and-5-steps) (starts with a 5-minute `IngressClass` + `StorageClass` preflight, then image-digest pinning, `kubectl` Secrets, first-run lock-down over `port-forward`, and flat-YAML export)
 
 ### Identity / SSO *(optional, both paths)*
 
