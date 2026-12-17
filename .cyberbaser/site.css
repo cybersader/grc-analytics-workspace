@@ -5,7 +5,13 @@
   --grc-brand-mid: #0865a5;
   --grc-brand-light: #599bd9;
   --secondary: #0865a5;
-  --tertiary: #599bd9;
+  --tertiary: #055296;
+  --grc-muted: color-mix(in srgb, var(--darkgray) 35%, var(--gray));
+  --grc-callout-note: color-mix(in srgb, var(--grc-brand) 45%, var(--gray));
+  --grc-callout-tip: #0f6e66;
+  --grc-callout-important: var(--grc-brand);
+  --grc-callout-warning: #9a4307;
+  --grc-callout-caution: #b91c1c;
 }
 
 :root[saved-theme="dark"] {
@@ -14,6 +20,12 @@
   --grc-brand-light: #93c5fd;
   --secondary: #74b2eb;
   --tertiary: #93c5fd;
+  --grc-muted: color-mix(in srgb, var(--darkgray) 35%, var(--gray));
+  --grc-callout-note: color-mix(in srgb, var(--grc-brand-light) 55%, var(--gray));
+  --grc-callout-tip: #34d399;
+  --grc-callout-important: var(--grc-brand-mid);
+  --grc-callout-warning: #fbbf24;
+  --grc-callout-caution: #f87171;
 }
 
 /* Quartz renders the page title from frontmatter `title:`; hide duplicate leading Markdown H1s and the GitHub-only hero logo/title. */
@@ -106,47 +118,250 @@ article picture img {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
+/* 1. Chapter and step rhythm (whitespace first, whisper hairline second). */
+article.popover-hint > h2 {
+  margin-top: 2.3rem;
+  margin-bottom: 0.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid color-mix(in srgb, var(--lightgray) 75%, transparent);
+}
+
+article.popover-hint > h2:first-of-type {
+  margin-top: 1.5rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+article.popover-hint h3 {
+  margin-top: 1.7rem;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+article.popover-hint h4 {
+  margin-top: 1.15rem;
+  margin-bottom: 0.35rem;
+}
+
+/* List scannability: gentle separation and crisp action-lead stems. */
+article.popover-hint :is(ul, ol) > li + li {
+  margin-top: 0.4rem;
+}
+
+article.popover-hint li > :is(ul, ol) {
+  margin-top: 0.3rem;
+  margin-bottom: 0.2rem;
+}
+
+article.popover-hint li > strong:first-child {
+  color: var(--dark);
+}
+
+/* Crisp inline code pills; keep fenced pre blocks clean. */
+article.popover-hint :not(pre) > code {
+  padding: 0.12em 0.36em;
+  border-radius: 5px;
+  font-size: 0.875em;
+  background: color-mix(in srgb, var(--lightgray) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lightgray) 80%, transparent);
+}
+
+article.popover-hint pre {
+  margin: 0.85rem 0 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--lightgray);
+}
+
+/* 2. Restrained, tiered GFM callouts (WCAG AA contrast in light and dark). */
+article.popover-hint blockquote.callout {
+  --grc-callout-accent: var(--grc-callout-note);
+  --grc-callout-tint: 0%;
+  --color: var(--grc-callout-accent);
+  --border: var(--lightgray);
+  --bg: transparent;
+  margin: 1.1rem 0;
+  padding: 0.7rem 1rem 0.75rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--grc-callout-accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--darkgray);
+}
+
+/* NOTE stays visually quiet as Tier-3 context; WARNING and CAUTION stand out as Tier-1 stop-signs. */
+article.popover-hint blockquote.callout[data-callout="note"] {
+  --grc-callout-accent: var(--grc-callout-note);
+  --border: var(--lightgray);
+  --bg: color-mix(in srgb, var(--lightgray) 16%, transparent);
+}
+
+article.popover-hint blockquote.callout[data-callout="tip"] {
+  --grc-callout-accent: var(--grc-callout-tip);
+  --border: color-mix(in srgb, var(--grc-callout-tip) 25%, var(--lightgray));
+  --bg: color-mix(in srgb, var(--grc-callout-tip) 5%, transparent);
+}
+
+article.popover-hint blockquote.callout[data-callout="important"] {
+  --grc-callout-accent: var(--grc-callout-important);
+  --border: color-mix(in srgb, var(--grc-callout-important) 28%, var(--lightgray));
+  --bg: color-mix(in srgb, var(--grc-callout-important) 6%, transparent);
+}
+
+article.popover-hint blockquote.callout[data-callout="warning"] {
+  --grc-callout-accent: var(--grc-callout-warning);
+  --border: color-mix(in srgb, var(--grc-callout-warning) 30%, var(--lightgray));
+  --bg: color-mix(in srgb, var(--grc-callout-warning) 7%, transparent);
+}
+
+article.popover-hint blockquote.callout[data-callout="caution"] {
+  --grc-callout-accent: var(--grc-callout-caution);
+  --border: color-mix(in srgb, var(--grc-callout-caution) 30%, var(--lightgray));
+  --bg: color-mix(in srgb, var(--grc-callout-caution) 7%, transparent);
+}
+
+:root[saved-theme="dark"] article.popover-hint blockquote.callout[data-callout="note"] {
+  --bg: color-mix(in srgb, var(--lightgray) 22%, transparent);
+}
+
+:root[saved-theme="dark"] article.popover-hint blockquote.callout[data-callout="important"] {
+  --bg: color-mix(in srgb, var(--grc-callout-important) 10%, transparent);
+}
+
+:root[saved-theme="dark"] article.popover-hint blockquote.callout[data-callout="warning"],
+:root[saved-theme="dark"] article.popover-hint blockquote.callout[data-callout="caution"] {
+  --bg: color-mix(in srgb, var(--grc-callout-accent) 12%, transparent);
+}
+
+article.popover-hint blockquote.callout .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0;
+  color: var(--grc-callout-accent);
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  background: transparent;
+}
+
+article.popover-hint blockquote.callout .callout-content {
+  margin-top: 0.35rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--darkgray);
+}
+
+article.popover-hint blockquote.callout[data-callout="note"] .callout-content {
+  color: var(--grc-muted);
+}
+
+article.popover-hint blockquote.callout .callout-content > :first-child {
+  margin-top: 0;
+}
+
+article.popover-hint blockquote.callout .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+article.popover-hint blockquote.callout strong {
+  color: var(--dark);
+}
+
+/* 3. Safe muted Tier-3 styling: plain Markdown blockquotes (author-intentional quiet asides). */
+article.popover-hint blockquote:not(.callout) {
+  margin: 0.65rem 0 1rem;
+  padding: 0.15rem 0 0.15rem 0.9rem;
+  border: 0;
+  border-left: 2px solid var(--lightgray);
+  background: transparent;
+  color: var(--grc-muted);
+  font-size: 0.935rem;
+  line-height: 1.55;
+}
+
+article.popover-hint blockquote:not(.callout) > :first-child {
+  margin-top: 0;
+}
+
+article.popover-hint blockquote:not(.callout) > :last-child {
+  margin-bottom: 0;
+}
+
+article.popover-hint blockquote:not(.callout) strong {
+  color: var(--darkgray);
+  font-weight: 600;
+}
+
 /* Keep wide comparison tables readable inside the prose column without horizontal overflow. */
 .table-container {
   overflow-x: auto;
 }
 
-article table {
+article.popover-hint table {
   border-collapse: collapse;
   width: 100%;
+  font-size: 0.925rem;
+  line-height: 1.5;
 }
 
-article table th {
+article.popover-hint table th {
   background: color-mix(in srgb, var(--grc-brand-light) 10%, transparent);
   border-bottom: 2px solid color-mix(in srgb, var(--grc-brand) 35%, var(--lightgray));
   font-weight: 650;
-}
-
-article table td,
-article table th {
-  padding: 0.55rem 0.75rem;
-}
-
-/* Style collapsible reference sections cleanly. */
-article details {
-  border: 1px solid var(--lightgray);
-  border-radius: 8px;
-  padding: 0.65rem 0.95rem;
-  margin: 1rem 0;
-  background: color-mix(in srgb, var(--lightgray) 22%, transparent);
-}
-
-article details > summary {
-  cursor: pointer;
-  font-weight: 600;
+  text-align: left;
   color: var(--dark);
 }
 
-article details[open] > summary {
-  margin-bottom: 0.65rem;
+article.popover-hint table td,
+article.popover-hint table th {
+  padding: 0.55rem 0.75rem;
+  vertical-align: top;
 }
 
-article details > *:last-child {
+article.popover-hint table tbody tr {
+  border-bottom: 1px solid color-mix(in srgb, var(--lightgray) 80%, transparent);
+}
+
+article.popover-hint table td:first-child strong {
+  color: var(--dark);
+}
+
+/* Style collapsible reference sections cleanly (keep expanded content clearly legible). */
+article.popover-hint details {
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  padding: 0.65rem 0.95rem;
+  margin: 0.95rem 0;
+  background: color-mix(in srgb, var(--lightgray) 20%, transparent);
+  color: var(--grc-muted);
+  font-size: 0.935rem;
+  line-height: 1.55;
+}
+
+article.popover-hint details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--dark);
+}
+
+article.popover-hint details > summary:hover {
+  color: var(--grc-brand);
+}
+
+article.popover-hint details[open] > summary {
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--lightgray) 80%, transparent);
+}
+
+article.popover-hint details :is(strong, th),
+article.popover-hint details :not(pre) > code {
+  color: var(--darkgray);
+}
+
+article.popover-hint details > *:last-child {
   margin-bottom: 0;
 }
 

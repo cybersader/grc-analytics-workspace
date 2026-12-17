@@ -49,7 +49,10 @@ Keep Podman's default storage path under `~/.local/share/containers/storage`: cu
 
 ### Docker instead of Podman
 
-**Rootless Docker 29.7.2 booted all seven services and passed 48 data/sign-in checks, but notebooks failed (503):** Docker does not publish ports for `internal: true` bridge networks, while pinned `marimohub` requires a published kernel port ([Moby #53256](https://github.com/moby/moby/discussions/53256), [hub compute](https://github.com/marimo-team/marimohub/blob/v0.7.3/packages/compute-container/src/index.ts)). Never remove `internal: true` or mount a shared/rootful Docker socket. `./scripts/quickstart` stays Podman-only.
+Rootless Docker 29.7.2 booted all seven services and passed 48 data/sign-in checks, but notebooks failed (503): Docker does not publish ports for `internal: true` bridge networks, while pinned `marimohub` requires a published kernel port ([Moby #53256](https://github.com/moby/moby/discussions/53256), [hub compute](https://github.com/marimo-team/marimohub/blob/v0.7.3/packages/compute-container/src/index.ts)). `./scripts/quickstart` stays Podman-only.
+
+> [!CAUTION]
+> **Never remove `internal: true` from `grc-stack-kernels` or mount a shared/rootful Docker socket** to work around Docker's bridge limit. Use Kubernetes (no engine socket) or the dedicated rootless Podman starter instead.
 
 <details>
 <summary>Docker setup and hardening details</summary>
@@ -85,20 +88,17 @@ docker compose --env-file stack/.env -f stack/compose.yaml down
 
 Named volumes and `stack/.env` persist across `down`/`up`. Do not delete volumes to rotate credentials.
 
+### Plain Compose with manual app setup (clean start, no demo data)
+
+1. Copy `stack/.env.example` to `stack/.env` (`chmod 600`) and populate every blank secret (hex for DB/S3 passwords, 64-hex `MB_ENCRYPTION_SECRET_KEY`, 32-byte base64 `MARIMOHUB_SECRETS_KEK`, 64-hex `MARIMOHUB_AUTH_SESSION_SECRET`, and interactive `caddy hash-password` bcrypt hash wrapped in single quotes). Ensure `chmod 0644 stack/init.sql stack/pg_hba.conf stack/Caddyfile stack/seaweedfs-s3.json`.
+2. Export `DOCKER_BUILDKIT=0` and `COMPOSE_BAKE=false` for Podman's build endpoint, then run `docker compose --env-file stack/.env -f stack/compose.yaml up -d --build`.
+3. **Metabase:** Complete setup UI connecting to PostgreSQL host `postgres`, database `reporting`, user `casebook_reader`, schemas `casebook` and `analyst_sandbox`.
+4. **marimohub:** Sign in via `HUB_ADMIN_USER`, add named `Caddyfile` hashes (or switch to OIDC) before sharing, and configure encrypted DB integrations with restricted credentials (never admin logins).
+5. **Windmill:** Sign in as `admin@windmill.dev` / `changeme` and rotate the password immediately. Keep Windmill authoring strictly administrator-only (no job sandboxing).
+
 ### If the first start fails
 
-PostgreSQL runs `init.sql` only against an empty data volume; partial first-start failures skip initialization on restart. Check `.local-stack/failed-start.log`, fix the cause, and either wipe disposable demo volumes (`docker compose --env-file stack/.env -f stack/compose.yaml down --volumes`) and rerun quickstart, or restore/apply missing `init.sql` statements manually when keeping real data.
-
-<details>
-<summary>Plain Compose with manual app setup (without quickstart)</summary>
-
-1. Copy `stack/.env.example` to `stack/.env` (`0600`) and populate unique secrets (URL-safe DB passwords, hub session secret, 32-byte base64 hub KEK, 64-hex Metabase encryption key, and `caddy hash-password` bcrypt hash in single quotes). Ensure `chmod 0644 stack/init.sql stack/pg_hba.conf stack/Caddyfile stack/seaweedfs-s3.json`.
-2. Export `DOCKER_BUILDKIT=0` and `COMPOSE_BAKE=false` for Podman's build endpoint, then run `docker compose --env-file stack/.env -f stack/compose.yaml up -d --build`.
-3. **Metabase:** complete setup UI connecting to PostgreSQL host `postgres`, database `reporting`, user `casebook_reader`, schemas `casebook` and `analyst_sandbox`.
-4. **marimohub:** sign in via `HUB_ADMIN_USER`, add named `Caddyfile` hashes before sharing, and configure encrypted DB integrations with restricted credentials (never admin logins).
-5. **Windmill:** log in as `admin@windmill.dev` / `changeme` and rotate the password immediately. Do not allow untrusted job authors (no job sandboxing).
-
-</details>
+PostgreSQL runs `init.sql` only against an empty data volume; partial first-start failures skip initialization on restart. Check `.local-stack/failed-start.log`, fix the cause, and restore/apply missing `init.sql` statements manually when keeping real data. For **disposable demo volumes only**, wipe and rerun quickstart with `docker compose --env-file stack/.env -f stack/compose.yaml down --volumes`.
 
 ## Identity and patching
 

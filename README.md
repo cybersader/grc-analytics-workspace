@@ -53,7 +53,12 @@ The entire base workspace is declared in one Compose file: **[stack/compose.yaml
 
 **How teams access it (zero public exposure required):** Base app ports bind to `127.0.0.1` as a fail-safe so nothing opens on the network until you choose your access path — a **private LAN/VLAN subnet**, **corporate or mesh VPN**, your existing **internal reverse proxy / LB / WAF**, or the optional [on-VM Caddy HTTPS override](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml). No public internet exposure or external WAF is required (see [IT & InfoSec handoff](docs/it-handoff.md#edge-reverse-proxy-and-waf-rules-every-platform)).
 
-**Why Caddy is included (and when enterprises drop it):** You do **not** need Caddy for external HTTPS ingress if you already run F5, NetScaler, ALB, Application Gateway, NGINX, Traefik, Cloudflare, or Zscaler. Inside the base stack, `signin` is a tiny lightweight Go reverse proxy (Caddy, 128 MB cap) acting purely as a single-operator local sign-in shim because `marimohub` has no built-in local password screen. Once you wire `marimohub` directly to your corporate OIDC IdP (Entra ID, Okta, or Keycloak) and switch its listener/port cleanly ([Compose example](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.enterprise.example.yaml) or [Kubernetes OIDC cutover](k8s/README.md#switching-marimohub-to-corporate-oidc)), you can remove the `signin` container completely (6 base containers total).
+<details>
+<summary>Why Caddy is included (and when enterprises drop it)</summary>
+
+You do **not** need Caddy for external HTTPS ingress if you already run F5, NetScaler, ALB, Application Gateway, NGINX, Traefik, Cloudflare, or Zscaler. Inside the base stack, `signin` is a tiny lightweight Go reverse proxy (Caddy, 128 MB cap) acting purely as a single-operator local sign-in shim because `marimohub` has no built-in local password screen. Once you wire `marimohub` directly to your corporate OIDC IdP (Entra ID, Okta, or Keycloak) and switch its listener/port cleanly ([Compose example](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.enterprise.example.yaml) or [Kubernetes OIDC cutover](k8s/README.md#switching-marimohub-to-corporate-oidc)), you can remove the `signin` container completely (6 base containers total).
+
+</details>
 
 **Optional Compose overrides (off by default):**
 - **On-VM HTTPS ingress (+1 container):** [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) adds one Caddy TLS container (skip if terminating TLS at your existing LB/WAF).
@@ -101,7 +106,7 @@ To evaluate the workspace with fictional GRC records and a pre-seeded Metabase d
 | marimohub | `http://127.0.0.1:28082` | `operator` |
 | Windmill | `http://127.0.0.1:28084` | `admin@windmill.dev` |
 
-In shared environments, put HTTPS in front via your existing LB/WAF or [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) rather than exposing those ports directly. Do not share `stack/.env` or reuse demo credentials outside evaluation. Full setup, persistence, and manual Compose steps are in [setup and operations](stack/README.md). To run static validation without containers or downloads, use `./scripts/quickstart --check`.
+In shared environments, put HTTPS in front via your existing LB/WAF or [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) rather than exposing those ports directly. **Never share `stack/.env` or reuse demo credentials outside evaluation.** Full setup, persistence, and manual Compose steps are in [setup and operations](stack/README.md). To run static validation without containers or downloads, use `./scripts/quickstart --check`.
 
 ## First investigation
 

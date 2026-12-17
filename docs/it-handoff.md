@@ -13,11 +13,12 @@ tags:
 
 # Enterprise IT and InfoSec handoff
 
-**No custom application code.** This blueprint wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `marimohub`, `Windmill`, `SeaweedFS`) so GRC teams can run repeatable checks, Python notebooks, and dashboards instead of passing spreadsheets around.
+This blueprint wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `marimohub`, `Windmill`, `SeaweedFS`) so GRC teams run repeatable checks, Python notebooks, and dashboards with zero custom application code.
 
-- **Two supported deployment paths:** **Single Linux VM** (Compose) or **Kubernetes** (plain YAML + Kustomize, **zero Helm charts**)
-- **Upstream `marimohub` wrapper:** Every service uses stock vendor images unchanged except `marimohub`, which uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/hub-k8s.Dockerfile) for Kubernetes) — not custom application software
-- **Enterprise-friendly:** Skip Caddy when fronting with your existing LB/WAF/Ingress + corporate OIDC (on Kubernetes, follow the atomic [OIDC cutover steps](/k8s/README.md#switching-marimohub-to-corporate-oidc) so `marimohub`'s bind address and Service port switch cleanly); all manifests are standard Compose or Kubernetes YAML so individual services can still be customized or omitted if needed
+> Two supported deployment paths: Single Linux VM (Compose) or Kubernetes (plain YAML + Kustomize, zero Helm). Skip Caddy when fronting with your existing LB/WAF/Ingress + corporate OIDC (on Kubernetes, follow the atomic [OIDC cutover steps](/k8s/README.md#switching-marimohub-to-corporate-oidc)).
+
+> [!CAUTION]
+> **Expose only HTTPS (`443/tcp` or `8443/tcp`).** Never expose PostgreSQL (`5432`), SeaweedFS (`8333`), loopback app ports (`28080-28084`), or container-engine sockets directly.
 
 ## Pick your deployment path
 
@@ -26,71 +27,65 @@ tags:
 - **Provision 1 dedicated Linux VM** *(do not share with a hypervisor or NAS app host)*
   - **Sizing:** `4 vCPU`, `16 GiB RAM`, `40+ GiB` dedicated data disk
   - **Runtime:** Rootless Podman 5.8+ (RHEL/AlmaLinux/Rocky 10.2 or Fedora 44) for the turnkey full-stack single-VM starter with `marimohub` (or Docker Compose v2 if omitting `marimohub` on a single host)
-- **Lock down internal ports and sockets**
-  - **Never expose:** `5432` (PostgreSQL), `8333` (SeaweedFS), `28080-28084` (loopback app ports), container engine sockets
-  - **Only expose:** HTTPS (`443/tcp`, or `8443/tcp` behind an LB/edge connector)
 - **Wire image pulls and outbound egress**
   - **Registry mirror:** Point Docker or Podman at your internal mirror (GitLab Registry, Harbor, Artifactory, Nexus, ECR/ACR/GAR) or approved proxy
   - **Direct internet:** Not required once images and packages are mirrored internally
 - **Attach standard Linux ops and backups**
-  - **Patching & scanning:** Enroll in existing OS patching (Satellite, Ansible, Azure Arc, etc.), host vuln agent, and image digest scanning
+  - **Patching and scanning:** Enroll in existing OS patching (Satellite, Ansible, Azure Arc, etc.), host vuln agent, and image digest scanning
   - **Backups:** Schedule coordinated PostgreSQL dumps + volume backups alongside VM snapshots
 
 ### Path 2: Kubernetes (Plain YAML + Kustomize, Zero Helm)
 
-*Works on any standard Kubernetes cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s).*
+> Works on any standard Kubernetes cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s).
 
-- **Full stack in one Kustomize environment overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** Environment-specific patch folder layered on top of pure core Kubernetes `k8s/base/` (no vendor CRDs, no default Ingress) for 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs (`55 GiB` total), 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels` with `ResourceQuota`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
-- **Baseline sizing:** `~1.3 CPU` / `2.1 GiB RAM` requests (`~10.5 CPU` / `7.5 GiB` limits across steady workloads) + `1 CPU` / `1 GiB` per active notebook kernel
-- **Preflight & copy-paste deployment checklist:** Follow [k8s/README.md](/k8s/README.md#it-deployment-checklist-preflight-and-5-steps) (starts with a 5-minute `IngressClass` + `StorageClass` preflight, then image-digest pinning, `kubectl` Secrets, private workload apply + `port-forward` admin lock-down, and explicit TLS Ingress publication)
+- **Start with the 5-minute preflight and deployment checklist:** [k8s/README.md](/k8s/README.md#it-deployment-checklist-preflight-and-5-steps) (covers `IngressClass` + `StorageClass` validation, image-digest pinning, `kubectl` Secrets, private workload apply + `port-forward` admin lock-down, and explicit TLS Ingress publication)
+- **Cluster footprint and overlay** ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise))
+  - **Manifests:** Pure core Kubernetes `k8s/base/` (zero vendor CRDs, zero default Ingress) + 6 steady workloads (7 containers) + 4 `ReadWriteOnce` `volumeMode: Filesystem` PVCs (`55 GiB` total)
+  - **Sizing:** `~1.3 CPU` / `2.1 GiB RAM` requests (`~10.5 CPU` / `7.5 GiB` limits) + `1 CPU` / `1 GiB` per active kernel
+  - **Isolation:** 2 Restricted-PSS namespaces (`grc-analytics`, `grc-kernels` with `ResourceQuota`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernels to DNS + `postgres:5432` (confirm your CNI enforces `NetworkPolicy` and wire internal CA trust for LDAPS/IdP/proxy endpoints)
 
-### Identity / SSO *(both paths)*
+### Identity and SSO (both paths)
 
-- **Private evaluation:** Operator-only access (`127.0.0.1` or `kubectl port-forward`) — never share the single starter login across a team
+- **Private evaluation:** Operator-only access (`127.0.0.1` or `kubectl port-forward`); never share the single starter login across a team
 - **Internal team sharing:** Require HTTPS plus individual named identities (native OIDC, LDAPS, or per-user auth behind your internal proxy)
 - **External access:** Require corporate edge SSO + MFA (Entra App Proxy, Cloudflare Access, `oauth2-proxy`, etc.) — see [identity and offboarding](/docs/identity.md) and the 60-second trust boundary in [security status](/docs/security-status.md)
 
 ## Choose your access model
 
 ### Option A: Internal-only (LAN, private subnet, or VPN)
-*Best for internal GRC teams when no outside access is needed.*
 
-- **Zero public exposure**
-  - No public IP, public DNS, internet-facing firewall holes, or external WAF
-- **Allow internal HTTPS (`443/tcp`) only**
-  - Restrict source IPs to authorized corporate subnets, VLANs, or VPN
-  - Route via private DNS + internal reverse proxy / Kubernetes Ingress, mesh VPN HTTPS proxy, or optional on-VM Caddy ([stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml))
+> Best for internal GRC teams when no outside access is needed.
+
+- **Zero public exposure:** No public IP, public DNS, internet-facing firewall holes, or external WAF
+- **Internal HTTPS only:** Restrict source IPs to authorized corporate subnets, VLANs, or VPN; route via private DNS + internal reverse proxy / Kubernetes Ingress, mesh VPN HTTPS proxy, or optional on-VM Caddy ([stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml))
 
 ### Option B: External or cloud access
-*Use if remote users without VPN, external auditors, cloud agents, or SaaS webhooks need access.*
 
-- **Front the VM or cluster with a corporate edge** *(never expose directly)*
+> Use if remote users without VPN, external auditors, cloud agents, or SaaS webhooks need access.
+
+- **Front with a corporate edge** *(never expose directly)*
   - **WAF / LB:** F5, NetScaler, AWS ALB + WAF, Azure App Gateway, GCP Cloud Armor
   - **Zero-trust / SSE:** Cloudflare Access, Microsoft Entra Private Access, Zscaler Private Access
   - **Inbound:** Allow `443/tcp` (or `8443/tcp`) strictly from the LB or edge connector
 - **Enforce auth at the edge**
   - **Human routes (`metabase`, `notebooks`, `windmill`):** Require corporate SSO + MFA
   - **Cloud agents / SaaS webhooks:** Separate scoped bearer tokens, mTLS, or IP allowlists
-  - **Never expose:** Unauthenticated authoring routes or database ports
-- **Apply the 4 proxy and WAF rules below**
+  - **Apply the 4 proxy and WAF rules below**
 
 ## Edge, reverse-proxy, and WAF rules (every platform)
 
-Applies to **Option B** and any **Option A** deployment fronted by a corporate LB, Kubernetes Ingress, reverse proxy, or WAF:
+Applies to Option B and any Option A deployment fronted by a corporate LB, Kubernetes Ingress, reverse proxy, or WAF:
 
-1. **Preserve WebSockets (`>= 300s` idle timeout)**
-   - Required for `marimohub` notebook kernels (`/proxy/*`) and Windmill live logs
-2. **Raise request header ceiling to `>= 32 KiB`**
-   - Prevents HTTP `431` from large IdP cookies and group claims (the Kubernetes manifests pre-configure `64 KiB` on Metabase, `marimohub`, and Caddy)
-3. **Strip client-supplied identity headers at the edge**
-   - Remove or overwrite `X-Forwarded-Email`, `X-Forwarded-User`, `Remote-User`, and `Remote-Groups`
-4. **Scope WAF SQLi / code-injection exclusions to authenticated authoring paths** *(do not disable WAF globally)*
+1. **Preserve WebSockets (`>= 300s` idle timeout):** Required for `marimohub` notebook kernels (`/proxy/*`) and Windmill live logs
+2. **Raise request header ceiling to `>= 32 KiB`:** Prevents HTTP `431` from large IdP cookies and group claims (Kubernetes manifests pre-configure `64 KiB` on Metabase, `marimohub`, and Caddy)
+3. **Strip client-supplied identity headers at the edge:** Remove or overwrite `X-Forwarded-Email`, `X-Forwarded-User`, `Remote-User`, and `Remote-Groups`
+4. **Scope WAF SQLi / code-injection exclusions to authenticated authoring paths** *(do not disable WAF globally)*:
    - **Metabase:** `POST /api/dataset`
    - **`marimohub`:** `POST /api/v1/projects/*/notebooks*`
    - **Windmill:** `POST /api/w/*/scripts/*`
 
 <details>
-<summary>Platform-specific LB, WAF, and zero-trust settings (F5, NetScaler, AWS, Azure, GCP, Cloudflare, Zscaler, NGINX/Traefik/Caddy)</summary>
+<summary>Platform-specific LB, WAF, and zero-trust settings</summary>
 
 | Platform category | Examples | Key actions |
 |---|---|---|
@@ -101,12 +96,10 @@ Applies to **Option B** and any **Option A** deployment fronted by a corporate L
 
 </details>
 
-## Expandable reference sections
-
-Click only the sections relevant to your team:
+## Reference
 
 <details>
-<summary>Declarative Compose, Kubernetes, and optional Day-0 starter artifacts</summary>
+<summary>Declarative Compose, Kubernetes, and Day-0 starter artifacts</summary>
 
 | Artifact | Scope | Purpose |
 |---|---|---|
@@ -119,7 +112,7 @@ Click only the sections relevant to your team:
 </details>
 
 <details>
-<summary>Certificate handling: 3 realistic paths (LB/WAF/Ingress, internal ACME, or manual ADCS .pfx conversion)</summary>
+<summary>Certificate handling (LB/Ingress, internal ACME, or ADCS .pfx conversion)</summary>
 
 - **Path 1: Terminate TLS at your LB, WAF, Kubernetes Ingress, or zero-trust edge *(lowest toil, most common)***
   - Let F5, NetScaler, ALB, App Gateway, Traefik/NGINX Ingress (`kubernetes.io/tls` Secret / cert-manager), Cloudflare, or Zscaler manage issuance and renewal
@@ -147,7 +140,7 @@ docker compose --env-file stack/.env -f stack/compose.yaml -f stack/compose.ingr
 </details>
 
 <details>
-<summary>Hypervisor, Kubernetes, and cloud platform notes (VMware, Hyper-V, Proxmox, Nutanix, AWS, Azure, GCP)</summary>
+<summary>Hypervisor, Kubernetes, and cloud platform notes</summary>
 
 - **VMware vSphere / vCenter (VM)**
   - Standard enterprise Linux VM with `open-vm-tools` and dedicated `>= 40 GiB` ext4/xfs data VMDK
@@ -168,7 +161,7 @@ docker compose --env-file stack/.env -f stack/compose.yaml -f stack/compose.ingr
 <details>
 <summary>Identity, corporate CA, proxy, registry mirror, and endpoint MDM notes</summary>
 
-- **Directory & IdP *(flexible options, not one rigid recipe)***
+- **Directory and IdP *(flexible options, not one rigid recipe)***
   - Mix and match edge SSO / auth proxies, direct OIDC (`marimohub`, Windmill), LDAPS (Metabase OSS), commercial SAML/OIDC (Metabase Pro/Enterprise), or a broker like Keycloak (`syncMode: FORCE`)
   - See [identity and offboarding](/docs/identity.md) for tested protocol notes and one worked example
 - **Corporate PKI, forward proxy, and registry mirror**
