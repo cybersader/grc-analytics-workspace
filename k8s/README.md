@@ -1,6 +1,6 @@
 ---
 title: Kubernetes deployment (plain YAML, zero Helm)
-description: Plain Kubernetes YAML and Kustomize overlay with copy-pasteable commands for deploying the full GRC Analytics Workspace stack on any standard Kubernetes cluster.
+description: Plain Kubernetes YAML and Kustomize environment overlay (patch folder) with copy-pasteable commands for deploying the full GRC Analytics Workspace stack.
 tags:
   - deployment
   - enterprise
@@ -37,7 +37,7 @@ images:
 
 ### 2. Set your StorageClass, hostnames, and app URLs
 
-Everything to customize lives in [k8s/overlays/enterprise/](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise):
+All cluster-specific settings live in one **Kustomize environment overlay** ([k8s/overlays/enterprise/](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)) — a small patch folder layered onto `k8s/base/` so you only edit your cluster's values without duplicating the base YAML:
 
 - **StorageClass:** Replace `REPLACE_WITH_STORAGE_CLASS` in [patch-storage.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/overlays/enterprise/patch-storage.yaml) with a `ReadWriteOnce` `volumeMode: Filesystem` class.
 - **Ingress & TLS:** Update the 3 hostnames and `secretName` in [patch-ingress-tls.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/overlays/enterprise/patch-ingress-tls.yaml). Ships with worked Traefik v2.10+/v3 rules; swap `ingressClassName`/annotations for NGINX Ingress, or replace `Ingress` with `HTTPRoute` if using Gateway API.

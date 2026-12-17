@@ -40,8 +40,8 @@ tags:
 
 *Works on any standard Kubernetes cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s).*
 
-- **Full stack in one overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs, 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
-- **Action checklist & copy-paste commands:** Follow the [Kubernetes 5-step IT deployment checklist](/k8s/README.md#5-step-it-deployment-checklist) (includes copy-pasteable `kubectl` Secrets, overlay digest pinning, and `kubectl kustomize` flat-YAML export)
+- **Full stack in one Kustomize environment overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** Environment-specific patch folder layered on top of `k8s/base/` for 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs, 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
+- **Action checklist & copy-paste commands:** Follow the [Kubernetes 5-step IT deployment checklist](/k8s/README.md#5-step-it-deployment-checklist) (includes copy-pasteable `kubectl` Secrets, Kustomize image-digest pinning, and `kubectl kustomize` flat-YAML export)
 
 ### Identity / SSO *(optional, both paths)*
 

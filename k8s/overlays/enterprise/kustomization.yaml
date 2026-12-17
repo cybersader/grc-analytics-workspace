@@ -1,7 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# Enterprise Kubernetes overlay for the full GRC Analytics Workspace stack (zero Helm).
+# Enterprise Kustomize environment overlay (cluster-specific patches layered onto k8s/base/)
+# for the full GRC Analytics Workspace stack (zero Helm).
 # Works on EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s.
 #
 # Before applying:
