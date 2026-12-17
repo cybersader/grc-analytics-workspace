@@ -13,7 +13,7 @@ tags:
 **Reference deployment blueprint.** Plain Compose and `k8s/` start empty for real GRC data; before loading sensitive production data or opening shared access, configure your organization's HTTPS/WAF ingress, SSO, backup/restore verification, and the open hardening checks below.
 
 > [!NOTE]
-> **Kubernetes path ([k8s/README.md](/k8s/README.md#local-validation-evidence)):** No container-engine socket is mounted (kernels run as native Pods in `grc-kernels`). Both namespaces enforce Kubernetes Restricted Pod Security Standards (`runAsNonRoot: true`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`), and `NetworkPolicy` restricts kernel egress to cluster DNS + `postgres:5432`. Still open on your target cluster: cluster admission/quotas, CSI cross-node PVC reattach, CRI-O/SELinux behavior, and peer-kernel credential boundaries.
+> **Kubernetes path ([k8s/README.md](/k8s/README.md#local-lab-scope-not-a-target-cluster-guarantee)):** No container-engine socket is mounted (kernels run as native Pods in `grc-kernels`). Both namespaces enforce Kubernetes Restricted Pod Security Standards (`runAsNonRoot: true`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`), and `NetworkPolicy` restricts kernel egress to cluster DNS + `postgres:5432`. Still open on your target cluster: cluster admission/quotas, CSI cross-node PVC reattach, CRI-O/SELinux behavior, and peer-kernel credential boundaries.
 
 ## Configured safeguards
 

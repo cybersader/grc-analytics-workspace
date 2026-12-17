@@ -99,8 +99,8 @@ kubectl -n grc-analytics get pods,pvc,ingress
   - *How you'll know if it's blocked:* The first Python job in Windmill fails right away during dependency locking or execution with a timeout/TLS error reaching `pypi.org` or `extensions.duckdb.org`.
   - *How to fix it:* Point Python package installs (`PIP_INDEX_URL` / `UV_INDEX_URL`) at your internal PyPI mirror (GitLab PyPI, Artifactory, Nexus) or allow proxy egress, and configure proxy/offline staging separately for DuckDB extensions (`extensions.duckdb.org` — see [enterprise operations](/docs/operations.md#enterprise-ca-trust-and-corporate-egress-proxies)).
 
-## Local validation evidence
+## Local lab scope (not a target-cluster guarantee)
 
-Tested locally on a clean-install `k3s` + **Calico `v3.30.0`** + **Traefik `3.6.13` TLS** + custom-CA private registry lab (`72/72` checks passing): Restricted PSS enforced across both namespaces, all 7 steady containers non-root with `CapBnd=0` and exact mirrored digests, HTTP `401` pull rejection without `registry-pull-secret`, `24 KiB` Cookie headers over HTTPS without HTTP `431`, full Windmill -> SeaweedFS -> DuckLake -> PostgreSQL -> Metabase pipeline, live kernel Pod + SQL privilege matrix + `wss://`, and sequential pod-replacement durability across all 6 workloads.
+The manifests above were exercised locally on a **single-node `k3s` (`containerd`) + Calico `v3.30.0` + Traefik `3.6.13` TLS + custom-CA private registry lab** covering: Restricted PSS admission, non-root containers (`CapBnd=0`) pulling strictly via `registry-pull-secret`, `24 KiB` headers over HTTPS, Windmill -> SeaweedFS -> DuckLake -> PostgreSQL -> Metabase execution, live kernel Pod + SQL privilege checks + `wss://`, and single-node pod restarts.
 
-**Still required on your target cluster:** real cluster admission/quotas, CSI `fsGroup` ownership and cross-node PVC detach/reattach, and CRI-O/SELinux runtime behavior.
+**What a local lab does not prove (validate on your real cluster):** multi-node scheduling, real CSI storage driver (`volumeMode: Filesystem`, `fsGroup`, SELinux relabeling, cross-node PVC detach/reattach), CRI-O runtime policies, corporate IdP/SSO wiring, real GitLab CI/registry token scopes, and interactive browser UX across your corporate proxy/WAF.
