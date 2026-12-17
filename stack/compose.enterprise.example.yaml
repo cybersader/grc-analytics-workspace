@@ -31,11 +31,16 @@ services:
     #   - ./enterprise/truststore.jks:/enterprise/truststore.jks:ro,z
 
   marimohub:
+    # When switching to native OIDC and removing the signin Caddy container, also expose
+    # marimohub directly on loopback 28082 -> 28083 and set MARIMOHUB_BIND_HOST: 0.0.0.0
+    # ONLY together with MARIMOHUB_AUTH_BACKEND: oidc (never while proxy-header is active):
+    # ports: !override ['127.0.0.1:28082:28083']
     environment:
       MARIMOHUB_APP_BASE_URL: ${HUB_APP_BASE_URL:-https://notebooks.grc.example.test}
       # --- Direct OIDC (Entra ID, Okta, Ping, Keycloak, etc.) ---
-      # When switching off proxy-header mode, stop/remove the old signin container first.
+      # Stop/remove the old signin container when switching off proxy-header mode.
       # MARIMOHUB_AUTH_BACKEND: oidc
+      # MARIMOHUB_BIND_HOST: 0.0.0.0
       # MARIMOHUB_AUTH_OIDC_ISSUER: ${OIDC_ISSUER:-https://idp.example.test}
       # MARIMOHUB_AUTH_OIDC_CLIENT_ID: ${HUB_OIDC_CLIENT_ID:-grc-notebooks}
       # MARIMOHUB_AUTH_OIDC_CLIENT_SECRET: ${HUB_OIDC_CLIENT_SECRET:?set in stack/.env}

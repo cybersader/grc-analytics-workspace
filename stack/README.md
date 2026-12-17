@@ -120,6 +120,4 @@ PostgreSQL runs `init.sql` only against an empty data volume; partial first-star
 
 ## Open production gates
 
-- **Dynamic kernel limits:** Compose `pids_limit` and `no-new-privileges` do not automatically restrict hub-launched notebook containers; inspect real running kernels before production use.
-- **Notebook separation & socket risk:** `marimohub` receives the dedicated engine socket and `proxy-header` mode assumes trusted authors. Kernels on `grc-stack-kernels` can reach one another and read injected credentials.
-- **Additional acceptance work:** remote HTTPS/WAF ingress, enterprise IdP wiring, clean-VM reboot recovery, and coordinated full-stack disaster restore remain adopter gates. See [security status](/docs/security-status.md), [NOTICE](https://github.com/cybersader/grc-analytics-workspace/blob/main/NOTICE), and run `./scripts/quickstart --check` for dependency-free static checks.
+See the side-by-side Compose vs. Kubernetes trust boundary and open adoption gates in [security status](/docs/security-status.md), third-party image licenses in [NOTICE](https://github.com/cybersader/grc-analytics-workspace/blob/main/NOTICE), and run `./scripts/quickstart --check` for dependency-free static checks.

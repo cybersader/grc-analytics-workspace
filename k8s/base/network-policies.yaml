@@ -58,8 +58,8 @@ spec:
           port: 5432
 ---
 # 2. Restrict internal data planes inside grc-analytics:
-#    - PostgreSQL accepts traffic ONLY from Metabase, Windmill, marimohub, and grc-kernels.
-#    - SeaweedFS accepts traffic ONLY from windmill-worker.
+#    - PostgreSQL accepts traffic ONLY from Metabase, Windmill, and grc-kernels.
+#    - SeaweedFS accepts S3 traffic (8333) ONLY from windmill-worker.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -81,7 +81,6 @@ spec:
                   - metabase
                   - windmill-server
                   - windmill-worker
-                  - marimohub
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: grc-kernels

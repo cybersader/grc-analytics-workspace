@@ -1,6 +1,6 @@
 # Optional basic-auth sign-in sidecar for marimohub proxy-header mode.
 # Trusts cluster-private reverse proxies (Traefik) so X-Forwarded-Proto: https survives,
-# raises max_header_bytes to 64KB for large SSO/IdP cookies, and overwrites identity headers.
+# raises max_header_size to 64KB for large SSO/IdP cookies, and overwrites identity headers.
 {
 	admin off
 	auto_https off

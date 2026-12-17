@@ -13,7 +13,6 @@ resources:
   - marimohub-rbac.yaml
   - marimohub.yaml
   - network-policies.yaml
-  - ingress.yaml
 
 configMapGenerator:
   - name: grc-postgres-config

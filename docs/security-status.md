@@ -1,6 +1,6 @@
 ---
 title: Security status and adoption checklist
-description: Configured safeguards and acceptance evidence required before shared or sensitive use.
+description: 60-second trust boundary, Compose vs. Kubernetes safeguards and open gates, and workspace secret map before shared or sensitive use.
 aliases:
   - security-status
 tags:
@@ -10,29 +10,35 @@ tags:
 
 # Security status and adoption checklist
 
-**Reference deployment blueprint.** Plain Compose and `k8s/` start empty for real GRC data; before loading sensitive production data or opening shared access, configure your organization's HTTPS/WAF ingress, SSO, backup/restore verification, and the open hardening checks below.
+**Reference deployment blueprint.** Plain Compose and `k8s/` start empty for real GRC data. Before granting access to others, know **who can run code** and **which access tier** applies.
 
-> [!NOTE]
-> **Kubernetes path ([k8s/README.md](/k8s/README.md#local-lab-scope-not-a-target-cluster-guarantee)):** No container-engine socket is mounted (kernels run as native Pods in `grc-kernels` with a `ResourceQuota`). Both namespaces enforce Kubernetes Restricted Pod Security Standards (`runAsNonRoot: true`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault`), `NetworkPolicy` restricts kernel egress to cluster DNS + `postgres:5432` and SeaweedFS ingress strictly to `windmill-worker` on S3 port `8333`, and `pg_hba.conf` rejects off-pod `postgres` superuser logins. Note that the Compose-specific `pg_hba.conf` per-network rules and `pids_limit` notes below apply to single-VM Compose; on Kubernetes, claim first-run admin logins over `kubectl port-forward` before opening Ingress, and validate CSI cross-node PVC reattach, CRI-O/SELinux behavior, corporate CA trust, and peer-kernel credential boundaries on your target cluster.
+## The real trust boundary (60-second summary)
 
-## Configured safeguards (single-VM Compose baseline)
+1. **Notebook editors (`marimohub`)** run arbitrary Python with `analyst_sandbox_writer` / `casebook_reader` database access (no access to SeaweedFS, Windmill, or app databases). On Compose, kernels can reach peer kernels; on Kubernetes, `kernels-default-deny` blocks peer-kernel traffic when your CNI enforces `NetworkPolicy`.
+2. **Windmill authors** control the entire data plane on **both** Compose and Kubernetes: job sandboxing (`nsjail`) is disabled, and the worker holds the `windmill` DB login, S3 keys (`lake` bucket), `lake_writer`/`casebook_publisher` secrets, and outbound egress. Keep Windmill authoring strictly administrator-only.
+3. **Host socket boundary:** On single-VM Compose, compromising `marimohub` compromises the dedicated rootless engine socket on that VM. **Kubernetes removes the engine socket completely** (native kernel Pods in `grc-kernels`).
+4. **Access contract (same on both paths):** Never expose PostgreSQL (`5432`) or SeaweedFS (`8333`). Use **operator-only** access for private evaluation (`127.0.0.1` or `kubectl port-forward`), **HTTPS + individual named identities** before sharing internally with a team, and **corporate edge SSO + MFA + WAF** for any external access.
 
-- **Loopback & DB isolation:** Published ports bind to `127.0.0.1`; PostgreSQL and raw `marimohub` are unexposed. Metabase uses read-only `casebook_reader`, and notebooks use `analyst_sandbox_writer` in a separate schema.
-- **Static container limits:** Declared Compose services apply CPU, memory, `pids_limit`, and `no-new-privileges` (capability exceptions are limited to startup needs).
-- **Kernel boundary & engine socket:** Dynamic notebook kernels attach to an internal network whose PostgreSQL `pg_hba.conf` rules restrict them to `reporting`. Apply `stack/containers.conf` before launching the dedicated rootless Podman socket. Only `marimohub` mounts that socket (never mount a host/system engine socket or host project directory into kernels).
-- **Entry proxies & Windmill:** Bundled Caddy authenticates notebook requests and replaces forwarded identity headers. Quickstart rotates Windmill's default password (`changeme`); Windmill jobs run without job sandboxing and must stay administrator-authored.
-- **Lake isolation:** SeaweedFS + DuckLake uses its own `lake_index` PostgreSQL login and bucket-scoped S3 key on an internal `lake` network joined only by the Windmill worker (internal HTTP S3, not for remote storage). Worker egress is needed on first run for Python packages and DuckDB extensions, then cached on `worker-cache`.
+## Trust zones and open gates (Compose vs. Kubernetes)
 
-Rootless containers reduce host blast radius but are **not** a security boundary equivalent to separate VMs.
+| Zone / control | Single-VM Compose (`stack/`) | Kubernetes (`k8s/`) |
+|---|---|---|
+| **External edge** | Loopback-only (`127.0.0.1`) by default; optional [compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) requires explicit `INGRESS_BIND_IP` and TLS certs. | Workloads deploy **without** Ingress first; claim Metabase & Windmill over `port-forward`, then apply [ingress-traefik.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/overlays/enterprise/ingress-traefik.yaml) (or NGINX/Gateway API). |
+| **Web apps & sign-in** | `marimohub` binds loopback behind Caddy `signin` (1 operator login until named users or OIDC); Metabase public sharing & embedding off. | Same loopback + Caddy starter behind `Service/marimohub`, with atomic [OIDC cutover steps](/k8s/README.md#switching-marimohub-to-corporate-oidc); `automountServiceAccountToken: false` everywhere except `marimohub` projected token. |
+| **PostgreSQL & SeaweedFS** | Separate DBs/roles (`init.sql`), `pg_hba.conf` blocks off-container `postgres` superuser logins and restricts kernel subnet to `reporting`; SeaweedFS on internal `lake` network only. | Restricted PSS (`runAsNonRoot`, `drop: [ALL]`), `pg_hba.conf` blocks off-pod `postgres` superuser logins, `NetworkPolicy` limits Postgres ingress to Metabase/Windmill/`grc-kernels` and SeaweedFS (`8333` only) strictly to `windmill-worker`. |
+| **Notebook kernels** | Ephemeral containers on `internal: true` bridge (`stack/containers.conf` sets `pids_limit = 256` and drops caps). **Open:** verify live kernel `pids.max` and `NoNewPrivs` on your host; peer kernels can reach each other. | Ephemeral Pods in `grc-kernels` (Restricted PSS, `allowPrivilegeEscalation: false`, `grc-kernels-quota`, zero SA token, `NetworkPolicy` egress limited to cluster DNS + `postgres:5432`). **Open:** verify CNI policy enforcement on your real cluster. |
+| **Target-env gates before production** | Verify live kernel cgroups/caps, clean-VM reboot recovery, coordinated restore on a blank VM, HTTPS/WAF edge, and corporate IdP offboarding. | Verify real CSI `Filesystem` + `fsGroup` + SELinux cross-node reattach, CRI-O policies, corporate CA/proxy cold-cache jobs, and corporate IdP offboarding (active WebSockets survive suspension — see [identity](/docs/identity.md)). |
 
-## Open adoption gates
+Rootless containers and Pod Security Standards reduce blast radius, but neither is equivalent to separate VMs. Current pinned upstream images still carry package findings and only SeaweedFS is Cosign-verified ([enterprise operations](/docs/operations.md)); apply your organization's registry scanning, vulnerability-exception, and audit policies.
 
-- **Dynamic kernel `pids_limit` and `NoNewPrivs`:** Static Compose limits on `marimohub` do **not** apply to dynamically spawned notebook containers. Inspect live running kernels' cgroups and `NoNewPrivs` status rather than trusting engine defaults.
-- **Kernel-to-kernel & credential scope:** Notebook editors run arbitrary code, can read credentials injected into their own kernel, share `analyst_sandbox`, and can reach peer kernels on the internal network.
-- **Identity revocation & remote edge:** Configure named accounts/IdP, put an HTTPS reverse proxy/WAF in front before remote access (never expose HTTP Basic auth or the engine socket), and test session termination, PATs, active kernels, and open WebSockets.
-- **Lake & backup drills:** Verify anonymous S3 denial, kernel-to-SeaweedFS denial, separate lake/reporting commit failure recovery, and a full coordinated restore onto a blank VM.
-- **Image baseline & operational controls:** [Enterprise operations](/docs/operations.md) documents the 2026-12-09 Trivy scan, SBOMs, Cosign verification, and upgrade drill. Current pinned upstream images still carry critical/high package findings and only SeaweedFS is Cosign-verified; apply your organization's registry, vulnerability-exception, quota, and audit policies.
+## The 13 workspace secrets in 3 buckets
+
+| Bucket | Keys (`stack/.env` or `grc-secrets`) | Handling rule |
+|---|---|---|
+| **Auto-wired app plumbing** | `POSTGRES_PASSWORD`, `MB_DB_PASSWORD`, `WINDMILL_PASSWORD` *(DB password only, not the Windmill UI login)*, `MARIMOHUB_AUTH_SESSION_SECRET`, `HUB_ADMIN_HASH` | Consumed automatically by manifests. Rotate DB passwords via `ALTER ROLE` before restarting pods (`init.sql` runs only on an empty disk). |
+| **Data-plane roles pasted into UIs** | `READER_PASSWORD` (`casebook_reader`), `SANDBOX_PASSWORD` (`analyst_sandbox_writer`), `PUBLISHER_PASSWORD` (`casebook_publisher`), `LAKE_PASSWORD` (`lake_writer`), `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Use hex values so URIs stay URL-safe. Give Metabase only `casebook_reader`, notebooks only `casebook_reader` or `analyst_sandbox_writer`, and Windmill only `lake_writer`/`casebook_publisher`/S3. |
+| **Never-rotate-casually encryption keys** | `MB_ENCRYPTION_SECRET_KEY` (64-hex), `MARIMOHUB_SECRETS_KEK` (32-byte base64) | Back up in your enterprise vault before first use. Losing or casually rotating either key makes stored Metabase or `marimohub` connections unrecoverable. |
 
 ## Minimum acceptance evidence to collect
 
-Record the runtime/image versions, exact commands, and observed results for: unauthorized/anonymous denial checks, restricted DB write checks, live kernel `pids.max` and `NoNewPrivs` inspection, network reachability from inside a kernel, logout/offboarding cutoff, reboot recovery, and isolated backup restoration (keeping secrets and real data out of public issues).
+Record runtime/image versions, exact commands, and observed results for: operator-only first-run lock-down before Ingress publication, anonymous/forged-header denial checks, restricted DB write checks, kernel network reachability, logout/offboarding cutoff (including active WebSockets and PATs), reboot/pod-reschedule recovery, and isolated backup restoration (never commit secrets or real data to Git or issues).

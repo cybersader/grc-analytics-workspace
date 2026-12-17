@@ -40,15 +40,15 @@ tags:
 
 *Works on any standard Kubernetes cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s).*
 
-- **Full stack in one Kustomize environment overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** Environment-specific patch folder layered on top of `k8s/base/` for 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs (`55 GiB` total), 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels` with `ResourceQuota`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
+- **Full stack in one Kustomize environment overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** Environment-specific patch folder layered on top of pure core Kubernetes `k8s/base/` (no vendor CRDs, no default Ingress) for 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs (`55 GiB` total), 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels` with `ResourceQuota`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
 - **Baseline sizing:** `~1.3 CPU` / `2.1 GiB RAM` requests (`~10.5 CPU` / `7.5 GiB` limits across steady workloads) + `1 CPU` / `1 GiB` per active notebook kernel
-- **Preflight & copy-paste deployment checklist:** Follow [k8s/README.md](/k8s/README.md#it-deployment-checklist-preflight-and-5-steps) (starts with a 5-minute `IngressClass` + `StorageClass` preflight, then image-digest pinning, `kubectl` Secrets, first-run lock-down over `port-forward`, and flat-YAML export)
+- **Preflight & copy-paste deployment checklist:** Follow [k8s/README.md](/k8s/README.md#it-deployment-checklist-preflight-and-5-steps) (starts with a 5-minute `IngressClass` + `StorageClass` preflight, then image-digest pinning, `kubectl` Secrets, private workload apply + `port-forward` admin lock-down, and explicit TLS Ingress publication)
 
-### Identity / SSO *(optional, both paths)*
+### Identity / SSO *(both paths)*
 
-- **Private local start:** Built-in app logins on a private network
-- **Edge SSO:** Auth proxy or zero-trust edge (Entra App Proxy, Cloudflare Access, `oauth2-proxy`, etc.)
-- **Native app SSO:** OIDC or proxy-header auth (`marimohub`, Windmill) and LDAPS or commercial SAML/OIDC (Metabase) — see [identity and offboarding](/docs/identity.md)
+- **Private evaluation:** Operator-only access (`127.0.0.1` or `kubectl port-forward`) — never share the single starter login across a team
+- **Internal team sharing:** Require HTTPS plus individual named identities (native OIDC, LDAPS, or per-user auth behind your internal proxy)
+- **External access:** Require corporate edge SSO + MFA (Entra App Proxy, Cloudflare Access, `oauth2-proxy`, etc.) — see [identity and offboarding](/docs/identity.md) and the 60-second trust boundary in [security status](/docs/security-status.md)
 
 ## Choose your access model
 

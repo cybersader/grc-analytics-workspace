@@ -1,5 +1,5 @@
 # Optional internal HTTPS ingress for Metabase, marimohub, and Windmill.
-# Raises max_header_bytes above Caddy 2.11.9's 16 KiB default so large corporate
+# Raises max_header_size above Caddy 2.11.9's 16 KiB default so large corporate
 # IdP cookies/headers do not trigger HTTP 431, strips spoofable identity headers,
 # and preserves WebSocket upgrades for marimohub kernels and Windmill live logs.
 {
@@ -7,7 +7,7 @@
 	auto_https off
 	persist_config off
 	servers :8443 {
-		max_header_bytes 32KB
+		max_header_size 64KB
 	}
 }
 

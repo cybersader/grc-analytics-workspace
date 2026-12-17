@@ -35,7 +35,7 @@ tags:
 
 - **Remaining upstream findings:** PostgreSQL's remaining critical is CVE-2025-68121 in the Go stdlib inside `gosu` (not PostgreSQL itself); Windmill retains five critical package findings (`libxml2`, `linux-libc-dev`, `openssh-client`). Adopters need triage or time-bounded exceptions until upstream images update.
 - **PostgreSQL 17 restore trap:** Pre-upgrade SQL dump restore passed only when restored as the **original bootstrap superuser** (omitting only that role's expected `CREATE ROLE` collision); a different superuser failed `GRANTED BY` role authority checks.
-- **Migration & proxy notes:** Windmill ran five forward migrations cleanly, including **instance-group precedence** (instance groups now supersede same-name workspace-group memberships except `all`; audit group names and OAuth rights before promoting). Caddy 2.11.9's **16 KiB default header limit** was lab-verified (`200 OK` at 15.5 KB `Cookie:`, `431 Request Header Fields Too Large` at 17 KB); filter noisy enterprise group claims or raise `max_header_bytes` if corporate headers exceed 16 KiB.
+- **Migration & proxy notes:** Windmill ran five forward migrations cleanly, including **instance-group precedence** (instance groups now supersede same-name workspace-group memberships except `all`; audit group names and OAuth rights before promoting). Caddy 2.11.9's **16 KiB default header limit** was lab-verified (`200 OK` at 15.5 KB `Cookie:`, `431 Request Header Fields Too Large` at 17 KB); filter noisy enterprise group claims or raise `max_header_size` if corporate headers exceed 16 KiB.
 - **Rollback status:** Not exercised in this run because the upgrade succeeded; coordinated full-stack rollback (DB + SeaweedFS + projects + identity) remains an adoption gate.
 
 <details>

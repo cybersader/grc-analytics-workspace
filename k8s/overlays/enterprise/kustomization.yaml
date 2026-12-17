@@ -8,18 +8,17 @@ kind: Kustomization
 # Before applying:
 # 1. Replace registry.internal.example/grc-analytics and each REPLACE_WITH_MIRRORED_DIGEST
 #    below (plus MARIMOHUB_COMPUTE_IMAGE in patch-pull-secrets.yaml) with your mirrored digests.
-# 2. Replace REPLACE_WITH_STORAGE_CLASS in patch-storage.yaml, REPLACE_WITH_INGRESS_CLASS and
-#    hostnames in patch-ingress-tls.yaml, and matching URLs in grc-urls below.
-# 3. Create namespaces and Secrets (see k8s/README.md).
+# 2. Replace REPLACE_WITH_STORAGE_CLASS in patch-storage.yaml and hostnames in grc-urls below.
+# 3. Create namespaces and Secrets, apply workloads, claim Metabase + Windmill over port-forward,
+#    and THEN apply ingress-traefik.yaml (or your NGINX/Gateway API equivalent; see k8s/README.md).
 #
-# Emit one flat plain-YAML manifest (zero Kustomize needed on the cluster):
+# Emit one flat plain-YAML workload manifest (zero Kustomize needed on the cluster):
 #   kubectl kustomize k8s/overlays/enterprise > grc-analytics-flat.yaml
 resources:
   - ../../base
 
 patches:
   - path: patch-storage.yaml
-  - path: patch-ingress-tls.yaml
   - path: patch-pull-secrets.yaml
 
 images:

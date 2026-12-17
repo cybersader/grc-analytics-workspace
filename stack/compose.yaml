@@ -47,7 +47,7 @@ services:
       MB_DB_USER: metabase_app
       MB_DB_PASS: ${MB_DB_PASSWORD:?set stack/.env}
       MB_ENCRYPTION_SECRET_KEY: ${MB_ENCRYPTION_SECRET_KEY:?set stack/.env}
-      MB_SITE_URL: http://127.0.0.1:28080
+      MB_SITE_URL: ${MB_SITE_URL:-http://127.0.0.1:28080}
       MB_ANON_TRACKING_ENABLED: 'false'
       MB_LOAD_SAMPLE_CONTENT: 'false'
       MB_CHECK_FOR_UPDATES: 'false'
@@ -82,7 +82,7 @@ services:
     environment:
       PORT: '28083'
       MARIMOHUB_BIND_HOST: 127.0.0.1
-      MARIMOHUB_APP_BASE_URL: http://127.0.0.1:28082
+      MARIMOHUB_APP_BASE_URL: ${MARIMOHUB_APP_BASE_URL:-http://127.0.0.1:28082}
       MARIMOHUB_STORAGE_BACKEND: fs
       MARIMOHUB_STORAGE_FS_ROOT: /var/lib/marimohub
       MARIMOHUB_SECRETS_KEK: ${MARIMOHUB_SECRETS_KEK:?set stack/.env}
@@ -170,7 +170,7 @@ services:
     environment:
       DATABASE_URL: postgres://windmill:${WINDMILL_PASSWORD:?use URL-safe password}@postgres/windmill
       MODE: server
-      BASE_URL: http://127.0.0.1:28084
+      BASE_URL: ${WM_BASE_URL:-http://127.0.0.1:28084}
     ports: ['127.0.0.1:28084:8000']
     depends_on:
       postgres: {condition: service_healthy}

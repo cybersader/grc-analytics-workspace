@@ -18,8 +18,13 @@ def main():
     if ENV.is_symlink():
         raise SystemExit('Refusing a symlink at stack/.env.')
     if ENV.exists():
-        if 'REPLACE' in ENV.read_text():
-            raise SystemExit('stack/.env contains placeholders. Configure it or remove the unused template before first start.')
+        text = ENV.read_text()
+        has_blank = any(
+            line.strip() and not line.lstrip().startswith('#') and line.rstrip().endswith('=')
+            for line in text.splitlines()
+        )
+        if 'REPLACE' in text or has_blank:
+            raise SystemExit('stack/.env contains blank or placeholder values. Configure it or remove the unused template before first start.')
         if stat.S_IMODE(ENV.stat().st_mode) & 0o077:
             raise SystemExit('Restrict stack/.env permissions with chmod 600 stack/.env.')
         print('Using existing credentials; no changes made.')

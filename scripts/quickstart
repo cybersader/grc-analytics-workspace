@@ -17,8 +17,30 @@ esac
 case "$mode" in
   --check)
     # Parse only: no engine, containers, downloads or credentials created.
-    STACK_ENGINE_SOCKET=/tmp/grc-example-validation.sock "${compose[@]}" \
-      --env-file stack/.env.example -f stack/compose.yaml config --quiet
+    # 1. Confirm blank stack/.env.example fails closed on Compose interpolation.
+    if STACK_ENGINE_SOCKET=/tmp/grc-example-validation.sock "${compose[@]}" \
+      --env-file stack/.env.example -f stack/compose.yaml config --quiet >/dev/null 2>&1; then
+      printf 'stack/.env.example must fail closed until secrets are populated.\n' >&2
+      exit 1
+    fi
+    # 2. Validate Compose syntax for base + optional HTTPS ingress override with ephemeral check values.
+    env STACK_ENGINE_SOCKET=/tmp/grc-example-validation.sock \
+      POSTGRES_PASSWORD=check MB_DB_PASSWORD=check READER_PASSWORD=check \
+      SANDBOX_PASSWORD=check PUBLISHER_PASSWORD=check WINDMILL_PASSWORD=check \
+      LAKE_PASSWORD=check S3_ACCESS_KEY=check S3_SECRET_KEY=check \
+      MB_ENCRYPTION_SECRET_KEY=check MARIMOHUB_SECRETS_KEK=check \
+      MARIMOHUB_AUTH_SESSION_SECRET=check HUB_ADMIN_HASH=check \
+      "${compose[@]}" -f stack/compose.yaml config --quiet
+    env STACK_ENGINE_SOCKET=/tmp/grc-example-validation.sock \
+      POSTGRES_PASSWORD=check MB_DB_PASSWORD=check READER_PASSWORD=check \
+      SANDBOX_PASSWORD=check PUBLISHER_PASSWORD=check WINDMILL_PASSWORD=check \
+      LAKE_PASSWORD=check S3_ACCESS_KEY=check S3_SECRET_KEY=check \
+      MB_ENCRYPTION_SECRET_KEY=check MARIMOHUB_SECRETS_KEK=check \
+      MARIMOHUB_AUTH_SESSION_SECRET=check HUB_ADMIN_HASH=check \
+      INGRESS_BIND_IP=127.0.0.1 MB_HOST=mb.example.test \
+      HUB_HOST=hub.example.test WM_HOST=wm.example.test \
+      INGRESS_CERTS_DIR=/tmp/grc-example-certs \
+      "${compose[@]}" -f stack/compose.yaml -f stack/compose.ingress.yaml config --quiet
     python3 -I tests/static_checks.py
     exit ;;
   --demo) ;;
