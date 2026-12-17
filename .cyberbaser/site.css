@@ -186,6 +186,7 @@ article.popover-hint blockquote.callout {
   border-radius: 8px;
   background: var(--bg);
   color: var(--darkgray);
+  font-style: normal;
 }
 
 /* NOTE stays visually quiet as Tier-3 context; WARNING and CAUTION stand out as Tier-1 stop-signs. */
@@ -276,6 +277,7 @@ article.popover-hint blockquote:not(.callout) {
   background: transparent;
   color: var(--grc-muted);
   font-size: 0.935rem;
+  font-style: normal;
   line-height: 1.55;
 }
 
@@ -335,6 +337,7 @@ article.popover-hint details {
   background: color-mix(in srgb, var(--lightgray) 20%, transparent);
   color: var(--grc-muted);
   font-size: 0.935rem;
+  font-style: normal;
   line-height: 1.55;
 }
 
