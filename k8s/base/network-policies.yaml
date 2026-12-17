@@ -1,7 +1,65 @@
-# Standard Kubernetes NetworkPolicies for the Core stack (enforced by Calico / Cilium).
-# PostgreSQL accepts traffic ONLY from Metabase and Windmill (the optional marimohub component
-# adds a separate additive policy allowing marimohub and grc-kernels).
-# SeaweedFS accepts traffic ONLY from windmill-worker.
+# Standard Kubernetes NetworkPolicies (enforced natively by Calico, Cilium, etc.).
+# Uses immutable kubernetes.io/metadata.name namespace selectors.
+# 1. Isolate dynamic notebook kernels in grc-kernels:
+#    - Default-deny all ingress and egress.
+#    - Allow ingress on kernel port 2718 ONLY from marimohub in grc-analytics.
+#    - Allow egress ONLY to cluster DNS (UDP/TCP 53) and postgres:5432 in grc-analytics.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kernels-default-deny
+  namespace: grc-kernels
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kernels-allow-hub-and-postgres
+  namespace: grc-kernels
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grc-analytics
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: marimohub
+      ports:
+        - protocol: TCP
+          port: 2718
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grc-analytics
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+# 2. Restrict internal data planes inside grc-analytics:
+#    - PostgreSQL accepts traffic ONLY from Metabase, Windmill, marimohub, and grc-kernels.
+#    - SeaweedFS accepts traffic ONLY from windmill-worker.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -23,6 +81,10 @@ spec:
                   - metabase
                   - windmill-server
                   - windmill-worker
+                  - marimohub
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grc-kernels
       ports:
         - protocol: TCP
           port: 5432

@@ -17,7 +17,7 @@ For enterprise VM rollout (cloud-init bootstrap, `./scripts/doctor` preflight, s
 You do **not** have to adopt Podman across your organization to run this architecture:
 
 - **Docker shops:** `PostgreSQL`, `SeaweedFS`, `Metabase`, and `Windmill` run cleanly on standard Docker Compose without socket mounts. On a single VM, `marimohub 0.7.3` hits a narrow upstream Docker limitation (`internal: true` bridge ports — see [Docker instead of Podman](#docker-instead-of-podman)), so run notebooks on **Kubernetes** (no engine socket) or the **rootless Podman 5.8+ starter** instead.
-- **Kubernetes shops:** Plain Kubernetes YAML + Kustomize manifests (**zero Helm**) ship in [k8s/README.md](/k8s/README.md) with a Zero-Dockerfile Core plus an optional `marimohub` component that launches native kernel Pods without a container socket.
+- **Kubernetes shops:** Plain Kubernetes YAML + Kustomize manifests (**zero Helm**) ship in [k8s/README.md](/k8s/README.md) for the full stack, launching native kernel Pods without a container socket.
 - **Turnkey single-VM starter (rootless Podman 5.8+):** Provides out-of-the-box `internal: true` kernel network isolation with `./scripts/quickstart --demo` and `stack/compose.yaml`.
 
 ## Starter prerequisites (turnkey Podman path)

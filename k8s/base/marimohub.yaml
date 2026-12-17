@@ -80,7 +80,7 @@ spec:
             - name: MARIMOHUB_APP_BASE_URL
               valueFrom:
                 configMapKeyRef:
-                  name: grc-hub-urls
+                  name: grc-urls
                   key: MARIMOHUB_APP_BASE_URL
             - name: MARIMOHUB_STORAGE_BACKEND
               value: fs
@@ -89,24 +89,24 @@ spec:
             - name: MARIMOHUB_SECRETS_KEK
               valueFrom:
                 secretKeyRef:
-                  name: grc-hub-secrets
+                  name: grc-secrets
                   key: MARIMOHUB_SECRETS_KEK
             - name: MARIMOHUB_AUTH_SESSION_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: grc-hub-secrets
+                  name: grc-secrets
                   key: MARIMOHUB_AUTH_SESSION_SECRET
             - name: MARIMOHUB_AUTH_BACKEND
               value: proxy-header
             - name: HUB_ADMIN_USER
               valueFrom:
                 configMapKeyRef:
-                  name: grc-hub-urls
+                  name: grc-urls
                   key: HUB_ADMIN_USER
             - name: HUB_EMAIL_DOMAIN
               valueFrom:
                 configMapKeyRef:
-                  name: grc-hub-urls
+                  name: grc-urls
                   key: HUB_EMAIL_DOMAIN
             - name: MARIMOHUB_AUTH_ALLOWED_EMAIL_DOMAINS
               value: "$(HUB_EMAIL_DOMAIN)"
@@ -195,17 +195,17 @@ spec:
             - name: HUB_ADMIN_USER
               valueFrom:
                 configMapKeyRef:
-                  name: grc-hub-urls
+                  name: grc-urls
                   key: HUB_ADMIN_USER
             - name: HUB_EMAIL_DOMAIN
               valueFrom:
                 configMapKeyRef:
-                  name: grc-hub-urls
+                  name: grc-urls
                   key: HUB_EMAIL_DOMAIN
             - name: HUB_ADMIN_HASH
               valueFrom:
                 secretKeyRef:
-                  name: grc-hub-secrets
+                  name: grc-secrets
                   key: HUB_ADMIN_HASH
           securityContext:
             allowPrivilegeEscalation: false

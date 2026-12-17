@@ -16,7 +16,7 @@ Research checked **2026-12-09**. **Deploy the 7-container Compose stack ([stack/
 | Proxmox VE | One QEMU/KVM Linux VM (**not LXC**) | Cloud image + cloud-init template clone | Proxmox HA needs quorum, fencing, and shared storage. |
 | Nutanix AHV | One Linux VM | Image template + Prism/API cloud-init | AHV HA restarts guests; reserved capacity protects failover. |
 | TrueNAS SCALE / CE (`25.10`) | One VM via **Virtual Machines** (**not Apps**) | ISO or imported disk image on zvol, Start on Boot | Single NAS remains one failure domain; ZFS snapshots are not cross-host HA. |
-| Kubernetes (any CNCF cluster) | Plain YAML + Kustomize (zero Helm) | [k8s/README.md](/k8s/README.md) — Zero-Dockerfile Core + optional `marimohub` component | Enforces Restricted PSS, `ReadWriteOnce` Filesystem PVCs, and `NetworkPolicy` isolation (verified locally on `k3s` + Calico + Traefik TLS). |
+| Kubernetes (any CNCF cluster) | Plain YAML + Kustomize (zero Helm) | [k8s/README.md](/k8s/README.md) — full stack (6 steady workloads + native kernel Pods) | Enforces Restricted PSS, `ReadWriteOnce` Filesystem PVCs, and `NetworkPolicy` isolation (verified locally on `k3s` + Calico + Traefik TLS). |
 
 ## Common VM contract
 

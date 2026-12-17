@@ -1,6 +1,6 @@
 ---
 title: GRC Analytics Workspace
-description: Shared dashboards, repeatable GRC checks, and optional Python notebooks. Deploy on one Linux VM (Compose) or Kubernetes (plain YAML, zero Helm).
+description: Shared dashboards, repeatable GRC checks, and Python notebooks. Deploy on one Linux VM (Compose) or Kubernetes (plain YAML, zero Helm).
 cb-publish: true
 slug: index
 ---
@@ -8,7 +8,7 @@ slug: index
 <div class="kb-repo-hero" align="center">
   <img src="docs/assets/grcpp-logo.svg" alt="GRC++" width="96" height="96">
   <h1>GRC Analytics Workspace</h1>
-  <p><strong>Shared dashboards, repeatable GRC checks, and optional Python notebooks</strong><br>Deploy on one Linux VM (Compose: 7 base containers + 1 per active notebook) or Kubernetes (plain YAML, zero Helm: 4-image Zero-Dockerfile Core + optional <code>marimohub</code>).</p>
+  <p><strong>Shared dashboards, repeatable GRC checks, and Python notebooks</strong><br>7 steady containers (Metabase OSS, marimohub + Caddy, PostgreSQL, SeaweedFS + DuckLake, Windmill CE) plus 1 ephemeral kernel per active notebook — deployable on one Linux VM (Compose) or Kubernetes (plain YAML, zero Helm).</p>
   <p>
     <a href="https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml"><img src="https://img.shields.io/badge/Compose-7%20Base%20Containers-055296?style=flat-square&logo=docker&logoColor=white" alt="Compose File: 7 Base Containers"></a>
     <a href="https://cybersader.github.io/grc-analytics-workspace/"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-0865A5?style=flat-square&logo=githubpages&logoColor=white" alt="Documentation Site"></a>
@@ -20,7 +20,7 @@ slug: index
 
 **Quick jump:** [Compose File (`stack/compose.yaml`)](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | [Kubernetes (Plain YAML, Zero Helm)](k8s/README.md) | [Documentation Site](https://cybersader.github.io/grc-analytics-workspace/) | [Full-Screen Diagram](https://cybersader.github.io/grc-analytics-workspace/architecture.html) | [Enterprise IT and InfoSec Handoff](docs/it-handoff.md) | [Setup and Operations](stack/README.md)
 
-**Zero custom application code.** Core services (`PostgreSQL`, `Metabase`, `Windmill`, `SeaweedFS`) run untouched, digest-pinned upstream OCI vendor images. Only the optional `marimohub` interactive-notebooks add-on uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/components/marimohub/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/components/marimohub/hub-k8s.Dockerfile) for Kubernetes).
+**Zero custom application code.** Every service runs a stock, digest-pinned upstream OCI vendor image unchanged except `marimohub`, which uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/hub-k8s.Dockerfile) for Kubernetes).
 
 > [!NOTE]
 > **Reference deployment blueprint.** Plain `stack/compose.yaml` and `k8s/` start empty for your own GRC data. Designed to stay **internal-only** (private LAN/subnet, VPN, or internal HTTPS proxy — no public internet exposure required). Before loading sensitive data, review the [security checklist](docs/security-status.md) and [IT handoff](docs/it-handoff.md).
@@ -74,7 +74,7 @@ The entire base workspace is declared in one Compose file: **[stack/compose.yaml
 This is a **standard OCI Compose stack** — you do **not** have to switch your organization to Podman to adopt the architecture:
 
 - **Docker shops:** `PostgreSQL`, `SeaweedFS`, `Metabase`, and `Windmill` run cleanly on standard Docker Compose without socket mounts. On a single VM, `marimohub 0.7.3` hits a narrow upstream Docker limitation (Docker blocks published ports on `internal: true` no-egress bridges — see [Docker notes](stack/README.md#docker-instead-of-podman)), so run notebooks on **Kubernetes** (no engine socket) or the **rootless Podman 5.8+ starter** instead.
-- **Kubernetes shops:** Plain Kubernetes YAML + Kustomize overlays (**zero Helm charts**) ship in [k8s/README.md](k8s/README.md) with a **Zero-Dockerfile Core** (`PostgreSQL`, `SeaweedFS`, `Metabase`, `Windmill` — 4 untouched stock images) plus an optional `marimohub` component that spawns native kernel Pods with no container-engine socket.
+- **Kubernetes shops:** Plain Kubernetes YAML + Kustomize manifests (**zero Helm charts**) ship in [k8s/README.md](k8s/README.md) for the full stack (6 steady workloads / 7 containers + native Kubernetes kernel Pods with no container-engine socket).
 - **Turnkey single-VM starter (rootless Podman 5.8+):** Gives strict no-egress `internal: true` kernel isolation out of the box with `./scripts/quickstart --demo`.
 
 ### Clean start (no sample data)

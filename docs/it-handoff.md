@@ -13,20 +13,19 @@ tags:
 
 # Enterprise IT and InfoSec handoff
 
-**No custom application code.** This blueprint wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `Windmill`, `SeaweedFS`, plus optional `marimohub`) so GRC teams can run repeatable checks and dashboards instead of passing spreadsheets around.
+**No custom application code.** This blueprint wires stock, digest-pinned open-source vendor images (`PostgreSQL`, `Metabase`, `marimohub`, `Windmill`, `SeaweedFS`) so GRC teams can run repeatable checks, Python notebooks, and dashboards instead of passing spreadsheets around.
 
-- **Two supported deployment paths:** **Single Linux VM** (Docker Compose v2 or Podman) or **Kubernetes** (plain YAML + Kustomize, **zero Helm charts**)
-- **Zero-Dockerfile Core option:** Deploying `PostgreSQL`, `Metabase`, `Windmill`, and `SeaweedFS` uses **100% untouched stock vendor images** (zero Dockerfiles, zero custom builds)
-- **Optional interactive notebooks (`marimohub`):** Uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/components/marimohub/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/components/marimohub/hub-k8s.Dockerfile) for Kubernetes) — not custom application software
-- **Modular & enterprise-friendly:** Skip Caddy when fronting with your existing LB/WAF/Ingress + corporate OIDC, or deploy only the services you need (for example, `PostgreSQL` + `Metabase`)
+- **Two supported deployment paths:** **Single Linux VM** (Compose) or **Kubernetes** (plain YAML + Kustomize, **zero Helm charts**)
+- **Upstream `marimohub` wrapper:** Every service uses stock vendor images unchanged except `marimohub`, which uses a small upstream-recipe wrapper ([stack/hub.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/hub.Dockerfile) for single-host Compose, or [k8s/hub-k8s.Dockerfile](https://github.com/cybersader/grc-analytics-workspace/blob/main/k8s/hub-k8s.Dockerfile) for Kubernetes) — not custom application software
+- **Enterprise-friendly:** Skip Caddy when fronting with your existing LB/WAF/Ingress + corporate OIDC; all manifests are standard Compose or Kubernetes YAML so individual services can still be customized or omitted if needed
 
 ## Pick your deployment path
 
-### Path 1: Single Linux VM (Docker Compose v2 or Podman)
+### Path 1: Single Linux VM (Compose)
 
 - **Provision 1 dedicated Linux VM** *(do not share with a hypervisor or NAS app host)*
   - **Sizing:** `4 vCPU`, `16 GiB RAM`, `40+ GiB` dedicated data disk
-  - **Runtime:** Docker Compose v2 for Core (`PostgreSQL`, `SeaweedFS`, `Metabase`, `Windmill`), or rootless Podman 5.8+ (RHEL/AlmaLinux/Rocky 10.2 or Fedora 44) for the turnkey single-VM starter with `marimohub`
+  - **Runtime:** Rootless Podman 5.8+ (RHEL/AlmaLinux/Rocky 10.2 or Fedora 44) for the turnkey full-stack single-VM starter with `marimohub` (or Docker Compose v2 if omitting `marimohub` on a single host)
 - **Lock down internal ports and sockets**
   - **Never expose:** `5432` (PostgreSQL), `8333` (SeaweedFS), `28080-28084` (loopback app ports), container engine sockets
   - **Only expose:** HTTPS (`443/tcp`, or `8443/tcp` behind an LB/edge connector)
@@ -41,8 +40,7 @@ tags:
 
 *Works on any standard Kubernetes cluster (EKS, AKS, GKE, Nutanix NKP/NKE, Rancher, OpenShift, or bare-metal/vSphere K8s).*
 
-- **Zero-Dockerfile Core ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** 4 untouched stock images in 1 namespace (`grc-analytics`), 5 workloads, 3 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs, Restricted PSS enforced, zero RBAC
-- **Full stack ([k8s/overlays/enterprise-full](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise-full)):** Adds `marimohub` + `grc-kernels` namespace (6 workloads / 7 steady containers, 4 PVCs, scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`)
+- **Full stack in one overlay ([k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise)):** 6 steady workloads (7 containers), 4 `ReadWriteOnce` (`volumeMode: Filesystem`) PVCs, 2 Restricted-PSS namespaces (`grc-analytics` + `grc-kernels`), scoped pod/service/exec `Role`, and `NetworkPolicy` limiting kernel egress to cluster DNS + `postgres:5432`
 - **Action checklist & copy-paste commands:** Follow the [Kubernetes 5-step IT deployment checklist](/k8s/README.md#5-step-it-deployment-checklist) (includes copy-pasteable `kubectl` Secrets, overlay digest pinning, and `kubectl kustomize` flat-YAML export)
 
 ### Identity / SSO *(optional, both paths)*
@@ -112,7 +110,7 @@ Click only the sections relevant to your team:
 | Artifact | Scope | Purpose |
 |---|---|---|
 | [stack/compose.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.yaml) | **Single-VM Compose** | Declarative Compose stack (7 digest-pinned base containers + dynamic per-session notebook kernels; starts empty). |
-| [k8s/README.md](/k8s/README.md) and [k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise) | **Kubernetes (zero Helm)** | Plain Kubernetes YAML + Kustomize: Zero-Dockerfile Core (4 stock images) plus optional `marimohub` component ([k8s/overlays/enterprise-full](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise-full)) and GitLab CI mirror template. |
+| [k8s/README.md](/k8s/README.md) and [k8s/overlays/enterprise](https://github.com/cybersader/grc-analytics-workspace/tree/main/k8s/overlays/enterprise) | **Kubernetes (zero Helm)** | Plain Kubernetes YAML + Kustomize for the full stack (6 steady workloads + dynamic kernel Pods) and GitLab CI mirror template. |
 | [stack/compose.enterprise.example.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.enterprise.example.yaml) | **Compose enterprise template** | Commented Compose override for corporate CA truststores, LDAPS 636, direct OIDC, and `HTTPS_PROXY`/`NO_PROXY`. |
 | [stack/compose.ingress.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/compose.ingress.yaml) and [stack/Caddyfile.ingress](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/Caddyfile.ingress) | **Optional on-VM TLS** | Optional Caddy HTTPS ingress when not terminating TLS at an existing LB/WAF. |
 | [stack/bootstrap/cloud-init.yaml](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/bootstrap/cloud-init.yaml), [scripts/doctor](https://github.com/cybersader/grc-analytics-workspace/blob/main/scripts/doctor), and [stack/systemd/grc-analytics.service](https://github.com/cybersader/grc-analytics-workspace/blob/main/stack/systemd/grc-analytics.service) | **Optional Podman starter** | Turnkey guest bootstrap, preflight check, and reboot recovery unit for the rootless Podman starter path (Docker/Kubernetes teams use existing host automation). |

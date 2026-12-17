@@ -1,35 +1,32 @@
-# Example GitLab CI pipeline for mirroring pinned upstream images into GitLab Container Registry.
-# Split into 3 manual jobs (optional notebook jobs have allow_failure: true so Core-only pipelines stay green):
-#   1. mirror-core-images      -> Zero-Dockerfile Core (PostgreSQL, Metabase, SeaweedFS, Windmill)
-#   2. mirror-notebook-deps    -> Optional marimohub base, sandbox kernel, and Caddy sidecar
-#   3. build-marimohub-k8s     -> Optional 5-line wrapper adding @kubernetes/client-node (Buildah, no DinD)
+# Example GitLab CI pipeline for mirroring all pinned upstream images into GitLab Container Registry:
+#   1. mirror-images        -> Copies all 7 pinned upstream images using skopeo (no Docker-in-Docker)
+#   2. build-marimohub-k8s  -> Builds the small upstream marimohub wrapper adding @kubernetes/client-node (Buildah)
 #
 # Corporate CA & proxy notes:
 # - Pin SKOPEO_IMAGE and BUILDAH_IMAGE to versions mirrored in your internal registry if runners lack external pulls.
 # - Set REGISTRY_CERT_DIR to a directory containing your internal Root CA (*.crt) for login, copy, build, and push
 #   (do not disable TLS verification).
 # - Configure HTTP_PROXY / HTTPS_PROXY / NO_PROXY so upstream pulls use the proxy while $CI_REGISTRY bypasses it.
-# - Use the emitted destination digests (*-digests.txt) to pin `digest: sha256:...` in overlays/enterprise/
-#   and `MARIMOHUB_COMPUTE_IMAGE` in overlays/enterprise/marimohub/patch-pull-secrets.yaml.
+# - Use the emitted destination digests (image-digests.txt, hub-digests.txt) to pin `digest: sha256:...`
+#   in k8s/overlays/enterprise/kustomization.yaml and MARIMOHUB_COMPUTE_IMAGE in patch-pull-secrets.yaml.
 # - build-marimohub-k8s runs `npm install @kubernetes/client-node@1.4.0`; point NPM_CONFIG_REGISTRY /
 #   NODE_EXTRA_CA_CERTS at your approved internal npm mirror if runners have no direct npmjs.org egress.
 stages:
   - mirror
-  - build-optional
+  - build
 
 variables:
   SKOPEO_IMAGE: "quay.io/skopeo/stable:v1.18.0"
   BUILDAH_IMAGE: "quay.io/buildah/stable:v1.39.0"
   TARGET_ARCH: "amd64"
 
-mirror-core-images:
+mirror-images:
   stage: mirror
   image:
     name: "${SKOPEO_IMAGE}"
     entrypoint: [""]
   rules:
     - when: manual
-      allow_failure: false
   script:
     - export REGISTRY_AUTH_FILE="${CI_PROJECT_DIR}/.skopeo-auth.json"
     - LOGIN_CERT_FLAG=""
@@ -48,64 +45,36 @@ mirror-core-images:
       mirror_one "docker.io/metabase/metabase@sha256:a1824206aecefa4451a4fe58aebd1490d370b6ec3cea71441134ce0d1d8dd581" "${CI_REGISTRY_IMAGE}/metabase:v0.65.8.1" "metabase"
       mirror_one "docker.io/chrislusf/seaweedfs@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d" "${CI_REGISTRY_IMAGE}/seaweedfs:4.56" "seaweedfs"
       mirror_one "ghcr.io/windmill-labs/windmill@sha256:db90464884673fbd7cd14fe3d648cf0394bbbaa84502956aa311112a0ff3b5ae" "${CI_REGISTRY_IMAGE}/windmill:1.905.0" "windmill"
-    - rm -f "${REGISTRY_AUTH_FILE}"
-  artifacts:
-    paths:
-      - image-digests.txt
-
-mirror-notebook-deps:
-  stage: mirror
-  image:
-    name: "${SKOPEO_IMAGE}"
-    entrypoint: [""]
-  rules:
-    - when: manual
-      allow_failure: true
-  script:
-    - export REGISTRY_AUTH_FILE="${CI_PROJECT_DIR}/.skopeo-auth.json"
-    - LOGIN_CERT_FLAG=""
-    - COPY_CERT_FLAG=""
-    - if [ -n "${REGISTRY_CERT_DIR:-}" ]; then LOGIN_CERT_FLAG="--cert-dir=${REGISTRY_CERT_DIR}"; COPY_CERT_FLAG="--dest-cert-dir=${REGISTRY_CERT_DIR}"; fi
-    - printf '%s' "${CI_REGISTRY_PASSWORD}" | skopeo login ${LOGIN_CERT_FLAG} -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
-    - ': > notebook-digests.txt'
-    - |
-      mirror_one() {
-        src="$1"; dst="$2"; name="$3"
-        skopeo copy --override-os linux --override-arch "${TARGET_ARCH}" ${COPY_CERT_FLAG} \
-          --digestfile /tmp/digest.txt "docker://${src}" "docker://${dst}"
-        printf '%s=%s@%s\n' "$name" "${dst%:*}" "$(cat /tmp/digest.txt)" >> notebook-digests.txt
-      }
       mirror_one "docker.io/library/caddy@sha256:05d7be1eb161002c57802c6e55758fb833decec4de0ad085a91306d42c7dba41" "${CI_REGISTRY_IMAGE}/caddy:2.11.9" "caddy"
       mirror_one "ghcr.io/marimo-team/marimo-sandbox@sha256:39632d796389fe98a7d7ee35ac5c0e1cd84a1883cb056b9283c50ed46ad6fc23" "${CI_REGISTRY_IMAGE}/marimo-sandbox:py3.13-marimo0.26.1" "marimo-sandbox"
       mirror_one "ghcr.io/marimo-team/marimohub@sha256:9813b523d10e5ef80055de7283d0f8efaa87038b706e2b466bb31afd88a519c8" "${CI_REGISTRY_IMAGE}/marimohub-base:0.7.3" "marimohub-base"
     - rm -f "${REGISTRY_AUTH_FILE}"
   artifacts:
     paths:
-      - notebook-digests.txt
+      - image-digests.txt
 
 build-marimohub-k8s:
-  stage: build-optional
+  stage: build
   image:
     name: "${BUILDAH_IMAGE}"
     entrypoint: [""]
   needs:
-    - job: mirror-notebook-deps
+    - job: mirror-images
       artifacts: true
   rules:
     - when: manual
-      allow_failure: true
   script:
     - export REGISTRY_AUTH_FILE="${CI_PROJECT_DIR}/.buildah-auth.json"
     - CERT_FLAG=""
     - if [ -n "${REGISTRY_CERT_DIR:-}" ]; then CERT_FLAG="--cert-dir=${REGISTRY_CERT_DIR}"; fi
     - printf '%s' "${CI_REGISTRY_PASSWORD}" | buildah login ${CERT_FLAG} -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
-    - BASE_REF="$(awk -F= '$1=="marimohub-base"{print $2}' notebook-digests.txt)"
+    - BASE_REF="$(awk -F= '$1=="marimohub-base"{print $2}' image-digests.txt)"
     - test -n "${BASE_REF}"
     - buildah bud --isolation chroot ${CERT_FLAG}
         --build-arg "BASE_IMAGE=${BASE_REF}"
-        -f "${CI_PROJECT_DIR}/k8s/components/marimohub/hub-k8s.Dockerfile"
+        -f "${CI_PROJECT_DIR}/k8s/hub-k8s.Dockerfile"
         -t "${CI_REGISTRY_IMAGE}/marimohub-k8s:0.7.3-k8s1.4.0"
-        "${CI_PROJECT_DIR}/k8s/components/marimohub"
+        "${CI_PROJECT_DIR}/k8s"
     - buildah push ${CERT_FLAG} --digestfile hub-digest.txt "${CI_REGISTRY_IMAGE}/marimohub-k8s:0.7.3-k8s1.4.0"
     - printf 'marimohub-k8s=%s/marimohub-k8s@%s\n' "${CI_REGISTRY_IMAGE}" "$(cat hub-digest.txt)" > hub-digests.txt
     - rm -f "${REGISTRY_AUTH_FILE}"
